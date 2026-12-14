@@ -302,3 +302,38 @@ Anthropic 沒有自己的嵌入模型，官方文件推薦 Voyage AI（多模態
 來源：[Cloudflare Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)、[Cloudflare Containers 價格](https://developers.cloudflare.com/containers/pricing/)與[限制](https://developers.cloudflare.com/containers/platform-details/limits)、[Workers AI EmbeddingGemma 2](https://developers.cloudflare.com/workers-ai/models/embeddinggemma-2/)。
 
 **2026-12-14 決定**：採用 C（Cloudflare Containers）為主、A（Quick Tunnel）為備案（`docs/DECISIONS.md` 第 3 筆）。連線方式、限制、費用與時程見 `docs/deployment-cloudflare.md`；系統圖已加入「部署」一節。§9 的時程以 `docs/deployment-cloudflare.md` §8 為準。
+
+## 16. API 與模型：依新決定重新評估（2026-12-14 補充，待使用者確認）
+
+第 11 節的估算是在「筆電 demo」前提下做的。改成雲端容器、demo 演 4 輪對話、回答整理成參考卡之後，考量有三個變化：
+
+1. **本機模型「不靠網路」的優點不再適用**：正式 demo 跑在 Cloudflare 容器裡，Claude 本來就要連網。嵌入模型放在容器裡的理由改為「免費、不用另一把 key、查詢不出容器」。
+2. **容器只有 CPU**：standard-2 只有 1 個 vCPU，每次提問都要在 CPU 上把查詢（或參考圖）轉成向量。嵌入模型越大，每輪等越久。12/16 的測試要加上「用 `docker run --cpus=1` 量查詢轉向量的時間」。
+3. **demo 有 4 輪對話要在 2 分鐘內完成**：對話模型的回應速度變得和品質一樣重要。
+
+### 建議
+
+| 環節 | 建議 | 理由 |
+|---|---|---|
+| API 組合 | Claude（對話＋標註）＋開源嵌入模型跑在容器裡；**不再考慮 Gemini** | 一家 API、一把 key；減少要維護的東西 |
+| 對話模型 | 程式可切換（`--model`，預設值寫在程式裡，輸出紀錄附模型欄位）；預設待使用者決定，12/19 部署後計時再確認 | Opus 5.5 品質最好；Sonnet 5.5 價格一半、通常較快 |
+| 標註模型 | 12/16 用 20 張海報比較 Haiku 5.5 與 Sonnet 5.5，用批次 API | 標註要從固定清單選第 1、2 級語彙，品質直接影響檢索；兩者費用都低 |
+| 嵌入模型 | 照原計畫 12/16 比較 jina-clip-v2 與 Qwen3-VL-Embedding-2B；加測 CPU 速度；平手時選 jina-clip-v2 | jina-clip-v2 較小，standard-2（6 GiB）放得下；Qwen3-VL 需要 standard-3（8 GiB） |
+
+### 總費用估算（美元）
+
+沿用第 11 節的用量假設（標註 1,500 張、對話 600 輪），加上 Cloudflare（第 15 節、`docs/deployment-cloudflare.md`）：
+
+| 組合 | 標註（批次） | 對話 600 輪 | Cloudflare | 合計 |
+|---|---|---|---|---|
+| Haiku 標註＋Sonnet 對話 | 約 0.3 | 約 13 | 約 5.5–6.5 | 約 19–20 |
+| Haiku 標註＋Opus 對話 | 約 0.3 | 約 26 | 約 5.5–6.5 | 約 32–33 |
+| Sonnet 標註＋Opus 對話 | 約 5.5 | 約 26 | 約 5.5–6.5 | 約 37–38 |
+
+以上是估算，未計 prompt caching 的折扣；實際以 API 回傳的 `usage` 與 Cloudflare 帳單為準。
+
+### 需要使用者做的事
+
+- 在 Claude Console 建立 API key（Claude Pro／Max 訂閱不含 API 用量），放進本機 `key.env`；部署時同一把 key 用 `wrangler secret put` 存成 Worker secret。12/16 標註測試前要準備好。
+- 本機開發也可以改用 `ant auth login`（瀏覽器登入，不用 key 檔）；但雲端部署一定要 API key，所以直接用 key 比較單純。
+- 建議在 Console 設定花費上限。

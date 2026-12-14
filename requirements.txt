@@ -1,2 +1,2 @@
-# 技術選擇定案後再補上其他套件（記得在 docs/DECISIONS.md 記錄原因）
 python-dotenv
+anthropic>=2.20.0

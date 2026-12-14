@@ -1,0 +1,156 @@
+/* 設計參考館員：專案統一視覺語彙（v1.2，2026-12-14：米白平紙＋冷灰色塊；整頁紙紋改為選用 .textured）
+   規範說明見 docs/visual-language.md。檢視頁、chatbot 介面、樣張都引用這一份。
+   字型皆為開放授權（OFL），由 Google Fonts 載入；載入失敗時退回系統襯線／等寬字。 */
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@400;600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=LXGW+WenKai+Mono+TC&display=swap");
+
+:root {
+  /* 紙：接近米白的手抄紙，固定淺色，深色模式也維持紙面 */
+  color-scheme: light;
+  --paper: #f2efe8;        /* 底紙 */
+  --paper-light: #faf8f3;  /* 卡片、較新的紙 */
+  --paper-deep: #e6e2d9;   /* 摺痕、凹陷、按下 */
+  /* 冷灰色塊：需要突出的大面積底（紙盒般的中性冷灰），上面的字用碳墨 */
+  --gray: #c7c8c5;
+  --gray-deep: #a9aba8;    /* 色塊上的線條與裝飾 */
+  /* 墨：碳黑偏暖，褪色墨，鉛筆 */
+  --ink: #2a2622;
+  --ink-soft: #564e45;
+  --pencil: #8f8577;       /* 只用於線條與裝飾，不用於內文 */
+  /* 唯一強調色：藍黑墨水（打字機色帶、鋼筆） */
+  --blue-ink: #2d4767;
+
+  --serif: "EB Garamond", "Noto Serif TC", "Songti TC", serif;
+  --type: "Courier Prime", "LXGW WenKai Mono TC", "Courier New", monospace;
+
+  --step-title: clamp(32px, 5vw, 52px);
+  --step-h2: clamp(22px, 2.6vw, 28px);
+  --step-body: 17px;
+  --step-small: 14px;
+
+  --gap: clamp(16px, 2.4vw, 28px);
+
+  /* 紙紋：細纖維顆粒 + 大面積斑駁，皆為 SVG 雜訊，無圖檔授權問題 */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .28  0 0 0 0 .24  0 0 0 .2 0'/></filter><rect width='100%25' height='100%25' filter='url(%23g)'/></svg>");
+  --fiber: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.018 .045' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .38  0 0 0 0 .32  0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23f)'/></svg>");
+  --mottle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .46  0 0 0 0 .4  0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23m)'/></svg>");
+  /* 長纖維：手抄紙裡看得見的一絲絲纖維 */
+  --strands: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='s'><feTurbulence type='turbulence' baseFrequency='.012 .035' numOctaves='2' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .37  0 0 0 0 .33  1.6 0 0 0 -.95'/></filter><rect width='100%25' height='100%25' filter='url(%23s)'/></svg>");
+  --paper-texture: var(--grain), var(--strands), var(--fiber), var(--mottle);
+}
+:root[data-theme=dark], :root[data-theme=light] { color-scheme: light; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--paper); }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  /* 平紙：整頁不鋪紙紋；卡片與無圖位置保留細顆粒 */
+  color: var(--ink);
+  font: var(--step-body)/1.7 var(--serif);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; }
+
+/* ── 字：印在紙上的墨 ───────────────────────── */
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; color: var(--ink); text-shadow: 0 0 .6px rgba(42, 38, 34, .45); }
+h1 { font-size: var(--step-title); line-height: 1.05; margin: 0 0 .3em; }
+h2 { font-size: var(--step-h2); line-height: 1.2; margin: 1.6em 0 .5em; }
+h3 { font-size: 19px; line-height: 1.3; margin: 1.2em 0 .3em; }
+p { max-width: 38em; margin: 0 0 1em; }
+em, i { font-style: italic; }
+a { color: var(--blue-ink); text-decoration-style: dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { text-decoration-style: solid; }
+small, .small { font-size: var(--step-small); color: var(--ink-soft); }
+
+/* 打字機：欄位、編號、出處、metadata。不拿來做全大寫小標 */
+.type, code, kbd, samp {
+  font-family: var(--type);
+  font-size: .9em;
+  letter-spacing: 0;
+  text-shadow: .3px .2px 0 rgba(42, 38, 34, .28);   /* 色帶壓印的不均勻 */
+}
+.type-blue { color: var(--blue-ink); text-shadow: .3px .2px 0 rgba(45, 71, 103, .3); }
+
+/* ── 點與線：精煉的裝飾 ─────────────────────── */
+hr, .rule-dots {
+  border: 0; height: 3px; margin: 1.6em 0;
+  background: radial-gradient(circle, var(--pencil) 1px, transparent 1.3px) 0 50% / 8px 3px repeat-x;
+}
+.rule-double { border: 0; height: 4px; margin: 1.2em 0; border-top: 1.5px solid var(--ink); border-bottom: .75px solid var(--ink); }
+.rule-hair { border: 0; height: 0; margin: 1em 0; border-top: .75px solid var(--pencil); }
+
+/* 引線：欄位名 ······ 值（像目錄或館藏卡） */
+.leader { display: flex; align-items: baseline; gap: .5em; }
+.leader > :first-child { flex: none; font-family: var(--type); font-size: .82em; color: var(--ink-soft); }
+.leader > .dots { flex: 1 1 2em; align-self: center; height: 3px; transform: translateY(.25em);
+  background: radial-gradient(circle, var(--pencil) .8px, transparent 1.1px) 0 50% / 6px 3px repeat-x; }
+.leader > :last-child { flex: 0 1 auto; text-align: end; }
+
+/* 四角對位標記，用在框住重點區塊 */
+.ticks { position: relative; padding: var(--gap); }
+.ticks::before, .ticks::after { content: ""; position: absolute; width: 14px; height: 14px; border-color: var(--ink-soft); border-style: solid; }
+.ticks::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.ticks::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+/* ── 元件 ──────────────────────────────────── */
+/* 館藏卡：一張較新的紙，頂端雙線，下方穿孔 */
+.card {
+  position: relative;
+  background: var(--paper-light) var(--grain);
+  padding: clamp(18px, 2.4vw, 26px) clamp(18px, 2.6vw, 30px) clamp(26px, 3vw, 34px);
+  box-shadow: 0 1px 0 rgba(90, 70, 40, .18), 0 10px 18px -12px rgba(70, 52, 28, .45);
+  border-top: 4px double var(--ink);
+}
+.card::after {  /* 穿孔 */
+  content: ""; position: absolute; left: 50%; bottom: 10px; width: 10px; height: 10px; margin-left: -5px;
+  border-radius: 50%; background: var(--paper); box-shadow: inset 0 1px 2px rgba(60, 45, 25, .45);
+}
+.card .no { font-family: var(--type); font-size: 13px; color: var(--ink-soft); }
+
+/* 裱貼的圖片：細框、白邊、落影 */
+.mount { background: var(--paper-light); padding: 6px; box-shadow: 0 0 0 .75px rgba(42, 38, 34, .35), 0 6px 12px -8px rgba(60, 45, 25, .55); }
+.mount img { display: block; width: 100%; height: auto; }
+.mount figcaption { font-family: var(--type); font-size: 13px; color: var(--ink-soft); padding: 6px 2px 0; line-height: 1.4; }
+.mount.empty { aspect-ratio: 3 / 4; display: grid; place-items: center; text-align: center;
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(42, 38, 34, .09) 7px 8px), var(--gray) var(--grain); }
+
+/* 冷灰色塊：要突出的整片區域（頁首、重點欄、參考卡的「可以試試」） */
+.block { background-color: var(--gray); color: var(--ink); }
+/* 選用：要整頁紙紋時在 body 或區塊加 .textured（多層背景的底色要另外寫，不能放在第一層） */
+.textured { background-image: var(--paper-texture); }
+.block hr, .block .rule-dots { background-image: radial-gradient(circle, var(--ink-soft) 1px, transparent 1.3px); }
+.block .tag { border-color: var(--ink); }
+
+/* 標籤：點線框 */
+.tag { display: inline-block; font-family: var(--type); font-size: 13px; line-height: 1.5; padding: 1px 8px; border: 1px dotted var(--ink-soft); color: var(--ink); background: transparent; }
+.tag.blue { border-color: var(--blue-ink); color: var(--blue-ink); }
+
+/* 戳記：授權、狀態。藍黑墨水、略歪 */
+.stamp { display: inline-block; font-family: var(--type); font-size: 13px; font-weight: 700; color: var(--blue-ink);
+  padding: 2px 9px; border: 1.5px solid var(--blue-ink); outline: .75px solid var(--blue-ink); outline-offset: 2px;
+  transform: rotate(-1.5deg); opacity: .88; }
+
+/* 按鈕與輸入：墨線、紙底；輸入像表格上的書寫線 */
+button, .btn {
+  font: 15px/1 var(--type); color: var(--ink); background: var(--paper-light);
+  border: 1px solid var(--ink); padding: 0 16px; min-height: 44px; cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+button:hover, .btn:hover { background: var(--paper-deep); }
+button:active, .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+button[aria-pressed=true] { background: var(--ink); color: var(--paper-light); }
+input, select, textarea {
+  font: 16px/1.4 var(--type); color: var(--ink); background: transparent;
+  border: 0; border-bottom: 1px solid var(--ink); padding: 8px 2px; min-height: 44px; border-radius: 0;
+}
+textarea { border: 1px solid var(--ink-soft); padding: 10px; background: rgba(244, 238, 225, .6); }
+:focus-visible { outline: 2px dotted var(--blue-ink); outline-offset: 3px; }
+
+/* 版面 */
+.band { padding-block: clamp(28px, 4vw, 64px); padding-inline: max(5vw, 16px); }
+.wrap { max-width: 1240px; margin-inline: auto; }
+.scroll { overflow-x: auto; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media print { body { background: #fff; } .card, .mount { box-shadow: none; } }

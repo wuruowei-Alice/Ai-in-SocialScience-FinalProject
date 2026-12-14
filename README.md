@@ -22,6 +22,7 @@ AISS115「AI 的社會科學應用」期末專案（國立臺灣大學，2026 �
 │   ├── diagrams/         系統架構與流程圖（system-overview.html，用瀏覽器開啟）
 │   ├── service-design.md 服務設計（參考卡、設計語彙分級、追問、情境）
 │   ├── deployment-cloudflare.md  部署方式（Cloudflare Containers＋Quick Tunnel 備案）
+│   ├── visual-language.md  視覺語彙（米白平紙、冷灰色塊、襯線＋打字機體、點線裝飾；實作在 src/ui/theme.css）
 │   ├── DECISIONS.md      設計決策紀錄
 │   └── DATA_SOURCES.md   資料來源與授權
 ├── archive/          不再使用但保留的舊檔
@@ -41,6 +42,36 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp key.env.example key.env   # 再填入自己的 API key；key.env 不會進 git
 ```
+
+## 重建圖庫
+
+圖片與資料不進 git，用下面的指令重新產生（Rijksmuseum 免 key，全部跑完約數小時）：
+
+```bash
+python3 -u src/fetch_rijksmuseum.py ids
+```
+
+```bash
+python3 -u src/fetch_rijksmuseum.py objects --limit 1200
+```
+
+```bash
+python3 src/fetch_rijksmuseum.py parse
+```
+
+```bash
+python3 -u src/fetch_rijksmuseum.py images --max 600
+```
+
+```bash
+python3 src/build_catalog.py
+```
+
+```bash
+python3 src/build_viewer.py
+```
+
+最後一步產生 `data/processed/viewer.html`，用瀏覽器直接打開就能瀏覽、篩選整個圖庫。
 
 ## 協作規則
 

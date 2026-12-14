@@ -1,0 +1,23 @@
+{
+  "_note": "虛構的測試候選，只用來比較模型的對話與整理能力；不是真實典藏，不可用於簡報或 data/。",
+  "sets": {
+    "default": [
+      {"id": "mock-01", "title": "（虛構）現代建築展覽海報", "year": "1960 年代", "creator": "測試作者 A", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/01", "colors": ["#d7261e", "#111111", "#f2efe8"], "labels_l1": ["無襯線字", "排得很整齊"], "labels_l2": ["瑞士國際主義風格", "網格系統"], "caption": "白底，左側大面積紅色色塊，黑色無襯線字靠左對齊，大量留白，資訊分三層。"},
+      {"id": "mock-02", "title": "（虛構）音樂節海報", "year": "1950 年代", "creator": "測試作者 B", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/02", "colors": ["#1f4e9c", "#f2efe8", "#111111"], "labels_l1": ["無襯線字", "排得很整齊"], "labels_l2": ["瑞士國際主義風格", "網格系統"], "caption": "藍色幾何圓形重複排列，標題橫跨上方，小字資訊對齊網格底部。"},
+      {"id": "mock-03", "title": "（虛構）大學講座系列海報", "year": "1970 年代", "creator": "測試作者 C", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/03", "colors": ["#2b2b2b", "#e8e4da", "#c9a227"], "labels_l1": ["無襯線字"], "labels_l2": ["人文無襯線", "網格系統"], "caption": "米白底，深灰標題，單一芥末黃細線分隔講題與時間地點，字少、層次清楚。"},
+      {"id": "mock-04", "title": "（虛構）設計學校招生海報", "year": "1920 年代", "creator": "測試作者 D", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/04", "colors": ["#d7261e", "#111111", "#f5d000"], "labels_l1": ["無襯線字"], "labels_l2": ["幾何無襯線", "包浩斯"], "caption": "紅黃黑三色，斜向排列的粗體字與幾何方塊，構圖動感。"},
+      {"id": "mock-05", "title": "（虛構）圖書館閱讀週海報", "year": "1930 年代", "creator": "測試作者 E", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/05", "colors": ["#3d5a40", "#e9dfc7", "#8c3b2b"], "labels_l1": ["復古", "插畫"], "labels_l2": ["絲網版畫海報、WPA", "平面插畫"], "caption": "三色絲網印刷，人物閱讀的平塗插畫，標題在下方，復古但溫和。"},
+      {"id": "mock-06", "title": "（虛構）古典音樂會海報", "year": "1900 年代", "creator": "測試作者 F", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/06", "colors": ["#1c1c1c", "#efe6d2", "#9b7b3a"], "labels_l1": ["襯線字"], "labels_l2": ["古典襯線、優雅"], "caption": "置中對稱，襯線標題與細框線，留白多，正式而優雅。"},
+      {"id": "mock-07", "title": "（虛構）城市博覽會海報", "year": "1930 年代", "creator": "測試作者 G", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/07", "colors": ["#0e3b43", "#d9b26f", "#f2efe8"], "labels_l1": ["復古"], "labels_l2": ["裝飾藝術 Art Deco"], "caption": "對稱放射線條，金色與深青色，標題字細長，裝飾感強。"},
+      {"id": "mock-08", "title": "（虛構）科學展覽海報", "year": "1960 年代", "creator": "測試作者 H", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/08", "colors": ["#111111", "#ffffff", "#ff6a13"], "labels_l1": ["無襯線字", "排得很整齊"], "labels_l2": ["瑞士國際主義風格"], "caption": "黑白照片拼貼加一抹橘色，無襯線小字，資訊量大但排列整齊。"}
+    ],
+    "warm": [
+      {"id": "mock-11", "title": "（虛構）建築講座海報", "year": "1960 年代", "creator": "測試作者 I", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/11", "colors": ["#c8553d", "#f4e3c1", "#2b2b2b"], "labels_l1": ["無襯線字", "排得很整齊"], "labels_l2": ["瑞士國際主義風格", "網格系統"], "caption": "與 mock-02 相同的網格構圖，但改為磚紅與奶油色，圓形改為半圓，整體較溫暖。"},
+      {"id": "mock-12", "title": "（虛構）秋季音樂會海報", "year": "1950 年代", "creator": "測試作者 J", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/12", "colors": ["#e07a1f", "#f2efe8", "#5a3e2b"], "labels_l1": ["無襯線字"], "labels_l2": ["瑞士國際主義風格"], "caption": "橘色圓形重複排列，深咖啡色無襯線字，構圖與網格感保留。"},
+      {"id": "mock-13", "title": "（虛構）工藝展海報", "year": "1970 年代", "creator": "測試作者 K", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/13", "colors": ["#b5651d", "#efe0c8", "#3a3a3a"], "labels_l1": ["無襯線字", "排得很整齊"], "labels_l2": ["人文無襯線", "網格系統"], "caption": "大地色系，左對齊標題，下方一排小色塊，溫暖但仍整齊。"},
+      {"id": "mock-14", "title": "（虛構）夏日影展海報", "year": "1960 年代", "creator": "測試作者 L", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/14", "colors": ["#f2a541", "#f7f1e3", "#1d3557"], "labels_l1": ["無襯線字"], "labels_l2": ["瑞士國際主義風格"], "caption": "黃橘色大圓配深藍細字，留白多，明亮溫暖。"},
+      {"id": "mock-15", "title": "（虛構）文學講座海報", "year": "1980 年代", "creator": "測試作者 M", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/15", "colors": ["#a23e48", "#f6e7d8", "#2f2f2f"], "labels_l1": ["襯線字"], "labels_l2": ["古典襯線、優雅"], "caption": "酒紅色塊與襯線標題，比瑞士風格柔和，但構圖仍規整。"},
+      {"id": "mock-16", "title": "（虛構）城市散步活動海報", "year": "1970 年代", "creator": "測試作者 N", "institution": "測試典藏館", "license": "虛構測試資料", "url": "https://example.org/mock/16", "colors": ["#d98e04", "#fff4e0", "#4a4a4a"], "labels_l1": ["插畫", "無襯線字"], "labels_l2": ["平面插畫"], "caption": "芥末黃平塗插畫配無襯線字，親切活潑。"}
+    ]
+  }
+}

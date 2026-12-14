@@ -20,11 +20,12 @@ AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢�
 | `prompts/` | 系統提示，每一版另存 `system_v0.md`、`system_v1.md`…（見「版本規則」） |
 | `tests/` | 測試題（代表性問題、失敗案例） |
 | `data/raw/` | 原始資料（圖庫、metadata）。**放進來後不可修改、不可覆寫**；整理結果一律輸出到 `data/processed/` |
-| `data/processed/` | 整理後的資料、嵌入向量、索引 |
+| `data/processed/` | 整理後的資料、嵌入向量、索引。`catalog.jsonl` 是跨來源統一目錄（ID 為「來源代號:館藏號」，由 `src/build_catalog.py` 產生），`viewer.html` 是本機圖庫檢視頁（由 `src/build_viewer.py` 產生） |
 | `output/` | 測試結果與分析輸出。每一版另存 `output/v1/`、`output/v2/`…，舊版不覆蓋；使用者決定採用的版本放 `output/final/` |
 | `slides/` | 期末簡報素材（截圖、架構圖、demo 錄影） |
 | `docs/` | 設計文件、交接文件、相關研究 |
 | `docs/course/` | 課程資料（課綱等授課教師的教材）。**只留在本機，不進 git**，不可提交到公開 repo |
+| `docs/visual-language.md` | 專案統一視覺語彙（米白平紙、冷灰色塊、襯線＋打字機體、點線裝飾）。所有畫面引用 `src/ui/theme.css`，樣張是 `src/ui/specimen.html`（已發布為 claude.ai 頁面「設計參考館員視覺語彙」）；做任何介面、簡報、圖之前先照這份 |
 | `docs/diagrams/system-overview.html` | 系統架構、一次提問時序、離線前處理、參考圖改寫比較的圖（手寫 SVG）；設計改動時同步更新。已發布為 claude.ai 頁面「設計參考館員系統圖」 |
 | `docs/DECISIONS.md` | 設計決策紀錄（只追加） |
 | `docs/DATA_SOURCES.md` | 資料來源與授權清單（每取得一份資料就追加一列） |
@@ -71,6 +72,7 @@ T=$(mktemp -d); echo '{"prompt":"測試","session_id":"test","transcript_path":"
 
 ## API key 規則
 
+- **本機開發可以不用 key**：使用者用 `ant auth login`（瀏覽器登入 Claude Console）後，SDK 會自動讀取登入資訊；`key.env` 不存在時程式照常執行。雲端部署（Cloudflare Containers）不支援這種登入，需要 API key，存成 Worker secret（見 `docs/deployment-cloudflare.md`）。登入要由使用者自己在終端機執行，我不代為登入，也不讀取 `~/.config/anthropic/` 裡的憑證檔。
 - API key 放在 `key.env`（範本是 `key.env.example`，只有變數名稱、沒有值）。`key.env` 已列入 `.gitignore`，`.claude/settings.json` 也禁止讀取它。
 - **不可以**讀取、印出或顯示 `key.env` 的內容（`cat`、`head`、`grep`、`echo $..._API_KEY`、印出環境變數等任何方式都不行）。
 - **不可以**把 key 寫進程式碼、測試、紀錄檔、輸出檔或 commit。

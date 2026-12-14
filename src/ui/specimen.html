@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設計參考館員視覺語彙</title>
+<meta name="claude:search" content="專案統一視覺語彙的樣張：米白平紙、冷灰色塊、襯線體配打字機體、點線裝飾。展示色票、字級、點線與引線、館藏卡、裱貼圖片、標籤、戳記、按鈕與輸入欄。像一份印在紙上的設計規範或圖書館館藏卡。">
+<link rel="stylesheet" href="theme.css">
+<style>
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.panel { padding: clamp(20px, 3.5vw, 44px); }
+.hero .lede { font-size: 19px; color: var(--ink-soft); }
+.grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.swatch { height: 92px; box-shadow: 0 0 0 .75px rgba(42,38,34,.3); }
+.swatch + .leader { margin-top: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: var(--gap); }
+.spec { font-family: var(--type); font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ref .meta > div { padding-block: 3px; }
+.ref .ex { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-block: 14px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip-c { width: 28px; height: 28px; box-shadow: 0 0 0 .75px rgba(42,38,34,.35); }
+label { display: block; font-family: var(--type); font-size: 13px; color: var(--ink-soft); }
+@media (max-width: 720px) { .hero, .pair { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <p class="type">設計參考館員 · 視覺語彙 v1.2</p>
+    <h1>字，印在一張手抄紙上</h1>
+    <p class="lede">米白的平紙、冷灰色塊托住重點、襯線體寫內容、打字機體記欄位、點與細線做裝飾。整個專案（圖庫檢視頁、chatbot 介面、參考卡、簡報）都用這一套。</p>
+    <div class="row"><span class="stamp">PDM 1.0 · 可下載</span><span class="tag">海報</span><span class="tag blue">1970s</span></div>
+  </div>
+  <div class="block panel">
+  <article class="card ref">
+    <div class="no">No. rijks:RP-P-2015-26-2137</div>
+    <h3 style="margin-top:.2em">瑞士國際主義風格</h3>
+    <p class="small" style="margin-bottom:.6em">網格對齊、無襯線字、大量留白，讓資訊一眼就讀得完。</p>
+    <hr class="rule-dots" style="margin:.6em 0">
+    <div class="meta">
+      <div class="leader"><span>媒介</span><span class="dots"></span><span>紙本 A2</span></div>
+      <div class="leader"><span>可以試試</span><span class="dots"></span><span>思源黑體、12 欄網格</span></div>
+      <div class="leader"><span>搜尋詞</span><span class="dots"></span><span class="type">Swiss style poster</span></div>
+    </div>
+    <div class="ex">
+      <figure class="mount empty" style="margin:0"><span class="type small">範例 1</span></figure>
+      <figure class="mount empty" style="margin:0"><span class="type small">範例 2</span></figure>
+      <figure class="mount empty" style="margin:0"><span class="type small">範例 3</span></figure>
+    </div>
+    <p class="spec" style="margin:0">示意：參考卡排版，非真實檢索結果</p>
+  </article>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>紙與墨</h2>
+  <div class="rule-double"></div>
+  <div class="grid" id="colors"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>字</h2>
+  <div class="rule-double"></div>
+  <div class="pair">
+    <div>
+      <p style="font-size:var(--step-title);line-height:1.05;font-weight:600;margin:0 0 .2em">Poster 海報</p>
+      <div class="spec">襯線體 · EB Garamond（拉丁）＋ Noto Serif TC（中文）· OFL</div>
+      <p style="margin-top:1em">內文、標題、風格名稱與白話說明用襯線體。中文 17px、行高 1.7，一行不超過 38 個全形字。<em>Italic</em> 只用在作品名與外文術語。</p>
+    </div>
+    <div>
+      <p class="type" style="font-size:28px;line-height:1.2;margin:0 0 .2em">No. 0427 · 1975</p>
+      <div class="spec">打字機體 · Courier Prime（拉丁）＋ 霞鶩文楷 Mono TC（中文）· OFL</div>
+      <p class="type" style="margin-top:1em">欄位名、編號、年代、授權、搜尋詞、出處。像館員用打字機把卡片打出來；中文配文楷，帶一點手寫的筆意。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>點與線</h2>
+  <div class="rule-double"></div>
+  <div class="pair">
+    <div>
+      <div class="spec">點線 · 段落分隔</div><hr class="rule-dots">
+      <div class="spec">雙線 · 章節開頭、卡片頂端</div><div class="rule-double"></div>
+      <div class="spec">細線 · 次要分隔</div><hr class="rule-hair">
+    </div>
+    <div>
+      <div class="spec" style="margin-bottom:6px">引線 · 欄位 ······ 值</div>
+      <div class="leader"><span>來源</span><span class="dots"></span><span>Rijksmuseum</span></div>
+      <div class="leader"><span>授權</span><span class="dots"></span><span>公有領域標示</span></div>
+      <div class="leader"><span>年代</span><span class="dots"></span><span class="type">1975</span></div>
+      <div class="ticks" style="margin-top:20px"><div class="spec" style="margin:0">對位角標 · 框住重點</div>需要被注意的一段話放在角標裡。</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band block"><div class="wrap">
+  <h2>元件</h2>
+  <div class="rule-double"></div>
+  <div class="grid">
+    <figure class="mount" style="margin:0"><div class="mount empty" style="box-shadow:none;padding:0"><span class="type small">圖片位置</span></div><figcaption>No. 0427 · 1975 · Rijksmuseum</figcaption></figure>
+    <figure class="mount empty" style="margin:0"><span class="small" style="padding:12px">只留連結的作品：<br>斜線紙底＋授權戳記<br><span class="stamp" style="margin-top:8px">In Copyright · 只留連結</span></span></figure>
+    <div>
+      <div class="row" style="margin-bottom:20px"><button type="button">搜尋</button><button type="button" aria-pressed="true">已選</button></div>
+      <label for="q">想找什麼樣的海報？</label>
+      <input id="q" style="width:100%" placeholder="溫暖一點、字不多">
+      <div class="row" style="margin-top:16px"><span class="tag">標籤</span><span class="tag blue">選中</span><span class="stamp">CC0</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <hr class="rule-dots">
+  <p class="small">字型皆為 SIL Open Font License，由 Google Fonts 載入。卡片上的細顆粒為 SVG 雜訊產生，無圖檔授權問題。規範全文見 docs/visual-language.md。</p>
+</div></section>
+
+<script>
+{
+  const colors = [
+    ["底紙", "--paper", "#f2efe8", "頁面背景，固定淺色"],
+    ["新紙", "--paper-light", "#faf8f3", "卡片、裱貼白邊"],
+    ["摺痕", "--paper-deep", "#e6e2d9", "凹陷、按下"],
+    ["冷灰", "--gray", "#c7c8c5", "要突出的色塊、無圖的位置"],
+    ["碳墨", "--ink", "#2a2622", "內文與標題"],
+    ["褪墨", "--ink-soft", "#564e45", "說明、欄位名"],
+    ["鉛筆", "--pencil", "#8f8577", "只用於點線與細線"],
+    ["藍黑墨水", "--blue-ink", "#2d4767", "唯一強調色：連結、戳記、選中"],
+  ];
+  document.getElementById("colors").innerHTML = colors.map(([n, v, h, u]) =>
+    `<div><div class="swatch" style="background:var(${v})"></div>
+     <div class="leader"><span>${n}</span><span class="dots"></span><span class="type">${h}</span></div>
+     <div class="spec">${v} · ${u}</div></div>`).join("");
+
+}
+</script>
+</body>
+</html>

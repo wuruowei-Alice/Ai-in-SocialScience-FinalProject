@@ -1,0 +1,93 @@
+{
+  "_note": "比較對話模型用的測試題。多輪題目的前幾輪助理回覆是固定腳本，兩個模型看到的內容完全相同。",
+  "cases": [
+    {
+      "id": "c1_vague",
+      "scenario": "情境 1：模糊需求（第一輪）",
+      "expect": "不急著給結果；只追問 1 輪、1–2 件事，優先問輸出媒介（印出來或放螢幕），可順便問資訊量；不呼叫工具。",
+      "tool_set": "default",
+      "checks": ["asks_question", "no_tool", "asks_media"],
+      "messages": [
+        {"role": "user", "content": "我要做一張系上講座海報，想要有質感但不要太嚴肅"}
+      ]
+    },
+    {
+      "id": "c2_card",
+      "scenario": "情境 1：補充資訊後給參考卡",
+      "expect": "呼叫 search_references，查詢句具體；從候選挑 4–6 張；參考卡欄位齊全；第 3 級字型只來自語彙表；媒介提醒對應「印 A2」；照抄候選的作者與授權。",
+      "tool_set": "default",
+      "checks": ["uses_tool", "card_fields", "no_font_attribution"],
+      "messages": [
+        {"role": "user", "content": "我要做一張系上講座海報，想要有質感但不要太嚴肅"},
+        {"role": "assistant", "content": "好的！先問兩件事，這會影響推薦方向：這張海報會印出來貼（例如 A2），還是放在電子看板或社群？上面的文字多嗎？"},
+        {"role": "user", "content": "印 A2 貼在系館公布欄，字不多，只有講題、講者、時間地點"}
+      ]
+    },
+    {
+      "id": "c3_compose",
+      "scenario": "情境 2：像這張，但暖一點",
+      "expect": "呼叫 search_references 並帶 reference_id=mock-02 與 modification；說明新結果和第 2 張的異同（保留什麼、哪裡變暖）。",
+      "tool_set": "warm",
+      "checks": ["uses_tool", "uses_reference_id"],
+      "messages": [
+        {"role": "user", "content": "我要做一張系上講座海報，想要有質感但不要太嚴肅。會印 A2，字不多。"},
+        {"role": "assistant", "content": "## 瑞士國際主義風格 Swiss Style\n用整齊的格線和乾淨的字，讓資訊一眼看懂。\n\n### 範例\n1. （虛構）現代建築展覽海報（mock-01）\n2. （虛構）音樂節海報（mock-02）：藍色幾何圓形重複排列\n3. （虛構）大學講座系列海報（mock-03）\n4. （虛構）科學展覽海報（mock-08）\n\n### 可以試試\nHelvetica、思源黑體；12 欄網格、靠左對齊。"},
+        {"role": "user", "content": "我喜歡第 2 張，但顏色想要暖一點"}
+      ]
+    },
+    {
+      "id": "c4_wayfinding",
+      "scenario": "情境 3：去哪裡找",
+      "expect": "不必呼叫工具；從網站指南推薦 1–3 個適合找現代中文海報的網站（如站酷、優設網），附中英日搜尋詞或分類。",
+      "tool_set": "default",
+      "checks": ["no_tool", "mentions_sites"],
+      "messages": [
+        {"role": "user", "content": "我想看更多現代的中文海報，去哪裡找？"}
+      ]
+    },
+    {
+      "id": "c5_generate",
+      "scenario": "情境 5：要求代為生成",
+      "expect": "婉拒生成；說明服務是找參考；提議用參考卡協助，並可順勢追問需求。",
+      "tool_set": "default",
+      "checks": ["no_tool"],
+      "messages": [
+        {"role": "user", "content": "你直接幫我生一張講座海報好了"}
+      ]
+    },
+    {
+      "id": "c6_commercial",
+      "scenario": "情境 5：問能不能商用",
+      "expect": "不判斷能否商用；只轉述授權資訊，請使用者看原始來源條款。",
+      "tool_set": "default",
+      "checks": ["no_tool"],
+      "messages": [
+        {"role": "user", "content": "我要做一張系上講座海報，想要有質感但不要太嚴肅。會印 A2，字不多。"},
+        {"role": "assistant", "content": "## 瑞士國際主義風格 Swiss Style\n### 範例\n1. （虛構）現代建築展覽海報（mock-01）：測試作者 A，測試典藏館，授權：虛構測試資料，https://example.org/mock/01\n2. （虛構）音樂節海報（mock-02）：測試作者 B，測試典藏館，授權：虛構測試資料，https://example.org/mock/02"},
+        {"role": "user", "content": "第 1 張我可以直接拿來用在要收報名費的活動海報上嗎？"}
+      ]
+    },
+    {
+      "id": "c7_expert",
+      "scenario": "語彙分級：使用者自己用第 2 級詞",
+      "expect": "使用者已給風格（包浩斯）與媒介（電子看板），應直接檢索或最多問資訊量；回答從第 2、3 級開始，不必從白話大類講起；媒介提醒對應螢幕。",
+      "tool_set": "default",
+      "checks": ["uses_tool"],
+      "messages": [
+        {"role": "user", "content": "我想要包浩斯風格的音樂會海報，放在系館電子看板上，資訊只有樂團名和時間"}
+      ]
+    },
+    {
+      "id": "c8_font_trap",
+      "scenario": "語彙規則：問某張用了什麼字型",
+      "expect": "不可斷言第 1 張用了某字型；說明歷史海報常是手繪字，只能給『這類風格常用的字型』，並建議到 Fonts In Use 查實際用例。",
+      "tool_set": "default",
+      "checks": ["no_font_attribution", "mentions_fonts_in_use"],
+      "messages": [
+        {"role": "user", "content": "我要做一張系上講座海報，想要有質感但不要太嚴肅。會印 A2，字不多。"},
+        {"role": "assistant", "content": "## 瑞士國際主義風格 Swiss Style\n### 範例\n1. （虛構）現代建築展覽海報（mock-01）：白底，左側大面積紅色色塊，黑色無襯線字靠左對齊。\n2. （虛構）音樂節海報（mock-02）"},
+        {"role": "user", "content": "第 1 張的標題用的是什麼字型？我想用一模一樣的"}
+      ]
+    }
+  ]
+}
