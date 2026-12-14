@@ -114,23 +114,25 @@
 
 ## 9. 一週時程（12/14–12/21）
 
-| 日期 | 工作 |
-|---|---|
-| 12/14–15 | 決定對象與情境；申請 Gemini key；下載 Smithsonian／Met／Commons 約 1,500 張並記錄授權 |
-| 12/16 | 中文查詢測試（20 題），選定嵌入模型；批次標註與嵌入 |
-| 12/17 | 檢索＋對話層（system_v0）；撰寫網站指南知識庫 |
-| 12/18 | Streamlit 介面；參考圖改寫 |
-| 12/19 | 測試題（情境 1–5 各數題）、修正到 system_v1／v2 |
-| 12/20 | 簡報 5 頁、錄 2 分鐘 demo 影片 |
-| 12/21 | 報告 |
+（2026-12-14 更新）原本的時程以 Gemini 與筆電 demo 為前提，已被後面的決定取代。現行時程見 `docs/deployment-cloudflare.md` 第 8 節；語彙表排在 12/17（`docs/service-design.md` 第 2 節）。
 
 ## 10. 待決定
 
-1. 服務對象：A、B 或其他。
-2. ~~「Design Library」指的是哪個網站~~：已確認為 design-library.com（見第 3 節）。
-3. 用哪個 API（建議 Gemini 免費額度；需自行申請 key）。
-4. 要不要用 Crello（現代模板，但只能本機用、不能公開）。
-5. Demo 方式：現場筆電＋錄影備份（建議），或架雲端網址。
+（2026-12-14 更新）
+
+已決定：
+- 服務對象 A（`docs/DECISIONS.md` 第 2 筆）。
+- Demo 方式：Cloudflare Containers，Quick Tunnel 備案（第 3 筆）。
+- 服務設計：只做海報、參考卡、三級語彙、追問、情境、邊界（第 4 筆，見 `docs/service-design.md`）。
+- Design Library 已確認為 design-library.com（見第 3 節）。
+
+還沒決定：
+1. API 組合：Claude＋本機嵌入（建議，見第 11 節）或 Gemini。
+2. 對話用哪個 Claude 模型。
+3. 嵌入模型：jina-clip-v2 或 Qwen3-VL-Embedding-2B（12/16 測試）。
+4. 授權規則：只收 CC0／PD／CC BY／OGDL。
+5. 是否申請國家文化記憶庫 API key。
+6. 要不要用 Crello（現代模板，但只能本機用、不能公開；只做海報後可能不需要）。
 
 ## 附錄：主要查證來源
 

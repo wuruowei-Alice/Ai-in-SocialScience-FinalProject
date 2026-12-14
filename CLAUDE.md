@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢索助理**（conversational visual reference retrieval assistant）。使用者用自然語言（可附參考圖）描述想找的視覺素材，chatbot 透過多輪追問、比較、修正，逐步找到合適的圖片或參考。
 
 - 期末報告：2026-12-21（W16）。簡報 5 張、少於 3 分鐘；demo 少於 2 分鐘。完整要求見 `docs/AISS115-期末chatbot-交接文件.md` 第 2 節。
-- 已決定：服務對象（不熟設計語彙的視覺製作者）、demo 方式（Cloudflare Containers 為主、Quick Tunnel 備案，見 `docs/deployment-cloudflare.md`）。圖庫來源、API 組合、嵌入模型還沒決定；決定後記進 `docs/DECISIONS.md`，並更新本節。
+- 已決定：服務對象（不熟設計語彙的視覺製作者）、範圍（只做海報）、服務設計（見 `docs/service-design.md`）、demo 方式（Cloudflare Containers 為主、Quick Tunnel 備案，見 `docs/deployment-cloudflare.md`）。圖庫來源、API 組合、嵌入模型還沒決定；決定後記進 `docs/DECISIONS.md`，並更新本節。
+- **服務設計的主文件是 `docs/service-design.md`**（參考卡、三級設計語彙、追問順序、情境、demo 腳本、邊界）。
 - 服務要素、各參考網站能否當資料、開放圖庫、技術選擇與服務對象候選見 `docs/scoping-feasibility.md`（2026-12-14 查證）。
 - 相關研究與案例見 `docs/related-work.md`；課綱全文見 `docs/course/syllabus.md`（很長，用 grep 找需要的段落，不要整份讀進來；只在本機，不進 git）。
 

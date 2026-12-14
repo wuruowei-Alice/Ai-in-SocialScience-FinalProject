@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>設計參考館員系統圖</title>
-<meta name="claude:search" content="一個對話式視覺參考檢索助理的系統架構與運作流程圖。頁面用白底黑線的瑞士風格圖示，畫出 Streamlit 介面、檢索工具、嵌入模型、圖庫索引與雲端 Claude API 之間的關係，並以紅色標出用到 AI 的環節。另有一次提問的時序圖、離線前處理步驟、兩種參考圖改寫做法的比較、部署到 Cloudflare Containers 的連線路徑，以及工具清單的取捨表。">
+<meta name="claude:search" content="一個對話式視覺參考檢索助理的系統架構與運作流程圖。頁面用白底黑線的瑞士風格圖示，畫出 Streamlit 介面、檢索工具、嵌入模型、圖庫索引與雲端 Claude API 之間的關係，並以紅色標出用到 AI 的環節。另有一次提問的時序圖、離線前處理步驟、參考卡與三級設計語彙、兩種參考圖改寫做法的比較、部署到 Cloudflare Containers 的連線路徑，以及工具清單的取捨表。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -39,6 +39,18 @@ section+section{border-top:1px solid var(--line)}
 .steps b{display:block;font-size:18px;margin-bottom:4px}
 .steps .ai b{color:var(--red)}
 .steps span{color:var(--mute);font-size:14px;line-height:1.5;display:block}
+.card{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border:2px solid var(--ink);margin-top:18px}
+@media(max-width:720px){.card{grid-template-columns:minmax(0,1fr)}.card>div+div{border-left:0;border-top:1px solid var(--line)}}
+.card>div{padding:18px 20px}
+.card>div+div{border-left:1px solid var(--line)}
+.card h3{font-size:24px;line-height:1.2;margin:0 0 6px}
+.card dl{margin:0}
+.card dt{font-weight:700;font-size:14px;margin-top:14px}
+.card dd{margin:2px 0 0;font-size:15px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.thumbs span{aspect-ratio:3/4;background:var(--soft);border:1px solid var(--line);display:flex;align-items:flex-end;padding:6px;font-size:13px;color:var(--mute)}
+.sw{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.sw i{width:34px;height:34px;border:1px solid var(--line)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 48px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -59,9 +71,9 @@ footer{color:var(--mute);font-size:14px}
 <header class="band"><div class="wrap">
 <h1>設計參考館員系統圖</h1>
 <p class="lede">Claude 負責<b>理解需求、追問與解說</b>；容器裡的<b>嵌入模型</b>負責從授權清楚的典藏圖庫粗篩；手寫的網站指南負責指路。紅色是用到 AI 的環節。</p>
-<p class="meta">AISS115 期末專案｜草稿 2026-12-14｜服務對象：要做視覺、但不熟設計語彙的人｜Demo：Cloudflare Containers（備案 Quick Tunnel）</p>
+<p class="meta">AISS115 期末專案｜草稿 2026-12-14｜服務對象：要做視覺、但不熟設計語彙的人｜範圍：海報｜Demo：Cloudflare Containers（備案 Quick Tunnel）</p>
 <nav class="scroll" aria-label="章節">
-<a href="#arch">系統架構</a><a href="#turn">一次提問</a><a href="#offline">離線前處理</a><a href="#compose">參考圖改寫</a><a href="#deploy">部署</a><a href="#list">工具清單取捨</a><a href="#open">尚未定案</a>
+<a href="#arch">系統架構</a><a href="#turn">一次提問</a><a href="#card">參考卡</a><a href="#offline">離線前處理</a><a href="#compose">參考圖改寫</a><a href="#deploy">部署</a><a href="#list">工具清單取捨</a><a href="#open">尚未定案</a>
 </nav>
 </div></header>
 
@@ -125,7 +137,7 @@ footer{color:var(--mute);font-size:14px}
 <path d="M85,190 V92 H236" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
 <text x="160" y="84" text-anchor="middle" font-size="12">提問、上傳參考圖</text>
 <path d="M240,112 H120 V186" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
-<text x="178" y="134" text-anchor="middle" font-size="12">縮圖、解說、署名</text>
+<text x="178" y="134" text-anchor="middle" font-size="12">參考卡</text>
 <path d="M340,128 V186" fill="none" stroke="currentColor" marker-start="url(#a1)" marker-end="url(#a1)"/>
 <text x="350" y="162" font-size="12">訊息</text>
 <path d="M444,205 H470 V165 H756" fill="none" stroke="var(--red)" stroke-width="2" marker-start="url(#r1)" marker-end="url(#r1)"/>
@@ -192,19 +204,51 @@ footer{color:var(--mute);font-size:14px}
 <text x="170" y="82">描述需求（可附參考圖）</text>
 <text x="365" y="122">訊息＋對話歷史</text>
 <text x="365" y="162" fill="var(--red)">資訊不夠：追問一句</text>
-<text x="170" y="202">「資訊多嗎？要放照片嗎？」</text>
-<text x="170" y="242">「字不多，不放照片」</text>
+<text x="170" y="202">「印出來或放螢幕？字多嗎？」</text>
+<text x="170" y="242">「印 A2，字不多」</text>
 <text x="365" y="282">訊息＋對話歷史</text>
 <text x="575" y="322" fill="var(--red)">檢索句＋篩選（媒材＝海報）</text>
 <text x="780" y="362" fill="var(--red)">轉向量、比對、取前 20</text>
 <text x="780" y="402">描述、色票、授權</text>
 <text x="575" y="442">20 筆候選（文字，不傳圖）</text>
-<text x="365" y="482" fill="var(--red)">挑 6 張、逐張解說、推薦網站</text>
-<text x="170" y="522">縮圖＋解說＋署名＋連結</text>
+<text x="365" y="482" fill="var(--red)">整理參考卡：範例、語彙、去處</text>
+<text x="170" y="522">參考卡（範例附授權與連結）</text>
 </g>
 </svg>
 <figcaption><b>時序圖。</b>Claude 只讀候選圖的文字描述，不讀圖片本身，所以每輪約 US$0.02–0.04（Sonnet／Opus）。<span class="key"></span>紅色＝AI 執行的步驟。</figcaption>
 </figure>
+</div></section>
+
+<section class="band" id="card"><div class="wrap">
+<h2>參考卡：使用者帶走的是語彙、範例和去處</h2>
+<p>每次給結果都整理成同一種卡。圖庫是歷史海報，所以範例的用途是「看懂這個原則長什麼樣」，不是給人照抄。</p>
+<ol class="steps">
+<li><b>第 1 級　大類</b><span>無襯線字。白話，初學者聽得懂</span></li>
+<li><b>第 2 級　風格</b><span>人文無襯線。設計語彙，可以拿去搜尋</span></li>
+<li><b>第 3 級　具體</b><span>Calibri、Gill Sans、思源黑體。可以直接套用；只從語彙表來，不從圖片猜</span></li>
+</ol>
+<div class="card">
+<div>
+<h3>瑞士國際主義風格 Swiss Style</h3>
+<p>用整齊的格線和乾淨的字，讓資訊一眼就看懂。</p>
+<dl>
+<dt>設計特徵</dt><dd>網格系統對齊；無襯線字；大量留白、不對稱構圖</dd>
+<dt>範例（4–6 張，每張附作者、典藏館、授權、原始連結）</dt>
+<dd class="thumbs"><span>範例 1</span><span>範例 2</span><span>範例 3</span></dd>
+</dl>
+</div>
+<div>
+<dl>
+<dt>色票（從範例擷取）</dt>
+<dd class="sw"><i style="background:#d7261e"></i><i style="background:#111111"></i><i style="background:#f2efe8"></i><i style="background:#8a8a8a"></i><i style="background:#1f4e9c"></i></dd>
+<dt>可以試試</dt><dd>字型：Helvetica、思源黑體；版面：12 欄網格、靠左對齊</dd>
+<dt>媒介提醒（你說要印 A2）</dt><dd>印刷前確認色彩模式與解析度</dd>
+<dt>搜尋詞</dt><dd>瑞士風格 海報／swiss style poster／スイススタイル ポスター</dd>
+<dt>去哪裡找</dt><dd>Typographic Posters（搜 swiss）；Fonts In Use（查 Helvetica 的實際用例）</dd>
+</dl>
+</div>
+</div>
+<p class="meta" style="margin-top:10px">示意內容：圖庫和語彙表還沒建立，範例圖、色票與推薦字型都會依實際資料產生。</p>
 </div></section>
 
 <section class="band" id="offline"><div class="wrap">
@@ -353,7 +397,7 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="open"><div class="wrap two">
 <div>
 <h2>尚未定案</h2>
-<p class="meta">已定案：服務對象；demo 用 Cloudflare Containers，Quick Tunnel 備案。</p>
+<p class="meta">已定案：服務對象；只做海報；參考卡與三級語彙；追問最多 1–2 題、先問輸出媒介；demo 演情境 1、2、3；demo 用 Cloudflare Containers，Quick Tunnel 備案。</p>
 <ul class="todo">
 <li>API 組合：Claude＋本機嵌入（建議），或 Gemini 免費額度</li>
 <li>對話用哪個 Claude 模型（Opus 5.5 或 Sonnet 5.5）</li>
@@ -366,7 +410,7 @@ footer{color:var(--mute);font-size:14px}
 <div>
 <h2>這張圖怎麼用</h2>
 <p>系統架構圖可以直接當簡報第 4 頁；時序圖用在口頭說明「一次提問的資料流」。設計改動時，這個檔案（<code>docs/diagrams/system-overview.html</code>）跟著更新。</p>
-<p class="meta">查證來源與費用估算見 <code>docs/scoping-feasibility.md</code>；部署細節見 <code>docs/deployment-cloudflare.md</code>。</p>
+<p class="meta">服務設計見 <code>docs/service-design.md</code>；查證來源與費用估算見 <code>docs/scoping-feasibility.md</code>；部署細節見 <code>docs/deployment-cloudflare.md</code>。</p>
 </div>
 </div></section>
 
