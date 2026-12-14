@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設計參考館員系統圖</title>
+<meta name="claude:search" content="一個對話式視覺參考檢索助理的系統架構與運作流程圖。頁面用白底黑線的瑞士風格圖示，畫出本機介面、檢索工具、嵌入模型、圖庫索引與雲端 Claude API 之間的關係，並以紅色標出用到 AI 的環節。另有一次提問的時序圖、離線前處理步驟、兩種參考圖改寫做法的比較，以及工具清單的取捨表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f1f1f1);--mute:light-dark(#5f5f5f,#a3a3a3);--soft:light-dark(#f1f1f1,#1c1c1c);--line:light-dark(#d4d4d4,#363636);--red:light-dark(#e3000f,#ff4040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter Tight","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:900;margin:0 0 14px;letter-spacing:-0.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;max-width:62ch}
+.lede b{color:var(--red)}
+.meta{color:var(--mute);font-size:14px}
+nav.scroll{display:flex;gap:18px;flex-wrap:nowrap;overflow-x:auto;padding:14px 0 0;font-size:15px}
+nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--line);padding-bottom:2px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{border-color:var(--red);outline:none}
+figure{margin:0}
+.dia{overflow-x:auto;border-top:3px solid var(--ink);padding-top:16px}
+.dia svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:80ch}
+figcaption b{color:var(--ink)}
+.key{display:inline-block;width:14px;height:3px;background:var(--red);vertical-align:middle;margin-right:6px}
+section+section{border-top:1px solid var(--line)}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0;border-top:3px solid var(--ink)}
+.steps li{padding:14px 16px 16px 0;border-right:1px solid var(--line);margin-right:16px}
+.steps li:last-child{border-right:0}
+.steps b{display:block;font-size:18px;margin-bottom:4px}
+.steps .ai b{color:var(--red)}
+.steps span{color:var(--mute);font-size:14px;line-height:1.5;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 48px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+th{border-bottom:3px solid var(--ink);font-weight:700}
+td:first-child{font-weight:600;white-space:nowrap}
+.yes{color:var(--red);font-weight:700}
+ul.todo{margin:8px 0 0;padding-left:1.2em}
+ul.todo li{margin-bottom:6px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>設計參考館員系統圖</h1>
+<p class="lede">Claude 負責<b>理解需求、追問與解說</b>；你筆電上的<b>嵌入模型</b>負責從授權清楚的典藏圖庫粗篩；手寫的網站指南負責指路。紅色是用到 AI 的環節。</p>
+<p class="meta">AISS115 期末專案｜草稿 2026-12-14｜服務對象：要做視覺、但不熟設計語彙的人</p>
+<nav class="scroll" aria-label="章節">
+<a href="#arch">系統架構</a><a href="#turn">一次提問</a><a href="#offline">離線前處理</a><a href="#compose">參考圖改寫</a><a href="#list">工具清單取捨</a><a href="#open">尚未定案</a>
+</nav>
+</div></header>
+
+<section class="band" id="arch" style="padding-top:12px"><div class="wrap">
+<figure class="dia">
+<svg viewBox="0 0 980 510" role="img" aria-label="系統架構：使用者透過本機 Streamlit 介面與對話協調程式互動；協調程式和雲端 Claude API 往返，並呼叫本機檢索工具；檢索工具用嵌入模型比對圖庫索引；離線前處理把博物館典藏寫入索引；外部參考網站只以連結出現。" font-size="13">
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+</defs>
+<!-- laptop frame -->
+<rect x="215" y="20" width="490" height="482" rx="10" fill="none" stroke="currentColor" stroke-dasharray="6 5"/>
+<text x="231" y="44" font-weight="700">你的筆電（本機執行）</text>
+<!-- user -->
+<rect x="20" y="190" width="150" height="90" fill="var(--soft)" stroke="currentColor"/>
+<text x="95" y="228" text-anchor="middle" font-weight="700">使用者</text>
+<text x="95" y="250" text-anchor="middle" fill="var(--mute)" font-size="12">文字＋可選參考圖</text>
+<!-- UI -->
+<rect x="240" y="60" width="200" height="64" fill="var(--bg)" stroke="currentColor"/>
+<text x="340" y="88" text-anchor="middle" font-weight="700">Streamlit 介面</text>
+<text x="340" y="108" text-anchor="middle" fill="var(--mute)" font-size="12">沿用 AS07</text>
+<!-- orchestrator -->
+<rect x="240" y="190" width="200" height="90" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="340" y="226" text-anchor="middle" font-weight="700">對話協調程式</text>
+<text x="340" y="246" text-anchor="middle" fill="var(--mute)" font-size="12">Python｜系統提示 system_vN</text>
+<!-- site guide -->
+<rect x="240" y="340" width="200" height="64" fill="var(--bg)" stroke="currentColor"/>
+<text x="340" y="368" text-anchor="middle" font-weight="700">網站指南</text>
+<text x="340" y="388" text-anchor="middle" fill="var(--mute)" font-size="12">手寫：哪種需求去哪裡找</text>
+<!-- search tool -->
+<rect x="500" y="190" width="180" height="90" fill="var(--bg)" stroke="currentColor"/>
+<text x="590" y="226" text-anchor="middle" font-weight="700">檢索工具</text>
+<text x="590" y="246" text-anchor="middle" fill="var(--mute)" font-size="12">search_references()</text>
+<!-- embedding (AI) -->
+<rect x="500" y="320" width="180" height="70" fill="var(--soft)" stroke="var(--red)" stroke-width="2.5"/>
+<text x="590" y="348" text-anchor="middle" font-weight="700" fill="var(--red)">嵌入模型</text>
+<text x="590" y="368" text-anchor="middle" font-size="12">jina-clip-v2（或 Qwen3-VL）</text>
+<!-- index -->
+<rect x="500" y="420" width="180" height="64" fill="var(--bg)" stroke="currentColor"/>
+<text x="590" y="447" text-anchor="middle" font-weight="700">圖庫索引</text>
+<text x="590" y="467" text-anchor="middle" fill="var(--mute)" font-size="12">向量・描述・色票・授權</text>
+<!-- external sites -->
+<rect x="760" y="20" width="200" height="76" fill="none" stroke="currentColor" stroke-dasharray="4 4"/>
+<text x="860" y="50" text-anchor="middle" font-weight="700">外部參考網站</text>
+<text x="860" y="72" text-anchor="middle" fill="var(--mute)" font-size="12">Fonts In Use・Dieline…</text>
+<!-- Claude (AI) -->
+<rect x="760" y="120" width="200" height="90" fill="var(--soft)" stroke="var(--red)" stroke-width="2.5"/>
+<text x="860" y="156" text-anchor="middle" font-weight="700" fill="var(--red)">Claude API（雲端）</text>
+<text x="860" y="178" text-anchor="middle" font-size="12">理解・追問・挑選・解說</text>
+<!-- offline -->
+<rect x="760" y="300" width="200" height="190" fill="var(--soft)" stroke="currentColor"/>
+<text x="776" y="326" font-weight="700">離線前處理（做一次）</text>
+<text x="776" y="352" font-size="12">博物館典藏 API 下載</text>
+<text x="776" y="374" font-size="12">只留 CC0／PD／CC BY</text>
+<text x="776" y="396" font-size="12">縮圖、擷取色票</text>
+<text x="776" y="418" font-size="12" fill="var(--red)">Claude 批次寫描述</text>
+<text x="776" y="440" font-size="12" fill="var(--red)">嵌入模型算向量</text>
+<text x="776" y="470" font-size="12" fill="var(--mute)">src/ 腳本，可重跑</text>
+
+<!-- arrows -->
+<path d="M85,190 V92 H236" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
+<text x="160" y="84" text-anchor="middle" font-size="12">提問、上傳參考圖</text>
+<path d="M240,112 H120 V186" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
+<text x="178" y="134" text-anchor="middle" font-size="12">縮圖、解說、署名</text>
+<path d="M340,128 V186" fill="none" stroke="currentColor" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<text x="350" y="162" font-size="12">訊息</text>
+<path d="M444,205 H470 V165 H756" fill="none" stroke="var(--red)" stroke-width="2" marker-start="url(#r1)" marker-end="url(#r1)"/>
+<text x="612" y="156" text-anchor="middle" font-size="12">對話＋工具定義 ⇄ 回覆或工具呼叫</text>
+<path d="M440,72 H500 V58 H756" fill="none" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#a1)"/>
+<text x="628" y="50" text-anchor="middle" font-size="12">只附連結，使用者點過去</text>
+<path d="M440,245 H496" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
+<text x="468" y="238" text-anchor="middle" font-size="12">呼叫</text>
+<path d="M590,280 V316" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
+<text x="600" y="303" font-size="12">把查詢轉成向量</text>
+<path d="M590,390 V416" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#r1)"/>
+<text x="600" y="408" font-size="12">比對相似度</text>
+<path d="M500,452 H470 V265 H444" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
+<text x="464" y="434" text-anchor="end" font-size="12">前 20 筆描述</text>
+<path d="M340,280 V336" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
+<text x="350" y="314" font-size="12">查該去哪裡找</text>
+<path d="M756,452 H684" fill="none" stroke="currentColor" marker-end="url(#a1)"/>
+<text x="720" y="474" text-anchor="middle" font-size="12">寫入</text>
+<path d="M860,300 V214" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#r1)"/>
+<text x="870" y="262" font-size="12">批次 API</text>
+</svg>
+<figcaption><b>系統架構。</b>只有 Claude 在雲端；檢索、嵌入模型與圖庫索引都在筆電上，所以 demo 時網路斷了仍能找圖，只是少了解說。外部網站只以連結出現，圖片不下載。<span class="key"></span>紅色＝AI 環節。</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="turn"><div class="wrap">
+<h2>一次提問：先追問，再檢索，最後解說</h2>
+<p>例子：使用者說「我要做一張講座海報，想要有質感但不要太嚴肅」。灰底那段在同一個 Claude tool use 迴圈裡完成。</p>
+<figure class="dia">
+<svg viewBox="0 0 980 560" role="img" aria-label="一次提問的時序：使用者描述需求，Claude 先追問一句；使用者回答後，Claude 呼叫本機檢索工具，檢索工具用向量比對圖庫取前 20 筆，把描述文字交回 Claude，Claude 挑 6 張並逐張解說，介面顯示縮圖、解說與署名。" font-size="13">
+<defs>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="r2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+</defs>
+<rect x="450" y="306" width="250" height="164" fill="var(--soft)"/>
+<text x="690" y="462" text-anchor="end" font-size="12" fill="var(--mute)">tool use 迴圈</text>
+<g text-anchor="middle" font-weight="700">
+<rect x="20" y="14" width="120" height="40" fill="var(--bg)" stroke="currentColor"/><text x="80" y="39">使用者</text>
+<rect x="200" y="14" width="120" height="40" fill="var(--bg)" stroke="currentColor"/><text x="260" y="39">介面</text>
+<rect x="400" y="14" width="140" height="40" fill="var(--soft)" stroke="var(--red)" stroke-width="2"/><text x="470" y="39" fill="var(--red)">Claude</text>
+<rect x="610" y="14" width="140" height="40" fill="var(--bg)" stroke="currentColor"/><text x="680" y="39">檢索工具（本機）</text>
+<rect x="820" y="14" width="120" height="40" fill="var(--bg)" stroke="currentColor"/><text x="880" y="39">圖庫索引</text>
+</g>
+<g stroke="var(--line)" stroke-dasharray="3 4">
+<line x1="80" y1="54" x2="80" y2="552"/><line x1="260" y1="54" x2="260" y2="552"/><line x1="470" y1="54" x2="470" y2="552"/><line x1="680" y1="54" x2="680" y2="552"/><line x1="880" y1="54" x2="880" y2="552"/>
+</g>
+<g fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a2)">
+<line x1="82" y1="90" x2="256" y2="90"/>
+<line x1="262" y1="130" x2="466" y2="130"/>
+<line x1="258" y1="210" x2="84" y2="210"/>
+<line x1="82" y1="250" x2="256" y2="250"/>
+<line x1="262" y1="290" x2="466" y2="290"/>
+<line x1="878" y1="410" x2="684" y2="410"/>
+<line x1="678" y1="450" x2="474" y2="450"/>
+<line x1="258" y1="530" x2="84" y2="530"/>
+</g>
+<g fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#r2)">
+<line x1="468" y1="170" x2="264" y2="170"/>
+<line x1="472" y1="330" x2="676" y2="330"/>
+<line x1="682" y1="370" x2="876" y2="370"/>
+<line x1="468" y1="490" x2="264" y2="490"/>
+</g>
+<g text-anchor="middle" font-size="12">
+<text x="170" y="82">描述需求（可附參考圖）</text>
+<text x="365" y="122">訊息＋對話歷史</text>
+<text x="365" y="162" fill="var(--red)">資訊不夠：追問一句</text>
+<text x="170" y="202">「資訊多嗎？要放照片嗎？」</text>
+<text x="170" y="242">「字不多，不放照片」</text>
+<text x="365" y="282">訊息＋對話歷史</text>
+<text x="575" y="322" fill="var(--red)">檢索句＋篩選（媒材＝海報）</text>
+<text x="780" y="362" fill="var(--red)">轉向量、比對、取前 20</text>
+<text x="780" y="402">描述、色票、授權</text>
+<text x="575" y="442">20 筆候選（文字，不傳圖）</text>
+<text x="365" y="482" fill="var(--red)">挑 6 張、逐張解說、推薦網站</text>
+<text x="170" y="522">縮圖＋解說＋署名＋連結</text>
+</g>
+</svg>
+<figcaption><b>時序圖。</b>Claude 只讀候選圖的文字描述，不讀圖片本身，所以每輪約 US$0.02–0.04（Sonnet／Opus）。<span class="key"></span>紅色＝AI 執行的步驟。</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="offline"><div class="wrap">
+<h2>離線前處理：只做一次，結果存在本機</h2>
+<p>全部寫成 <code>src/</code> 裡的腳本，換資料或換模型時可以重跑；圖片與向量檔不進 git。</p>
+<ol class="steps">
+<li><b>下載典藏</b><span>Rijksmuseum、Smithsonian、Met、LoC、國家文化記憶庫、NDL</span></li>
+<li><b>授權篩選</b><span>只留 CC0／PD／CC BY／OGDL；記下作者、館名、典藏號、網址</span></li>
+<li><b>縮圖與色票</b><span>長邊 768 px；擷取 5 個主色的色碼</span></li>
+<li class="ai"><b>AI 寫描述</b><span>Claude Haiku 批次：媒材、版面、字體、色彩、情緒、中英關鍵字</span></li>
+<li class="ai"><b>AI 算向量</b><span>嵌入模型把每張圖轉成向量</span></li>
+<li><b>寫入索引</b><span><code>data/processed/</code>：向量檔＋描述 JSON</span></li>
+</ol>
+</div></section>
+
+<section class="band" id="compose"><div class="wrap">
+<h2>「像這張，但暖一點」：兩種做法</h2>
+<p>這是兩個嵌入模型候選最大的差別。12/16 用同一組 20 個中文查詢比較後再決定。</p>
+<figure class="dia">
+<svg viewBox="0 0 980 230" role="img" aria-label="兩種參考圖改寫做法的比較：jina-clip-v2 把參考圖和文字分別轉成向量，再依手調權重相加；Qwen3-VL-Embedding 把參考圖、文字和指令一起輸入，直接得到一個查詢向量。" font-size="13">
+<defs>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+</defs>
+<text x="20" y="22" font-weight="700">jina-clip-v2：分開轉換，手調權重相加</text>
+<text x="530" y="22" font-weight="700">Qwen3-VL-Embedding：圖文與指令一起輸入</text>
+<line x1="500" y1="10" x2="500" y2="220" stroke="var(--line)"/>
+<g text-anchor="middle">
+<rect x="20" y="44" width="110" height="44" fill="var(--soft)" stroke="currentColor"/><text x="75" y="71">參考圖</text>
+<rect x="20" y="150" width="110" height="44" fill="var(--soft)" stroke="currentColor"/><text x="75" y="177">「暖一點」</text>
+<rect x="175" y="44" width="110" height="44" fill="var(--bg)" stroke="currentColor"/><text x="230" y="71">圖片向量</text>
+<rect x="175" y="150" width="110" height="44" fill="var(--bg)" stroke="currentColor"/><text x="230" y="177">文字向量</text>
+<circle cx="345" cy="119" r="18" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/><text x="345" y="125" font-size="18" fill="var(--red)">＋</text>
+<rect x="385" y="97" width="100" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="435" y="124">查詢向量</text>
+<rect x="530" y="76" width="190" height="86" fill="var(--soft)" stroke="currentColor"/><text x="625" y="106">參考圖</text><text x="625" y="126">＋「暖一點」</text><text x="625" y="146" font-size="12" fill="var(--mute)">＋指令：找相似的設計參考</text>
+<rect x="765" y="89" width="100" height="60" fill="var(--soft)" stroke="var(--red)" stroke-width="2"/><text x="815" y="124" fill="var(--red)">嵌入模型</text>
+<rect x="895" y="97" width="70" height="44" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><text x="930" y="124">向量</text>
+</g>
+<g fill="none" stroke="currentColor" marker-end="url(#a3)">
+<line x1="130" y1="66" x2="171" y2="66"/><line x1="130" y1="172" x2="171" y2="172"/>
+<path d="M285,66 H310 V108 H325"/><path d="M285,172 H310 V130 H325"/>
+<line x1="363" y1="119" x2="381" y2="119"/>
+<line x1="720" y1="119" x2="761" y2="119"/><line x1="865" y1="119" x2="891" y2="119"/>
+</g>
+<g font-size="12" fill="var(--mute)"><text x="298" y="58">×0.6</text><text x="298" y="194">×0.4</text></g>
+<g font-size="12" fill="var(--mute)"><text x="20" y="218">0.9B 參數、較快；權重要自己試</text><text x="530" y="218">2B 參數、較慢；模型直接理解「改哪裡」</text></g>
+</svg>
+<figcaption><b>比較。</b>左邊的權重 0.6／0.4 只是示意，要實際測試。兩個模型都能在 M3 Pro 上跑；1,500 張圖的向量只算一次，所以慢一點的模型也可以接受。</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="list"><div class="wrap">
+<h2>工具清單取捨：採用兩項，更正一項</h2>
+<p>對照你提供的清單逐項查證（2026-12-14）。<span class="yes">紅字</span>是會改變我們設計的項目。</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>項目</th><th>查證結果</th><th>在我們的設計中</th></tr></thead>
+<tbody>
+<tr><td>Qwen3-VL-Embedding-2B</td><td>2026 年 1 月發布，Apache-2.0，30 種以上語言；圖片、文字、指令可混合輸入成一個向量</td><td class="yes">新增為嵌入模型候選，與 jina-clip-v2 比較</td></tr>
+<tr><td>Cosmos</td><td>設計師策展平台，會擷取色票、可過濾 AI 生成圖；沒有公開 API</td><td class="yes">借用色票擷取：給不熟設計的人直接可用的色碼；列入網站指南</td></tr>
+<tr><td>jina-clip-v2、Nomic Embed Vision</td><td>兩者都是 CC BY-NC（非商業），清單寫「商業可用」有誤</td><td class="yes">更正；課堂專案屬非商業使用，jina-clip-v2 仍可用</td></tr>
+<tr><td>Same Energy</td><td>以圖找圖的視覺搜尋；沒有公開 API</td><td>列入網站指南；簡報第 2 頁的對照組（它不追問、不解說、不標授權）</td></tr>
+<tr><td>Azure AI Search 圖片 MCP 範例</td><td>把私有圖庫的多模態向量包成 MCP 端點</td><td>印證延伸方向：把我們的檢索包成 MCP（不需要 Azure）</td></tr>
+<tr><td>LocalLens 等本機工具</td><td>本機以文找圖、以圖找圖；LocalLens 據第三方整理用 SigLIP 2、Apache-2.0（未直接讀 README）</td><td>參考實作，不直接套用</td></tr>
+<tr><td>SigLIP 2、OpenCLIP</td><td>主流開源模型；SigLIP 2 中文能力文件未說明</td><td>備案</td></tr>
+<tr><td>GME-Qwen2-VL-2B</td><td>Apache-2.0，標示中英文</td><td>已被 Qwen3-VL-Embedding 取代</td></tr>
+<tr><td>Image Search MCP</td><td>串 Unsplash、Pexels、Pixabay：以照片為主，不是平面設計</td><td>不採用</td></tr>
+<tr><td>Google Images MCP</td><td>全網圖片，授權不明</td><td>不採用：違反「只用授權清楚的圖」</td></tr>
+<tr><td>Flim.ai</td><td>電影、廣告、MV 截圖</td><td>不採用：影視分鏡不在服務範圍</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band" id="open"><div class="wrap two">
+<div>
+<h2>尚未定案</h2>
+<ul class="todo">
+<li>API 組合：Claude＋本機嵌入（建議），或 Gemini 免費額度</li>
+<li>對話用哪個 Claude 模型（Opus 5.5 或 Sonnet 5.5）</li>
+<li>嵌入模型：jina-clip-v2 或 Qwen3-VL-Embedding-2B（12/16 測試後決定）</li>
+<li>授權規則：只收 CC0／PD／CC BY／OGDL</li>
+<li>是否申請國家文化記憶庫 API key</li>
+</ul>
+</div>
+<div>
+<h2>這張圖怎麼用</h2>
+<p>系統架構圖可以直接當簡報第 4 頁；時序圖用在口頭說明「一次提問的資料流」。設計改動時，這個檔案（<code>docs/diagrams/system-overview.html</code>）跟著更新。</p>
+<p class="meta">查證來源與費用估算見 <code>docs/scoping-feasibility.md</code>。</p>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">對話式視覺參考檢索助理｜AISS115 期末專案草稿｜2026-12-14</div></footer>
+</body>
+</html>

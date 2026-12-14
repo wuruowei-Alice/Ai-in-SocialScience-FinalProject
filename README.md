@@ -19,6 +19,7 @@ AISS115「AI 的社會科學應用」期末專案（國立臺灣大學，2026 �
 ├── output/           測試與分析結果，每版另存 v1/、v2/…；採用版放 final/
 ├── slides/           期末簡報素材
 ├── docs/             設計文件、相關研究（docs/course/ 課程資料只在本機，不進 git）
+│   ├── diagrams/         系統架構與流程圖（system-overview.html，用瀏覽器開啟）
 │   ├── DECISIONS.md      設計決策紀錄
 │   └── DATA_SOURCES.md   資料來源與授權
 ├── archive/          不再使用但保留的舊檔
