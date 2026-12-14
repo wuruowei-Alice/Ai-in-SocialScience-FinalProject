@@ -276,3 +276,27 @@ Anthropic 沒有自己的嵌入模型，官方文件推薦 Voyage AI（多模態
 - **參考**：LocalLens 等本機以文找圖工具（參考實作，不直接套用）；Azure AI Search 圖片 MCP 範例印證「把檢索包成 MCP」的延伸方向。
 
 系統圖見 `docs/diagrams/system-overview.html`。
+
+## 15. 能不能上雲端（2026-12-14 補充）
+
+課綱列出三種 demo 方式：錄影（≤2 分鐘）、**放上 Cloudflare 或 Cloud Run 給網址**、現場用筆電（`docs/course/syllabus.md` 第 35、225 行）。所以上雲端是課程預期的選項之一。
+
+**關鍵**：圖庫向量在離線前處理時就算好了，每次提問只需要把「使用者的查詢」轉成向量。上雲端的難點只在這一步要用哪個模型、在哪裡跑。
+
+| 方案 | 做法 | 程式要改多少 | 費用 | 限制 |
+|---|---|---|---|---|
+| A. Cloudflare Quick Tunnel | 筆電照常跑 Streamlit，`cloudflared tunnel --url http://localhost:8501` 產生 trycloudflare.com 網址 | 不用改 | 免費、不需帳號 | 筆電要開著；官方說只供測試、無可用性保證、上限 200 個同時請求；Streamlit 需要 WebSocket，要實測；是否算「放上 Cloudflare」由老師認定 |
+| B. Cloud Run（容器） | Streamlit＋嵌入模型＋索引打包成 Docker | 加 Dockerfile | 有免費額度（未查證細節） | 冷啟動要載入模型，可能要幾十秒；demo 前先暖機 |
+| C. Cloudflare Containers | 同 B，放在 Cloudflare | 加 Dockerfile | 需 Workers Paid（US$5／月） | 單一實例最多 4 vCPU、12 GiB；各規格價格頁與限制頁說法不一致 |
+| D. Cloudflare Workers＋Workers AI | 前端放 Pages，後端 Worker 呼叫 Claude；嵌入改用 Workers AI 的 EmbeddingGemma 2（圖文共用 768 維向量）；索引放 Vectorize，縮圖放 R2 | 大改：改寫成 JavaScript／TypeScript，圖庫向量也要用 EmbeddingGemma 2 重算 | Workers 免費額度內可能夠（未查證） | Workers AI 沒有 CLIP 類模型；EmbeddingGemma 2 的中文檢索品質未查證 |
+
+**不管選哪個都要處理**：
+- Claude API key 放在雲端平台的 secret 環境變數，不進程式碼或映像檔。
+- 公開網址等於任何人都能花你的 API 額度：要加密碼或每人次數上限，demo 後關掉。
+- 圖片只放授權清楚的縮圖，並保留署名。
+
+**設計調整**：把「查詢轉向量」寫成可替換的模組（本機模型／雲端 API 兩種實作），這樣本機開發和雲端部署共用同一套程式。
+
+來源：[Cloudflare Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)、[Cloudflare Containers 價格](https://developers.cloudflare.com/containers/pricing/)與[限制](https://developers.cloudflare.com/containers/platform-details/limits)、[Workers AI EmbeddingGemma 2](https://developers.cloudflare.com/workers-ai/models/embeddinggemma-2/)。
+
+**2026-12-14 決定**：採用 C（Cloudflare Containers）為主、A（Quick Tunnel）為備案（`docs/DECISIONS.md` 第 3 筆）。連線方式、限制、費用與時程見 `docs/deployment-cloudflare.md`；系統圖已加入「部署」一節。§9 的時程以 `docs/deployment-cloudflare.md` §8 為準。

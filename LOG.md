@@ -78,3 +78,38 @@
 - **修改的檔案**：LOG.md（追加本筆）；其餘為上述 commit 的檔案
 - **錯誤或問題**：無
 - **待決定**：API 組合；對話用的 Claude 模型；嵌入模型（12/16 測試後決定）；授權規則；是否申請國家文化記憶庫 API key。
+
+## 2026-12-14 10:58:31（台灣時間）
+- **使用者要求**：詢問目前的系統設計能不能上傳到 Cloudflare，還是注定無法雲端化。
+- **實際執行**：確認 hook 有記錄本輪（第 19 筆）。grep 課綱找到 demo 方式含「放上 CloudFlare 或 CloudRun，有網址可以 DEMO」（第 35、225 行）。WebSearch 查 Cloudflare Workers AI 嵌入模型（只找到 EmbeddingGemma 2 支援圖片，沒有 CLIP）、Cloudflare Containers 規格與計費、Cloudflare Quick Tunnel 限制。scoping-feasibility.md 追加第 15 節，比較 Quick Tunnel、Cloud Run、Cloudflare Containers、Workers＋Workers AI 四種方案。
+- **修改的檔案**：docs/scoping-feasibility.md、LOG.md
+- **錯誤或問題**：Cloud Run 的免費額度與記憶體上限本輪未查證；Cloudflare Containers 價格頁與限制頁列出的規格數量不一致，記憶體單價未查到；Quick Tunnel 是否支援 Streamlit 的 WebSocket 未查證；EmbeddingGemma 2 中文檢索品質未查證。未修改系統圖，未 commit。
+- **待決定**：demo 方式（錄影、雲端網址、現場筆電）；若上雲端選哪個方案；先前的 API 組合、對話模型、嵌入模型、授權規則、國家文化記憶庫 API key。
+
+## 2026-12-14 11:04:23（台灣時間）
+- **使用者要求**：決定採用 Cloudflare Containers（主）＋ Quick Tunnel（備案），請詳細確認 Cloudflare Containers 的連接方式與使用限制、規則。
+- **實際執行**：確認 hook 有記錄本輪。派 4 個 web-fetch 子代理讀 Cloudflare 官方文件：Containers 總覽、Get started、Architecture、Durable Object Container API、Env vars、Image management、Limits、Pricing、FAQ、Outbound traffic、Workers connections、Scaling and routing、WebSocket 範例、Env vars and secrets 範例、Placement、Container 類別遷移指南、Durable Objects WebSocket 頁、Workers 價格頁、Quick Tunnels、cloudflared 下載頁、Protected Quick Tunnels 部落格。檢查本機工具：Docker 28.0.1、Node v23.10.0、Homebrew 已裝，cloudflared 未裝，CPU 為 arm64。新增 docs/deployment-cloudflare.md；DECISIONS.md 追加第 3 筆；CLAUDE.md 專案概況與 README.md 結構更新。
+- **修改的檔案**：新增 docs/deployment-cloudflare.md；修改 docs/DECISIONS.md、CLAUDE.md、README.md、LOG.md
+- **錯誤或問題**：Containers 文件的 WebSocket 範例存在，但沒有 Streamlit 範例；Quick Tunnel 文件沒有提到 WebSocket。兩者都未實測。冷啟動時間、記憶體用量、機房位置與台灣延遲未知；最大實例數未列出；--allowed-mail 的最低版本文件頁（2026.9.2）與部落格（2026.9.3）不一致。記憶體需求為依參數量推算。DECISIONS.md 既有兩筆編號都是 2（先前紀錄），未修改。未 commit。
+- **待決定**：使用者需自行開通 Workers Paid（US$5／月）並登入 wrangler、設定 secret；12/15 是否先部署最小 Streamlit 容器測試；API 組合、對話模型、嵌入模型、授權規則、國家文化記憶庫 API key。
+
+## 2026-12-14 11:12:25（台灣時間）
+- **使用者要求**：詢問國家文化記憶庫 API key 申請步驟，以及能否用台大校內或宿舍 IP 申請
+- **實際執行**：查 docs/scoping-feasibility.md 既有紀錄後口頭說明；未重新開官網查證
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：申請頁細節與台大宿網 IP 是否固定均未查證
+- **待決定**：是否申請、用哪個 IP 申請
+
+## 2026-12-14 11:13:27（台灣時間）
+- **使用者要求**：詢問是否要立刻開通 Workers 付費方案與設定 API key；先更新系統圖與討論紀錄，之後再釐清服務設計。
+- **實際執行**：確認 hook 有記錄本輪。修改 docs/diagrams/system-overview.html：架構圖虛線框改為「同一個 Docker 容器（開發：筆電／demo：Cloudflare）」並改寫圖說；時序圖「檢索工具（本機）」改為「容器內」；離線前處理註明結果打包進映像檔；參考圖改寫比較加註部署規格；新增「部署」一節（主路徑與 Quick Tunnel 備案的 SVG、12/15–12/21 步驟）；尚未定案區加入已定案事項與需使用者操作的項目；claude:search 描述同步更新。瀏覽器 1200px 寬檢查部署一節一次。以 publish_files 重新發布「設計參考館員系統圖」（版本 1797217998-741d，僅本人可見）。scoping-feasibility.md 追加決定註記。
+- **修改的檔案**：docs/diagrams/system-overview.html、docs/scoping-feasibility.md、LOG.md
+- **錯誤或問題**：無。部署相關內容仍未實測（WebSocket、冷啟動、記憶體）。未 commit。
+- **待決定**：Workers 付費方案最晚在 12/15 最小容器測試前開通（若延後測試，則在第一次部署前）；接下來釐清服務設計；API 組合、對話模型、嵌入模型、授權規則、國家文化記憶庫 API key。
+
+## 2026-12-14 11:22:56（台灣時間）
+- **使用者要求**：先 commit，再開始釐清服務設計。
+- **實際執行**：確認 hook 有記錄本輪。掃描變更檔案中的 email、本機路徑、key、artifact 網址，未發現。commit 部署文件、系統圖、決策表、評估文件、CLAUDE.md、README.md、LOG.md（未 push）。讀 scoping-feasibility.md 的服務要素、服務對象、使用情境段落，整理服務設計待釐清問題。
+- **修改的檔案**：LOG.md（追加本筆）；其餘為 commit 的檔案
+- **錯誤或問題**：無
+- **待決定**：是否 push；服務設計各項問題（見本輪回覆）。

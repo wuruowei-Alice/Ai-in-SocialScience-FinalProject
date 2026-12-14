@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>設計參考館員系統圖</title>
-<meta name="claude:search" content="一個對話式視覺參考檢索助理的系統架構與運作流程圖。頁面用白底黑線的瑞士風格圖示，畫出本機介面、檢索工具、嵌入模型、圖庫索引與雲端 Claude API 之間的關係，並以紅色標出用到 AI 的環節。另有一次提問的時序圖、離線前處理步驟、兩種參考圖改寫做法的比較，以及工具清單的取捨表。">
+<meta name="claude:search" content="一個對話式視覺參考檢索助理的系統架構與運作流程圖。頁面用白底黑線的瑞士風格圖示，畫出 Streamlit 介面、檢索工具、嵌入模型、圖庫索引與雲端 Claude API 之間的關係，並以紅色標出用到 AI 的環節。另有一次提問的時序圖、離線前處理步驟、兩種參考圖改寫做法的比較、部署到 Cloudflare Containers 的連線路徑，以及工具清單的取捨表。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -58,23 +58,23 @@ footer{color:var(--mute);font-size:14px}
 
 <header class="band"><div class="wrap">
 <h1>設計參考館員系統圖</h1>
-<p class="lede">Claude 負責<b>理解需求、追問與解說</b>；你筆電上的<b>嵌入模型</b>負責從授權清楚的典藏圖庫粗篩；手寫的網站指南負責指路。紅色是用到 AI 的環節。</p>
-<p class="meta">AISS115 期末專案｜草稿 2026-12-14｜服務對象：要做視覺、但不熟設計語彙的人</p>
+<p class="lede">Claude 負責<b>理解需求、追問與解說</b>；容器裡的<b>嵌入模型</b>負責從授權清楚的典藏圖庫粗篩；手寫的網站指南負責指路。紅色是用到 AI 的環節。</p>
+<p class="meta">AISS115 期末專案｜草稿 2026-12-14｜服務對象：要做視覺、但不熟設計語彙的人｜Demo：Cloudflare Containers（備案 Quick Tunnel）</p>
 <nav class="scroll" aria-label="章節">
-<a href="#arch">系統架構</a><a href="#turn">一次提問</a><a href="#offline">離線前處理</a><a href="#compose">參考圖改寫</a><a href="#list">工具清單取捨</a><a href="#open">尚未定案</a>
+<a href="#arch">系統架構</a><a href="#turn">一次提問</a><a href="#offline">離線前處理</a><a href="#compose">參考圖改寫</a><a href="#deploy">部署</a><a href="#list">工具清單取捨</a><a href="#open">尚未定案</a>
 </nav>
 </div></header>
 
 <section class="band" id="arch" style="padding-top:12px"><div class="wrap">
 <figure class="dia">
-<svg viewBox="0 0 980 510" role="img" aria-label="系統架構：使用者透過本機 Streamlit 介面與對話協調程式互動；協調程式和雲端 Claude API 往返，並呼叫本機檢索工具；檢索工具用嵌入模型比對圖庫索引；離線前處理把博物館典藏寫入索引；外部參考網站只以連結出現。" font-size="13">
+<svg viewBox="0 0 980 510" role="img" aria-label="系統架構：使用者透過 Streamlit 介面與對話協調程式互動；協調程式和雲端 Claude API 往返，並呼叫本機檢索工具；檢索工具用嵌入模型比對圖庫索引；離線前處理把博物館典藏寫入索引；外部參考網站只以連結出現。" font-size="13">
 <defs>
 <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
 <marker id="r1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
 </defs>
 <!-- laptop frame -->
 <rect x="215" y="20" width="490" height="482" rx="10" fill="none" stroke="currentColor" stroke-dasharray="6 5"/>
-<text x="231" y="44" font-weight="700">你的筆電（本機執行）</text>
+<text x="231" y="44" font-weight="700">同一個 Docker 容器（開發：筆電／demo：Cloudflare）</text>
 <!-- user -->
 <rect x="20" y="190" width="150" height="90" fill="var(--soft)" stroke="currentColor"/>
 <text x="95" y="228" text-anchor="middle" font-weight="700">使用者</text>
@@ -147,7 +147,7 @@ footer{color:var(--mute);font-size:14px}
 <path d="M860,300 V214" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#r1)"/>
 <text x="870" y="262" font-size="12">批次 API</text>
 </svg>
-<figcaption><b>系統架構。</b>只有 Claude 在雲端；檢索、嵌入模型與圖庫索引都在筆電上，所以 demo 時網路斷了仍能找圖，只是少了解說。外部網站只以連結出現，圖片不下載。<span class="key"></span>紅色＝AI 環節。</figcaption>
+<figcaption><b>系統架構。</b>虛線框內是同一個 Docker 容器：開發時在筆電上跑，demo 時部署到 Cloudflare Containers（見下方「部署」）。Claude 是唯一的外部 AI 服務；檢索、嵌入模型與圖庫索引都在容器裡。外部網站只以連結出現，圖片不下載。<span class="key"></span>紅色＝AI 環節。</figcaption>
 </figure>
 </div></section>
 
@@ -166,7 +166,7 @@ footer{color:var(--mute);font-size:14px}
 <rect x="20" y="14" width="120" height="40" fill="var(--bg)" stroke="currentColor"/><text x="80" y="39">使用者</text>
 <rect x="200" y="14" width="120" height="40" fill="var(--bg)" stroke="currentColor"/><text x="260" y="39">介面</text>
 <rect x="400" y="14" width="140" height="40" fill="var(--soft)" stroke="var(--red)" stroke-width="2"/><text x="470" y="39" fill="var(--red)">Claude</text>
-<rect x="610" y="14" width="140" height="40" fill="var(--bg)" stroke="currentColor"/><text x="680" y="39">檢索工具（本機）</text>
+<rect x="610" y="14" width="140" height="40" fill="var(--bg)" stroke="currentColor"/><text x="680" y="39">檢索工具（容器內）</text>
 <rect x="820" y="14" width="120" height="40" fill="var(--bg)" stroke="currentColor"/><text x="880" y="39">圖庫索引</text>
 </g>
 <g stroke="var(--line)" stroke-dasharray="3 4">
@@ -208,15 +208,15 @@ footer{color:var(--mute);font-size:14px}
 </div></section>
 
 <section class="band" id="offline"><div class="wrap">
-<h2>離線前處理：只做一次，結果存在本機</h2>
-<p>全部寫成 <code>src/</code> 裡的腳本，換資料或換模型時可以重跑；圖片與向量檔不進 git。</p>
+<h2>離線前處理：只做一次，結果打包進容器</h2>
+<p>全部寫成 <code>src/</code> 裡的腳本，換資料或換模型時可以重跑；圖片與向量檔不進 git。容器每次重啟磁碟都會清空，所以縮圖、描述與向量要在建置映像檔時放進去。</p>
 <ol class="steps">
 <li><b>下載典藏</b><span>Rijksmuseum、Smithsonian、Met、LoC、國家文化記憶庫、NDL</span></li>
 <li><b>授權篩選</b><span>只留 CC0／PD／CC BY／OGDL；記下作者、館名、典藏號、網址</span></li>
 <li><b>縮圖與色票</b><span>長邊 768 px；擷取 5 個主色的色碼</span></li>
 <li class="ai"><b>AI 寫描述</b><span>Claude Haiku 批次：媒材、版面、字體、色彩、情緒、中英關鍵字</span></li>
 <li class="ai"><b>AI 算向量</b><span>嵌入模型把每張圖轉成向量</span></li>
-<li><b>寫入索引</b><span><code>data/processed/</code>：向量檔＋描述 JSON</span></li>
+<li><b>寫入索引</b><span><code>data/processed/</code>：向量檔＋描述 JSON，建置時複製進映像檔</span></li>
 </ol>
 </div></section>
 
@@ -251,8 +251,80 @@ footer{color:var(--mute);font-size:14px}
 <g font-size="12" fill="var(--mute)"><text x="298" y="58">×0.6</text><text x="298" y="194">×0.4</text></g>
 <g font-size="12" fill="var(--mute)"><text x="20" y="218">0.9B 參數、較快；權重要自己試</text><text x="530" y="218">2B 參數、較慢；模型直接理解「改哪裡」</text></g>
 </svg>
-<figcaption><b>比較。</b>左邊的權重 0.6／0.4 只是示意，要實際測試。兩個模型都能在 M3 Pro 上跑；1,500 張圖的向量只算一次，所以慢一點的模型也可以接受。</figcaption>
+<figcaption><b>比較。</b>左邊的權重 0.6／0.4 只是示意，要實際測試。兩個模型都能在 M3 Pro 上跑。部署時 jina-clip-v2 約需 6 GiB 規格、Qwen3-VL-Embedding-2B 約需 8 GiB（依參數量推算，待實測）。</figcaption>
 </figure>
+</div></section>
+
+<section class="band" id="deploy"><div class="wrap">
+<h2>部署：Cloudflare Containers 為主，Quick Tunnel 備案</h2>
+<p>兩條路跑的是同一個 Docker 映像檔。上面是正式網址；雲端出問題時，改用下面的筆電備案，一行指令就有新網址。</p>
+<figure class="dia">
+<svg viewBox="0 0 980 420" role="img" aria-label="部署路徑：瀏覽器連到 Worker，Worker 檢查 demo 密碼後交給 Durable Object，Durable Object 啟動容器並把請求轉送到 Streamlit 的 8501 port；容器開啟外連後呼叫 Claude API；API key 存成 Worker secret，啟動時傳入容器。備案是筆電用 cloudflared 產生 trycloudflare.com 網址，連到本機執行的同一個映像檔。" font-size="13">
+<defs>
+<marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="r4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--red)"/></marker>
+</defs>
+<rect x="20" y="50" width="130" height="64" fill="var(--soft)" stroke="currentColor"/>
+<text x="85" y="87" text-anchor="middle" font-weight="700">瀏覽器</text>
+<rect x="210" y="50" width="170" height="64" fill="var(--bg)" stroke="currentColor"/>
+<text x="295" y="78" text-anchor="middle" font-weight="700">Worker</text>
+<text x="295" y="98" text-anchor="middle" font-size="12" fill="var(--mute)">檢查 demo 密碼</text>
+<rect x="440" y="50" width="160" height="64" fill="var(--bg)" stroke="currentColor"/>
+<text x="520" y="78" text-anchor="middle" font-weight="700">Durable Object</text>
+<text x="520" y="98" text-anchor="middle" font-size="12" fill="var(--mute)">啟動、轉送、閒置關機</text>
+<rect x="650" y="20" width="310" height="190" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="666" y="44" font-weight="700">Docker 容器</text>
+<text x="944" y="44" text-anchor="end" font-size="12" fill="var(--mute)">linux/amd64・standard-2</text>
+<g font-size="12">
+<rect x="666" y="58" width="278" height="30" fill="var(--bg)" stroke="var(--line)"/><text x="680" y="78">Streamlit 介面（port 8501）</text>
+<rect x="666" y="94" width="278" height="30" fill="var(--bg)" stroke="var(--line)"/><text x="680" y="114">對話協調程式＋檢索工具</text>
+<rect x="666" y="130" width="278" height="30" fill="var(--soft)" stroke="var(--red)" stroke-width="1.5"/><text x="680" y="150" fill="var(--red)">嵌入模型（建置時放入）</text>
+<rect x="666" y="166" width="278" height="30" fill="var(--bg)" stroke="var(--line)"/><text x="680" y="186">圖庫索引＋縮圖（建置時放入）</text>
+</g>
+<rect x="210" y="160" width="170" height="50" fill="none" stroke="currentColor" stroke-dasharray="4 4"/>
+<text x="295" y="182" text-anchor="middle" font-size="12">Worker secret</text>
+<text x="295" y="200" text-anchor="middle" font-size="12" fill="var(--mute)">ANTHROPIC_API_KEY</text>
+<rect x="650" y="236" width="310" height="54" fill="var(--soft)" stroke="var(--red)" stroke-width="2.5"/>
+<text x="805" y="268" text-anchor="middle" font-weight="700" fill="var(--red)">Claude API（api.anthropic.com）</text>
+<g fill="none" stroke="currentColor" marker-end="url(#a4)">
+<line x1="150" y1="82" x2="206" y2="82"/><line x1="380" y1="82" x2="436" y2="82"/><line x1="600" y1="82" x2="646" y2="82"/>
+<path d="M380,185 H520 V118" stroke-dasharray="4 4"/>
+<line x1="150" y1="377" x2="206" y2="377"/><line x1="380" y1="377" x2="436" y2="377"/><line x1="600" y1="377" x2="646" y2="377"/>
+</g>
+<g fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#r4)">
+<line x1="805" y1="210" x2="805" y2="232"/><line x1="900" y1="352" x2="900" y2="294"/>
+</g>
+<g font-size="12">
+<text x="180" y="40" text-anchor="middle">HTTPS／WSS</text>
+<text x="408" y="40" text-anchor="middle">通過才轉送</text>
+<text x="625" y="76" text-anchor="middle">8501</text>
+<text x="528" y="150">啟動時以 env 傳入</text>
+<text x="815" y="227">開啟 enableInternet</text>
+<text x="890" y="330" text-anchor="end">備案也呼叫 Claude</text>
+</g>
+<line x1="20" y1="316" x2="620" y2="316" stroke="var(--line)" stroke-dasharray="4 4"/>
+<text x="20" y="340" font-weight="700">備案：Quick Tunnel（筆電）</text>
+<rect x="20" y="352" width="130" height="50" fill="var(--soft)" stroke="currentColor"/>
+<text x="85" y="382" text-anchor="middle" font-weight="700">瀏覽器</text>
+<rect x="210" y="352" width="170" height="50" fill="var(--bg)" stroke="currentColor"/>
+<text x="295" y="374" text-anchor="middle" font-weight="700">trycloudflare.com</text>
+<text x="295" y="392" text-anchor="middle" font-size="12" fill="var(--mute)">每次啟動換網址</text>
+<rect x="440" y="352" width="160" height="50" fill="var(--bg)" stroke="currentColor"/>
+<text x="520" y="374" text-anchor="middle" font-weight="700">cloudflared</text>
+<text x="520" y="392" text-anchor="middle" font-size="12" fill="var(--mute)">在筆電上執行</text>
+<rect x="650" y="352" width="310" height="50" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="805" y="374" text-anchor="middle" font-weight="700">同一個映像檔（docker run）</text>
+<text x="805" y="392" text-anchor="middle" font-size="12" fill="var(--mute)">localhost:8501</text>
+</svg>
+<figcaption><b>部署路徑。</b>容器只能經由 Worker 與 Durable Object 連進去。Cloudflare 有官方範例示範轉送 WebSocket，但 Streamlit 還沒實測。容器閒置後會關機、磁碟清空，下次啟動要重新載入模型，所以 demo 前 10 分鐘先打開網址暖機。<span class="key"></span>紅色＝AI 環節。</figcaption>
+</figure>
+<ol class="steps">
+<li><b>12/15 最小容器</b><span>只放 Streamlit 範例頁：測 WebSocket、冷啟動時間、台灣連線延遲；同時測 Quick Tunnel</span></li>
+<li><b>12/16–18 本機開發</b><span>寫 chatbot；用 Docker 限制 6 GiB 記憶體、amd64 平台測試</span></li>
+<li><b>12/19 正式部署</b><span>建置含模型與索引的映像檔，加上 demo 密碼</span></li>
+<li><b>12/20 彩排</b><span>量暖機時間、練習切換備案、錄一支備用影片</span></li>
+<li><b>12/21 報告</b><span>demo 前 10 分鐘暖機；結束後關掉服務</span></li>
+</ol>
 </div></section>
 
 <section class="band" id="list"><div class="wrap">
@@ -281,18 +353,20 @@ footer{color:var(--mute);font-size:14px}
 <section class="band" id="open"><div class="wrap two">
 <div>
 <h2>尚未定案</h2>
+<p class="meta">已定案：服務對象；demo 用 Cloudflare Containers，Quick Tunnel 備案。</p>
 <ul class="todo">
 <li>API 組合：Claude＋本機嵌入（建議），或 Gemini 免費額度</li>
 <li>對話用哪個 Claude 模型（Opus 5.5 或 Sonnet 5.5）</li>
 <li>嵌入模型：jina-clip-v2 或 Qwen3-VL-Embedding-2B（12/16 測試後決定）</li>
 <li>授權規則：只收 CC0／PD／CC BY／OGDL</li>
 <li>是否申請國家文化記憶庫 API key</li>
+<li>部署前由你操作：開通 Workers 付費方案（US$5／月）、設定 API key secret</li>
 </ul>
 </div>
 <div>
 <h2>這張圖怎麼用</h2>
 <p>系統架構圖可以直接當簡報第 4 頁；時序圖用在口頭說明「一次提問的資料流」。設計改動時，這個檔案（<code>docs/diagrams/system-overview.html</code>）跟著更新。</p>
-<p class="meta">查證來源與費用估算見 <code>docs/scoping-feasibility.md</code>。</p>
+<p class="meta">查證來源與費用估算見 <code>docs/scoping-feasibility.md</code>；部署細節見 <code>docs/deployment-cloudflare.md</code>。</p>
 </div>
 </div></section>
 
