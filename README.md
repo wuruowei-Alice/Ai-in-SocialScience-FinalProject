@@ -1,0 +1,46 @@
+# 對話式視覺參考檢索助理（Conversational Visual Reference Retrieval Assistant）
+
+AISS115「AI 的社會科學應用」期末專案（國立臺灣大學，2026 秋）。
+
+使用者用自然語言（可附參考圖）描述想找的視覺素材，chatbot 透過多輪追問、比較、修正，逐步找到合適的圖片或參考。
+
+> 狀態：構想階段。服務對象、圖庫來源、系統架構尚未定案，決策紀錄見 [`docs/DECISIONS.md`](docs/DECISIONS.md)。
+
+## 專案結構
+
+```
+.
+├── src/              程式（chatbot 後端、檢索、介面）
+├── prompts/          系統提示，每一版另存 system_v0.md、system_v1.md…
+├── tests/            測試題
+├── data/
+│   ├── raw/          原始資料（不進 git，放進來後不修改）
+│   └── processed/    整理後資料、嵌入向量、索引（不進 git）
+├── output/           測試與分析結果，每版另存 v1/、v2/…；採用版放 final/
+├── slides/           期末簡報素材
+├── docs/             設計文件、相關研究、課程資料
+│   ├── DECISIONS.md      設計決策紀錄
+│   └── DATA_SOURCES.md   資料來源與授權
+├── archive/          不再使用但保留的舊檔
+├── logs/             prompt 紀錄（hook 自動寫入，不進 git）
+├── LOG.md            工作日誌
+├── CLAUDE.md         AI 助理的工作規則
+└── key.env.example   API key 範本
+```
+
+## 開始使用
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp key.env.example key.env   # 再填入自己的 API key；key.env 不會進 git
+```
+
+## 協作規則
+
+- API key 只放在 `key.env`，不寫進程式、不 commit。
+- `data/raw/` 的原始資料不修改；處理結果輸出到 `data/processed/`。
+- 系統提示與輸出結果都另存新版本，不覆蓋舊版。
+- 取得新資料時，在 `docs/DATA_SOURCES.md` 記下來源與授權。
+- 重要的設計決定記在 `docs/DECISIONS.md`。

@@ -1,0 +1,103 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 專案概況
+
+AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢索助理**（conversational visual reference retrieval assistant）。使用者用自然語言（可附參考圖）描述想找的視覺素材，chatbot 透過多輪追問、比較、修正，逐步找到合適的圖片或參考。
+
+- 期末報告：2026-12-21（W16）。簡報 5 張、少於 3 分鐘；demo 少於 2 分鐘。完整要求見 `docs/AISS115-期末chatbot-交接文件.md` 第 2 節。
+- 目前只有構想。服務對象、圖庫來源、使用情境、系統架構、demo 方式都**還沒決定**；決定後記進 `docs/DECISIONS.md`，並更新本節。
+- 相關研究與案例見 `docs/related-work.md`；課綱全文見 `docs/course/syllabus.md`（很長，用 grep 找需要的段落，不要整份讀進來）。
+
+## 資料夾用途
+
+| 路徑 | 用途 |
+|---|---|
+| `src/` | 所有程式（chatbot 後端、檢索、介面、測試腳本）。不要只在對話中跑一次性程式碼，要留在這裡 |
+| `prompts/` | 系統提示，每一版另存 `system_v0.md`、`system_v1.md`…（見「版本規則」） |
+| `tests/` | 測試題（代表性問題、失敗案例） |
+| `data/raw/` | 原始資料（圖庫、metadata）。**放進來後不可修改、不可覆寫**；整理結果一律輸出到 `data/processed/` |
+| `data/processed/` | 整理後的資料、嵌入向量、索引 |
+| `output/` | 測試結果與分析輸出。每一版另存 `output/v1/`、`output/v2/`…，舊版不覆蓋；使用者決定採用的版本放 `output/final/` |
+| `slides/` | 期末簡報素材（截圖、架構圖、demo 錄影） |
+| `docs/` | 設計文件、交接文件、相關研究；`docs/course/` 放課程資料 |
+| `docs/DECISIONS.md` | 設計決策紀錄（只追加） |
+| `docs/DATA_SOURCES.md` | 資料來源與授權清單（每取得一份資料就追加一列） |
+| `archive/` | 不再使用但要保留的舊檔 |
+| `logs/` | 過程紀錄，由 hook 自動寫入（見「過程紀錄」） |
+| `LOG.md` | 工作日誌，由 Claude 每輪追加（見「工作日誌」） |
+
+## 過程紀錄（hook）
+
+`.claude/hooks/log_prompt.py` 是 UserPromptSubmit hook（設定在 `.claude/settings.json`）。使用者每送出一個 prompt，它會：
+
+- 在 `logs/prompts.jsonl` 追加一行 JSON：`seq`、`time_taipei`（YYYY-MM-DD HH:MM:SS）、`prompt`、`session_id`、`transcript_path`
+- 在 `logs/PROMPT_LOG.md` 追加一段人看得懂的紀錄：`## 第 N 輪｜YYYY-MM-DD HH:MM:SS`，下一行是引用的原文
+
+它只用 Python 標準函式庫，一律 exit 0、不輸出 stdout，錯誤只寫進 `logs/hook_errors.log`，不會卡住對話。
+
+規則：
+- `logs/` 由 hook 自動寫入。**我（Claude）不可修改或刪除 `logs/` 與 `.claude/` 裡的任何檔案**，除非使用者明確要求修改 hook 本身。
+- 如果 `logs/prompts.jsonl` 不存在或沒有更新到這一輪，回覆的第一句要提醒使用者：紀錄系統沒有啟動。
+- 修改 hook 後要重新開啟這個資料夾才會生效。
+- 手動測試（在暫存資料夾測，不要污染專案的 `logs/`）：
+
+```bash
+T=$(mktemp -d); echo '{"prompt":"測試","session_id":"test","transcript_path":"/tmp/x.jsonl"}' | CLAUDE_PROJECT_DIR="$T" python3 .claude/hooks/log_prompt.py; cat "$T/logs/prompts.jsonl" "$T/logs/PROMPT_LOG.md"
+```
+
+## 工作日誌
+
+每一輪回覆結束前，在專案根目錄的 `LOG.md` **末尾追加**一筆紀錄。
+
+- 時間一律用系統指令取得台灣時間，不可自行推算：`TZ=Asia/Taipei date "+%Y-%m-%d %H:%M:%S"`
+- **只追加，不修改或刪除**既有紀錄；用 `cat >> LOG.md <<'EOF'` 寫在檔案最後，不要用會重寫整個檔案的方式。
+- 照實記錄，不美化結果；失敗、被擋、只拿到部分資料都要寫。不寫心得或結論。
+- 每筆格式：
+
+```markdown
+## YYYY-MM-DD HH:MM:SS（台灣時間）
+- **使用者要求**：…
+- **實際執行**：…（寫了哪個程式、跑了什麼、讀了哪個網站）
+- **修改的檔案**：…（沒有就寫「無」）
+- **錯誤或問題**：…（沒有就寫「無」）
+- **待決定**：需要使用者判斷或決定的事（沒有就寫「無」）
+```
+
+## API key 規則
+
+- API key 放在 `key.env`（範本是 `key.env.example`，只有變數名稱、沒有值）。`key.env` 已列入 `.gitignore`，`.claude/settings.json` 也禁止讀取它。
+- **不可以**讀取、印出或顯示 `key.env` 的內容（`cat`、`head`、`grep`、`echo $..._API_KEY`、印出環境變數等任何方式都不行）。
+- **不可以**把 key 寫進程式碼、測試、紀錄檔、輸出檔或 commit。
+- 程式一律用 python-dotenv 讀取：
+
+```python
+from dotenv import load_dotenv
+load_dotenv("key.env")
+# 之後用 os.getenv("OPENAI_API_KEY") 等方式取得
+```
+
+- 測試 API 連線時，**只回報成功或失敗**（以及不含 key 的錯誤類型）。
+- 注意：AS07 的課程共用 key 作業結束後會撤銷，期末用哪個 API 要先和使用者確認。
+
+## 版本規則
+
+- 每次修改系統提示或回答規則，都要**另存新版本**：`prompts/system_v0.md` → `system_v1.md` → …；舊版本不可覆蓋、修改或刪除。
+- 程式必須記下每次回答用的是哪一版系統提示：輸出紀錄要有版本欄位（例如 `"prompt_version": "system_v1"`）。
+- 程式應可指定要用哪一版（例如 `--prompt-version v1`），預設值要在程式中明確寫出。
+- `output/` 的結果每一版另存，不覆蓋。
+
+## 資料與授權規則
+
+- 圖片與資料只能來自使用者指定的來源，或授權清楚的開放圖庫；每取得一份就在 `docs/DATA_SOURCES.md` 追加一列（來源、網址、授權、取得日期、存放路徑）。
+- 授權不明的圖片不放進 `data/`，也不放進簡報。
+- 找不到資料時直接告訴使用者，**不可自行產生、估計或捏造**資料、引用或數字。
+- 圖片檔通常很大：`data/raw/`、`data/processed/` 的內容預設不進 git（見 `.gitignore`），只提交取得與處理資料的程式，讓別人可以重新產生。
+
+## Git 與協作
+
+- 專案已 `git init`，預設分支 `main`；尚未連到 GitHub。**push、建立 remote、公開 repo 都要先問使用者。**
+- 只在使用者要求時 commit。commit 前確認沒有 `key.env`、`.env` 或任何 key 被加入。
+- `logs/` 的 prompt 紀錄含使用者原文與本機路徑，預設不進 git（課程繳交時直接從本機上傳 NTU COOL）。若使用者要把它放進私人 repo，再改 `.gitignore`。
+- `README.md` 是給協作者看的專案說明；`CLAUDE.md` 是給 AI 助理看的工作規則。結構或指令有變動時兩者都要更新。

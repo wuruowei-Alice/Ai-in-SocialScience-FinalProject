@@ -1,0 +1,35 @@
+# API key 與環境變數（絕不提交）
+key.env
+.env
+*.env
+!key.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# 資料：圖片與向量檔通常很大，只提交產生它們的程式
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# 課程資料：授課教師的教材（課綱等），只留在本機，不公開上傳
+docs/course/
+
+# 過程紀錄：含 prompt 原文與本機路徑，預設不進 git（繳交時從本機上傳）
+logs/*
+!logs/.gitkeep
+
+# Claude Code 個人設定（共用設定 .claude/settings.json 會提交）
+.claude/settings.local.json
+
+# 系統與編輯器
+.DS_Store
+.vscode/
+.idea/
+*.swp
