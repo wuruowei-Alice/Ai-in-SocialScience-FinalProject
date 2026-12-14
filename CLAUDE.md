@@ -8,7 +8,7 @@ AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢�
 
 - 期末報告：2026-12-21（W16）。簡報 5 張、少於 3 分鐘；demo 少於 2 分鐘。完整要求見 `docs/AISS115-期末chatbot-交接文件.md` 第 2 節。
 - 目前只有構想。服務對象、圖庫來源、使用情境、系統架構、demo 方式都**還沒決定**；決定後記進 `docs/DECISIONS.md`，並更新本節。
-- 相關研究與案例見 `docs/related-work.md`；課綱全文見 `docs/course/syllabus.md`（很長，用 grep 找需要的段落，不要整份讀進來）。
+- 相關研究與案例見 `docs/related-work.md`；課綱全文見 `docs/course/syllabus.md`（很長，用 grep 找需要的段落，不要整份讀進來；只在本機，不進 git）。
 
 ## 資料夾用途
 
@@ -21,7 +21,8 @@ AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢�
 | `data/processed/` | 整理後的資料、嵌入向量、索引 |
 | `output/` | 測試結果與分析輸出。每一版另存 `output/v1/`、`output/v2/`…，舊版不覆蓋；使用者決定採用的版本放 `output/final/` |
 | `slides/` | 期末簡報素材（截圖、架構圖、demo 錄影） |
-| `docs/` | 設計文件、交接文件、相關研究；`docs/course/` 放課程資料 |
+| `docs/` | 設計文件、交接文件、相關研究 |
+| `docs/course/` | 課程資料（課綱等授課教師的教材）。**只留在本機，不進 git**，不可提交到公開 repo |
 | `docs/DECISIONS.md` | 設計決策紀錄（只追加） |
 | `docs/DATA_SOURCES.md` | 資料來源與授權清單（每取得一份資料就追加一列） |
 | `archive/` | 不再使用但要保留的舊檔 |
@@ -97,7 +98,8 @@ load_dotenv("key.env")
 
 ## Git 與協作
 
-- 專案已 `git init`，預設分支 `main`；尚未連到 GitHub。**push、建立 remote、公開 repo 都要先問使用者。**
+- 預設分支 `main`，remote `origin` = https://github.com/wuruowei-Alice/Ai-in-SocialScience-FinalProject （**公開 repo**）。
+- **push、改 remote、改變 repo 公開狀態都要先問使用者。** 因為 repo 公開，commit 前確認沒有授課教材、個人資料或本機路徑。
 - 只在使用者要求時 commit。commit 前確認沒有 `key.env`、`.env` 或任何 key 被加入。
-- `logs/` 的 prompt 紀錄含使用者原文與本機路徑，預設不進 git（課程繳交時直接從本機上傳 NTU COOL）。若使用者要把它放進私人 repo，再改 `.gitignore`。
+- `logs/` 的 prompt 紀錄含使用者原文與本機路徑，不進 git（課程繳交時直接從本機上傳 NTU COOL）。
 - `README.md` 是給協作者看的專案說明；`CLAUDE.md` 是給 AI 助理看的工作規則。結構或指令有變動時兩者都要更新。

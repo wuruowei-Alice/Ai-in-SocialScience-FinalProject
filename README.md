@@ -18,7 +18,7 @@ AISS115「AI 的社會科學應用」期末專案（國立臺灣大學，2026 �
 │   └── processed/    整理後資料、嵌入向量、索引（不進 git）
 ├── output/           測試與分析結果，每版另存 v1/、v2/…；採用版放 final/
 ├── slides/           期末簡報素材
-├── docs/             設計文件、相關研究、課程資料
+├── docs/             設計文件、相關研究（docs/course/ 課程資料只在本機，不進 git）
 │   ├── DECISIONS.md      設計決策紀錄
 │   └── DATA_SOURCES.md   資料來源與授權
 ├── archive/          不再使用但保留的舊檔
@@ -31,6 +31,8 @@ AISS115「AI 的社會科學應用」期末專案（國立臺灣大學，2026 �
 ## 開始使用
 
 ```bash
+git clone https://github.com/wuruowei-Alice/Ai-in-SocialScience-FinalProject.git
+cd Ai-in-SocialScience-FinalProject
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
