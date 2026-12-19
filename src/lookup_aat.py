@@ -60,8 +60,8 @@ def slug(term):
     return re.sub(r"[^a-z0-9]+", "-", term.lower()).strip("-")
 
 
-def match(term):
-    """回傳 [(編號, 英文偏好詞, 上位層級字串)]，只留風格與時代層面。"""
+def match(term, any_facet=False):
+    """回傳 [(編號, 英文偏好詞, 上位層級字串)]。預設只留風格與時代層面；any_facet=True 時不限層面。"""
     q = urllib.parse.quote(f'"{term}"')
     url = f"http://vocabsservices.getty.edu/AATService.asmx/AATGetTermMatch?term={q}&logop=and&notes="
     xml = cached(RAW / f"match_{slug(term)}.xml", url)
@@ -73,7 +73,7 @@ def match(term):
         if not (sid and pref and parent):
             continue
         parent_s = html.unescape(parent.group(1))
-        if "Styles and Periods Facet" not in parent_s:
+        if not any_facet and "Styles and Periods Facet" not in parent_s:
             continue
         out.append((sid.group(1), html.unescape(pref.group(1)).strip(), parent_s))
     return out
@@ -105,11 +105,24 @@ def chinese(aat_id):
 
 
 def main():
-    terms = sys.argv[1:] or DEFAULT_TERMS
+    # 用法補充：--any-facet 不限層面（查技法、物件類型等）；--out 檔名 另存，不覆蓋風格詞的結果。
+    args = sys.argv[1:]
+    any_facet = "--any-facet" in args
+    out = OUT
+    if "--out" in args:
+        out = OUT.parent / args[args.index("--out") + 1]
+        del args[args.index("--out"):args.index("--out") + 2]
+    args = [a for a in args if a != "--any-facet"]
+    # 其他以 - 開頭的參數（例如 --help）不是查詢詞：印出說明就結束，不查詢、不寫檔。
+    if any(a.startswith("-") for a in args):
+        sys.exit(__doc__)
+    if any_facet and out == OUT:
+        sys.exit("--any-facet 要搭配 --out 另存，避免覆蓋風格詞的結果。")
+    terms = args or DEFAULT_TERMS
     rows = []
     for term in terms:
         try:
-            hits = match(term)
+            hits = match(term, any_facet)[:6] if any_facet else match(term)
         except Exception as e:
             rows.append({"query": term, "status": f"error:{type(e).__name__}"})
             print(f"{term}: 查詢失敗 {type(e).__name__}")
@@ -130,9 +143,9 @@ def main():
                 row.update(tw)
             rows.append(row)
             print(f"{term}: {aat_id} {pref} → {row.get('zh_preferred', '（無中文偏好詞）')}")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    print(f"共 {len(rows)} 列，寫入 {OUT.relative_to(ROOT)}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    print(f"共 {len(rows)} 列，寫入 {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
