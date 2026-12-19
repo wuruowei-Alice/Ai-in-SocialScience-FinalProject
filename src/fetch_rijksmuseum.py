@@ -48,8 +48,8 @@ def today():
     return datetime.now(ZoneInfo("Asia/Taipei")).strftime("%Y%m%d")
 
 
-def get(url, accept="application/ld+json", retries=4):
-    req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": USER_AGENT})
+def get(url, accept="application/ld+json", retries=4, user_agent=None):
+    req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": user_agent or USER_AGENT})
     for attempt in range(retries):
         try:
             with urllib.request.urlopen(req, timeout=90) as r:

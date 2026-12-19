@@ -14,7 +14,9 @@ import collections
 import datetime
 import json
 import pathlib
+import re
 import sys
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -23,6 +25,14 @@ PROCESSED = ROOT / "data" / "processed"
 # 來源名稱 → (ID 代號, data/raw 與 data/processed 底下的資料夾名)
 SOURCES = {
     "Rijksmuseum": ("rijks", "rijksmuseum"),
+    "The Met": ("met", "met"),
+    "Smithsonian": ("si", "smithsonian"),
+    "Europeana": ("euro", "europeana"),
+    "Japan Search": ("jps", "japansearch"),
+    "Wikimedia Commons": ("commons", "commons"),
+    "Library of Congress": ("loc", "loc"),
+    "Wellcome Collection": ("wellcome", "wellcome"),
+    "Paris Musées": ("pm", "parismusees"),
 }
 
 # 圖片狀態
@@ -30,12 +40,108 @@ DOWNLOADED = "downloaded"                    # 授權允許，且圖檔已在 da
 ALLOWED_NOT_DOWNLOADED = "allowed_not_downloaded"  # 授權允許，但這次沒抽到下載
 LINK_ONLY = "link_only"                      # 授權不允許下載，只留連結（DECISIONS 第 6 筆）
 
+# 跨來源重複（DECISIONS 第 18 筆）：只用館藏號或原站網址比對「確定重複」，標題＋年代相同只標「可能重複」。不刪資料。
+# 主筆優先順序：已下載圖片 > 直接來自收藏機構 > 彙整平台（Europeana、Commons）
+AGGREGATORS = {"Europeana": 1, "Wikimedia Commons": 2}
+REF_PATTERNS = [   # 在說明、出處文字中找到的原站網址 → (來源代號, 館藏號)
+    ("loc", re.compile(r"lccn\.loc\.gov/(\w+)|loc\.gov/(?:pictures/)?item/(\w+)", re.I)),
+    ("met", re.compile(r"metmuseum\.org/art/collection/search/(\d+)", re.I)),
+    ("rijks", re.compile(r"rijksmuseum\.nl/\w+/(?:collectie|collection)/([A-Z]{1,4}-[\w.-]+)", re.I)),
+    ("wellcome", re.compile(r"wellcomecollection\.org/works/(\w+)", re.I)),
+]
+
+
+def id_key(prefix, obj):
+    return (prefix, re.sub(r"[^A-Z0-9]", "", str(obj).upper()))
+
+
+def title_key(title):
+    t = unicodedata.normalize("NFKD", title or "").encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"[^a-z0-9]+", " ", t).strip()
+    return t if len(t) >= 15 else None
+
+
+def match_keys(rec: dict, prefix: str, obj) -> set:
+    """這一筆可對應到哪些「來源代號＋館藏號」：自己的，加上它指向的原收藏機構。"""
+    keys = {id_key(prefix, obj)}
+    if rec.get("source") == "Europeana" and rec.get("data_provider") == "Rijksmuseum" and rec.get("europeana_id"):
+        keys.add(id_key("rijks", rec["europeana_id"].rsplit("/", 1)[-1]))
+    text = " ".join(str(rec.get(k) or "") for k in ("credit", "description", "source_url"))
+    for p, rx in REF_PATTERNS:
+        for m in rx.finditer(text):
+            keys.add(id_key(p, next(g for g in m.groups() if g)))
+    return keys
+
+
+def mark_duplicates(entries: list, keys: list) -> dict:
+    parent = list(range(len(entries)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    first = {}
+    for i, ks in enumerate(keys):
+        for k in ks:
+            if k in first:
+                parent[find(i)] = find(first[k])
+            else:
+                first[k] = i
+    groups = collections.defaultdict(list)
+    for i in range(len(entries)):
+        groups[find(i)].append(i)
+    rank = lambda i: (entries[i]["image_status"] != DOWNLOADED, AGGREGATORS.get(entries[i]["source"], 0), entries[i]["id"])
+    n_dup = 0
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        members.sort(key=rank)
+        main = entries[members[0]]
+        main["duplicates"] = [entries[i]["id"] for i in members[1:]]
+        for i in members[1:]:
+            entries[i]["duplicate_of"] = main["id"]
+            n_dup += 1
+    # 可能重複：標題（正規化、至少 15 字元）＋年代相同、來源不同、且尚未判定為確定重複
+    by_title = collections.defaultdict(list)
+    for e in entries:
+        tk = title_key(e["title"])
+        if tk and e["year"]:
+            by_title[(tk, e["year"])].append(e)
+    n_maybe = 0
+    for group in by_title.values():
+        if len({e["source"] for e in group}) < 2:
+            continue
+        for e in group:
+            others = [o["id"] for o in group if o is not e and o["source"] != e["source"]
+                      and e.get("duplicate_of") != o["id"] and o.get("duplicate_of") != e["id"]
+                      and not (e.get("duplicate_of") and e.get("duplicate_of") == o.get("duplicate_of"))]
+            if others:
+                e["possible_duplicates"] = others
+                n_maybe += 1
+    return {"duplicate_of_set": n_dup, "groups": sum(1 for m in groups.values() if len(m) > 1), "possible": n_maybe}
+
 
 def to_int(v):
     try:
         return int(str(v)[:4])
     except (TypeError, ValueError):
         return None
+
+
+def license_label(url, note):
+    if note and url and "creativecommons.org" in url:
+        return note                      # 例如 Commons 的「CC BY 4.0」
+    if note and not url:
+        return note                      # 例如 Commons 的「Public domain」、Met 的權利聲明
+    if url:
+        if "publicdomain/mark" in url: return "PDM 1.0"
+        if "publicdomain/zero" in url: return "CC0"
+        if "licenses/by/" in url: return "CC BY"
+        if "InC" in url: return "In Copyright"
+        return url
+    return note or "授權不明"
 
 
 def build_entry(rec: dict, prefix: str, folder: str) -> dict:
@@ -61,20 +167,22 @@ def build_entry(rec: dict, prefix: str, folder: str) -> dict:
         "description": rec.get("description_nl") or rec.get("description"),
         "description_lang": "nl" if rec.get("description_nl") else None,
         "license_url": rec.get("license_url"),
+        "license_label": license_label(rec.get("license_url"), rec.get("license_note")),
         "image_status": status,
         "image_path": str(image_file.relative_to(ROOT)) if status == DOWNLOADED else None,
         "page_url": rec.get("page_url"),
         "credit": rec.get("credit"),
+        "image_size_note": rec.get("image_size_note"),   # 例如 Met 約 600 px、Europeana 縮圖約 400 px
         "problems": [p for p, bad in (
             ("缺年代", year is None),
             ("缺標題", not rec.get("title")),
-            ("缺授權", not rec.get("license_url")),
+            ("缺授權", not rec.get("license_url") and not rec.get("license_note")),
         ) if bad],
     }
 
 
 def main() -> int:
-    entries, missing = [], []
+    entries, keys, missing = [], [], []
     for name, (prefix, folder) in SOURCES.items():
         path = PROCESSED / folder / "records.jsonl"
         if not path.exists():
@@ -83,13 +191,18 @@ def main() -> int:
         with path.open(encoding="utf-8") as f:
             for line in f:
                 if line.strip():
-                    entries.append(build_entry(json.loads(line), prefix, folder))
+                    rec = json.loads(line)
+                    e = build_entry(rec, prefix, folder)
+                    entries.append(e)
+                    keys.append(match_keys(rec, prefix, e["object_number"]))
 
     ids = collections.Counter(e["id"] for e in entries)
     dupes = [i for i, n in ids.items() if n > 1]
     if dupes:
         print(f"錯誤：重複 ID {len(dupes)} 個，例如 {dupes[:3]}", file=sys.stderr)
         return 1
+
+    dup_stats = mark_duplicates(entries, keys)
 
     out = PROCESSED / "catalog.jsonl"
     with out.open("w", encoding="utf-8") as f:
@@ -101,17 +214,18 @@ def main() -> int:
         "total": len(entries),
         "by_source": dict(collections.Counter(e["source"] for e in entries)),
         "by_image_status": dict(collections.Counter(e["image_status"] for e in entries)),
-        "by_license": dict(collections.Counter(e["license_url"] for e in entries)),
+        "by_license": dict(collections.Counter(e["license_label"] for e in entries)),
         "by_decade": {str(k): v for k, v in sorted(
             collections.Counter(e["decade"] for e in entries).items(),
             key=lambda kv: (kv[0] is None, kv[0] or 0))},
         "problems": dict(collections.Counter(p for e in entries for p in e["problems"])),
+        "duplicates": dup_stats,
         "missing_sources": missing,
     }
     (PROCESSED / "catalog_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"統一目錄 {meta['total']} 件 → {out.relative_to(ROOT)}")
-    for k in ("by_source", "by_image_status", "problems"):
+    for k in ("by_source", "by_image_status", "problems", "duplicates"):
         print(f"  {k}: {meta[k]}")
     if missing:
         print(f"  尚未取得的來源檔：{missing}")

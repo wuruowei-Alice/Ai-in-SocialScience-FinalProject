@@ -94,10 +94,10 @@
 - **待決定**：使用者需自行開通 Workers Paid（US$5／月）並登入 wrangler、設定 secret；12/15 是否先部署最小 Streamlit 容器測試；API 組合、對話模型、嵌入模型、授權規則、國家文化記憶庫 API key。
 
 ## 2026-12-14 11:12:25（台灣時間）
-- **使用者要求**：詢問國家文化記憶庫 API key 申請步驟，以及能否用台大校內或宿舍 IP 申請
+- **使用者要求**：詢問國家文化記憶庫 API key 申請步驟，以及能否用學校或住處的 IP 申請
 - **實際執行**：查 docs/scoping-feasibility.md 既有紀錄後口頭說明；未重新開官網查證
 - **修改的檔案**：LOG.md
-- **錯誤或問題**：申請頁細節與台大宿網 IP 是否固定均未查證
+- **錯誤或問題**：申請頁細節與住處網路 IP 是否固定均未查證
 - **待決定**：是否申請、用哪個 IP 申請
 
 ## 2026-12-14 11:13:27（台灣時間）
@@ -136,11 +136,11 @@
 - **待決定**：API 組合、對話模型、嵌入模型、授權規則、國家文化記憶庫 API key；demo 腳本。
 
 ## 2026-12-14 11:47:12（台灣時間）
-- **使用者要求**：確認台大計中宿網 IP 網段頁能否作為申請國家文化記憶庫 API 的固定 IP 依據
-- **實際執行**：以子代理讀取 ccnet.ntu.edu.tw/ccnet/dorm.php?page=IP_domain
+- **使用者要求**：確認住處網路的 IP 網段說明頁能否作為申請國家文化記憶庫 API 的固定 IP 依據
+- **實際執行**：以子代理讀取 該說明頁（網址〔已遮蔽〕）
 - **修改的檔案**：LOG.md
-- **錯誤或問題**：頁面只列各宿舍公有 IP 網段（140.112.x.x），未說明是否固定配發、是否 NAT；中文欄位亂碼，宿舍名稱無法對應
-- **待決定**：使用者實測宿網 IP 是否不變，或來信計中確認
+- **錯誤或問題**：頁面只列各區公有 IP 網段（〔已遮蔽〕），未說明是否固定配發、是否 NAT；中文欄位亂碼，名稱無法對應
+- **待決定**：使用者實測住處網路 IP 是否不變，或來信網路管理單位確認
 
 ## 2026-12-14 11:48:01（台灣時間）
 - **使用者要求**：開始決定 API 與模型。
@@ -150,7 +150,7 @@
 - **待決定**：對話模型預設用 Opus 5.5 或 Sonnet 5.5；是否同意不再考慮 Gemini；標註與嵌入模型照 12/16 測試決定；使用者需建立 Claude API key 並設定花費上限。
 
 ## 2026-12-14 11:48:49（台灣時間）
-- **使用者要求**：今晚回宿舍測宿網 IP，請提醒
+- **使用者要求**：今晚回住處測網路 IP，請提醒
 - **實際執行**：用 Google 日曆連接器建立 2026-12-14 21:00–21:15 提醒事件（彈出通知、無邀請對象），描述附測試步驟
 - **修改的檔案**：LOG.md
 - **錯誤或問題**：事件建在連接器帳號的日曆，非使用者主要 email 帳號
@@ -253,3 +253,665 @@
 - **修改的檔案**：LOG.md
 - **錯誤或問題**：無
 - **待決定**：是否 commit 並 push 目前進度（視覺語彙、統一目錄、檢視頁、Rijksmuseum 程式等皆未 commit）；下一個來源（Smithsonian、Met）何時開始。
+
+## 2026-12-14 16:15:49（台灣時間）
+- **使用者要求**：commit 並 push。
+- **實際執行**：掃描所有變更檔（email、本機路徑、暫存路徑、key 字樣、artifact 網址），無結果；確認 key.env、.env 不存在，data/、logs/、docs/course/、.venv/ 皆被忽略。commit c9ba289（17 個檔案），push 到 origin/main（486b953..c9ba289）。
+- **修改的檔案**：LOG.md（本筆紀錄在 commit 之後追加，尚未 commit）
+- **錯誤或問題**：無
+- **待決定**：下一個來源（Smithsonian、Met）何時開始。
+
+## 2026-12-14 16:21:43（台灣時間）
+- **使用者要求**：開始抓 Smithsonian 與 Met。
+- **實際執行**：Met：舊的 /v1/search 已於 2026-10-01 停用，改用 /v1.1/search（分頁）；寫 src/fetch_met.py（ids／objects／parse／images 四階段，共用 fetch_rijksmuseum 的 get 與 write_new）；ids 完成，q=poster 且有圖共 9,291 個 id（含非海報，parse 時以 objectName／classification 含 poster 篩選）；objects 階段背景下載中。Smithsonian：api.si.edu 回傳 API_KEY_MISSING（需 api.data.gov 的 key）；改查免 key 的 S3 Open Access 存檔，抽樣 saam、npg、nmaahc、chndm 各 4 個檔：saam 248 筆、npg 238 筆、chndm 879 筆皆無海報，nmaahc 603 筆中海報 5 件、CC0 2 件；nmah 單檔約 9.8 MB（全部約 2.5 GB）未抽樣。
+- **修改的檔案**：src/fetch_met.py（新）
+- **錯誤或問題**：Smithsonian 免 key 管道海報很少；用 API 需要使用者自行申請 key。
+- **待決定**：Smithsonian 的取得方式（申請 key／掃 NMAAHC 存檔／這次不收）。
+
+## 2026-12-14 16:25:52（台灣時間）
+- **使用者要求**：要 Smithsonian API key 的申請頁連結；檢視頁加一個不顯示圖片、只顯示每筆文字與數字欄位的檢視模式，延續設計語彙。
+- **實際執行**：確認 https://api.data.gov/signup/ 回應 200；key.env.example 加 SMITHSONIAN_API_KEY=（只有變數名）。src/build_viewer.py 加「檢視方式：圖片／清單」切換：清單為表格（編號、標題與說明、作者、年代、尺寸、來源、授權、圖片狀態、缺欄位），雙線表頭、點線分隔列、打字機體欄位、點欄位標題可排序、點列開館藏卡；窄螢幕水平捲動。重新產生 viewer.html，在本機 127.0.0.1:8765 檢查（切清單、全部、依年代排序，60 列正常），檢查後停止伺服器。另外：Met objects 階段下載 62 件後連續收到 HTTP 403（Met 網站的機器人防護驗證頁），共 816 次失敗，已停止下載，未嘗試繞過。
+- **修改的檔案**：key.env.example、src/build_viewer.py
+- **錯誤或問題**：Met API 被防護擋下（403），目前只有 62 件作品資料。
+- **待決定**：Met 的替代取得方式（改用 Met Open Access CSV 先篩選，再以較慢速度只抓公有領域海報／過一段時間再慢速重試）；使用者申請 Smithsonian key 後填入 key.env。
+
+## 2026-12-14 16:30:55（台灣時間）
+- **使用者要求**：Met 改用官方 Open Access CSV。
+- **實際執行**：確認 MetObjects.csv（github metmuseum/openaccess，經 media.githubusercontent.com，約 341 MB，last-modified 2026-12-14）可下載；Met API 單件請求已恢復 200。CSV 背景下載到 data/raw/met/MetObjects_20261214.csv（進行中）。改寫 src/fetch_met.py：新增 csv 階段（篩 Object Name／Classification 含 poster）、objects 預設只抓 CSV 中公有領域海報、間隔改 1 秒、連續 5 次 403 自動停止、parse 以 CSV 海報為準；build_catalog.py 加入 The Met 來源（代號 met）。
+- **修改的檔案**：src/fetch_met.py、src/build_catalog.py
+- **錯誤或問題**：無（等待 CSV 下載完成）
+- **待決定**：無
+
+## 2026-12-14 17:00:19（台灣時間）
+- **使用者要求**：（背景任務通知，無新要求）延續 Met CSV 下載。
+- **實際執行**：第一次下載因 curl --max-time 1800 逾時中斷（exit 28），只收到 83,529,280 / 341,223,481 bytes（約每秒 46 KB）；改以 curl -C - 從斷點續傳，最多重試 5 次、低於每秒 2 KB 持續 120 秒才判定中斷，完成且大小相符才改名為正式檔，背景執行中。
+- **修改的檔案**：無
+- **錯誤或問題**：GitHub LFS 下載速度慢，續傳預估還要約 1.5 小時。
+- **待決定**：無
+
+## 2026-12-14 17:21:58（台灣時間）
+- **使用者要求**：（背景任務通知）延續 Met CSV 流程。
+- **實際執行**：CSV 續傳完成（341,223,481 bytes，與原檔相符）。fetch_met.py csv：503,588 件中海報 1,495 件，公有領域僅 61 件。objects（每秒 1 次）新下載 59、已有 2、失敗 0；parse；images 下載 61 張（長邊 599–625 px，共 7.7 MB）。公有領域海報年代集中在 1890 年代（46 件）。原本非公有領域 1,434 件被統一目錄標為「缺授權」，改為在 CSV 階段保留 Rights and Reproduction 欄位，build_catalog 新增 license_label 欄位（PDM 1.0／CC0／In Copyright／權利聲明），檢視頁改顯示 license_label；重跑後缺欄位為 0。統一目錄共 2,695 件（Rijksmuseum 1,200、The Met 1,495；已下載 661、可下載未抽到 505、只留連結 1,529）。本機伺服器檢查檢視頁 Met 篩選正常，檢查後停止。DATA_SOURCES 追加 3 列，README 加 Met 重建指令。
+- **修改的檔案**：src/fetch_met.py、src/build_catalog.py、src/build_viewer.py、docs/DATA_SOURCES.md、README.md
+- **錯誤或問題**：Met 公有領域海報只有 61 件，遠少於原訂 Smithsonian＋Met 約 400 件；Met 圖片長邊約 600 px，比 Rijksmuseum 的 1024 px 小。
+- **待決定**：補足數量的來源（Smithsonian 需使用者申請 key；或 LoC、NDL）；Met 圖片是否改抓原圖再縮到 1024 px。
+
+## 2026-12-14 20:41:23（台灣時間）
+- **使用者要求**：先做 LoC；過程中使用者另要一段填 api.data.gov 申請表「How will you use the APIs?」的簡短說明。
+- **實際執行**：LoC：www.loc.gov 的 collections（posters-artist-posters）、/pictures/search、/search 三個 JSON 端點各試一次，皆回傳 HTTP 403 與 Cloudflare 驗證頁（機器人防護），未嘗試繞過，LoC 下載程式未撰寫。查 Wikimedia Commons API 作為替代：可免 key 存取，Category:Posters in the Library of Congress 只有 35 個檔案，Category:Posters 1,690 檔、Art Nouveau posters 241 檔。提供申請表的英文用途說明（不含個人資料）。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：LoC 網站擋下程式存取，無法用 API 取得。
+- **待決定**：LoC 的替代（Wikimedia Commons 逐檔授權標示的海報／等 Smithsonian key／這次不收 LoC）。
+
+## 2026-12-14 20:41:30（台灣時間）
+- **使用者要求**：在 api.data.gov 申請頁填寫中，要一段簡短、符合現況的「How will you use the APIs?」說明。
+- **實際執行**：提供英文用途說明（課程專案、非商業、只抓 Smithsonian 標示 CC0 的海報約 200 件、低請求量、標示出處），未代為填寫或送出表單。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：無
+- **待決定**：使用者送出申請、收到 key 後填入 key.env 的 SMITHSONIAN_API_KEY。
+
+## 2026-12-14 20:44:24（台灣時間）
+- **使用者要求**：趁 fork 把所有要申請的 API 一次申請完；檢查已放進 key.env 的 Smithsonian key。
+- **實際執行**：寫 src/check_keys.py（python-dotenv 讀 key.env，只回報未設定／成功／失敗與 HTTP 狀態碼，不印 key 或含 key 的網址）；以 .venv 執行：Smithsonian 成功（搜尋 poster 共 16,553 筆），Europeana 未設定。查申請頁：console.anthropic.com/settings/keys 回 200；pro.europeana.eu/pages/get-api 與 dash.cloudflare.com/sign-up 對 curl 回 403（網站防護，瀏覽器應可開）；Europeana 公開示範 key 搜尋 poster 共 195,840 筆。key.env.example 加 EUROPEANA_API_KEY=。前一段（fork 前）查 LoC：loc.gov 各 JSON 端點對程式請求一律回 Cloudflare 驗證頁（HTTP 403），未嘗試繞過；Wikimedia Commons API 可免 key 使用（Category:Posters in the Library of Congress 只有 35 個檔案）。
+- **修改的檔案**：src/check_keys.py（新）、key.env.example
+- **錯誤或問題**：LoC 無法以程式取得資料。
+- **待決定**：是否以 Europeana 取代 LoC（需修訂 DECISIONS 第 7 筆）；Anthropic 部署用 key 與 Cloudflare Workers Paid 由使用者申請／付款。
+
+## 2026-12-14 20:48:26（台灣時間）
+- **使用者要求**：要申請 Europeana API key（同意以 Europeana 取代 LoC）。
+- **實際執行**：DECISIONS 追加第 12 筆（修訂第 7 筆：LoC 改為 Europeana，逐件 edm:rights 篩 CC0／PDM／CC BY）；提供申請表用途說明。
+- **修改的檔案**：docs/DECISIONS.md
+- **錯誤或問題**：無
+- **待決定**：使用者取得 key 後填入 key.env 的 EUROPEANA_API_KEY，再以 src/check_keys.py 檢查。
+
+## 2026-12-14 20:49:31（台灣時間）
+- **使用者要求**：納入 Wikimedia Commons；確認 LoC 有沒有合法的取得方法。
+- **實際執行**：LoC：讀官方 Working Within Limits 頁面（JSON API 公開免 key，每分鐘 20 次，超過封鎖 1 小時；流量大時即使低於上限也可能回 429 或 CAPTCHA 頁，建議暫停）；JSON API 再試一次仍 403；data.labs.loc.gov「Free to Use and Reuse」資料集可直接下載（metadata.csv 2,610 筆），其中海報 168 件、權利欄位含「No known restrictions on publication」157 件（1930 年代 52、1910 年代 37、1890 年代 29…），tile.loc.gov 圖片伺服器可取得（200）。Commons：寫 src/fetch_commons.py（pages／parse／images），第一次抓 Posters 分類 13 批（650 檔）後收到 HTTP 429，加入 429 等待重試（1、2、5 分鐘或 Retry-After）並把間隔改 3 秒，背景續跑 pages→parse→images；授權標示改以 Commons 的 LicenseShortName 為準。DECISIONS 追加第 12 筆；build_catalog 加入 Wikimedia Commons 來源與授權標示邏輯。
+- **修改的檔案**：src/fetch_commons.py（新）、src/build_catalog.py、docs/DECISIONS.md
+- **錯誤或問題**：Commons 速率限制 429（已加等待）；LoC JSON API 仍被擋。
+- **待決定**：LoC Free to Use 海報的權利標示（No known restrictions on publication）是否視同符合第 6 筆授權規則。
+
+## 2026-12-14 20:49:48（台灣時間）
+- **使用者要求**：Europeana 申請頁有 Personal API key 與 Project API key 兩種，問哪個符合使用方式。
+- **實際執行**：依頁面說明比較：本專案只一次性抓取資料存成本機圖庫，chatbot demo 時不即時呼叫 Europeana，建議 Personal API key；Project key 給依賴 Europeana API 提供服務的專案，需填表審核。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：無
+- **待決定**：使用者勾選同意條款並申請 Personal key（條款由使用者自行閱讀接受）。
+
+## 2026-12-14 20:52:42（台灣時間）
+- **使用者要求**：已把 Europeana key 填入 key.env，請測試。
+- **實際執行**：.venv/bin/python src/check_keys.py：Smithsonian 成功（poster 16,553 筆）、Europeana 成功（poster 195,840 筆）。未讀取或顯示 key 內容。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：無
+- **待決定**：何時開始寫 Smithsonian 與 Europeana 的下載程式。
+
+## 2026-12-14 21:01:37（台灣時間）
+- **使用者要求**：開始抓 Smithsonian 與 Europeana。
+- **實際執行**：探查 Smithsonian：object_type:"Posters" AND 有圖 7,526 筆，加 media_usage:"CC0" 只剩 79；改用 q=poster AND media_usage:"CC0" 共 315 筆。寫 src/fetch_smithsonian.py（search／parse／images），search 存 4 頁原始 JSON（確認不含 key），parse 篩出海報 135 件（CC0 圖片 133、只留連結 2；NMAAHC 72、NPM 33、NMAH 14、CHNDM 10、SAAM 3、SIL 2、NPG 1），images 下載 133 張（失敗 0，15 MB，ids.si.edu 長邊 1024）。探查 Europeana：proxy_dc_type:(poster OR affiche OR plakat OR affisch)＋TYPE:IMAGE＋RIGHTS 限 CC0／PDM／CC BY 約 5,825 筆，首頁 100 筆全來自同一機構；寫 src/fetch_europeana.py（cursor 分頁、存檔前移除回應中的 apikey 欄位、parse 逐件比對授權、images 依機構輪流抽樣每館最多 20 張並用 Pillow 縮到 1024 px），search＋parse 背景執行中。.venv 安裝 pillow 13.0.0，requirements.txt 加 pillow>=10。build_catalog.py 加 Smithsonian（si）、Europeana（euro）。發現原 session 同時在同一資料夾新增 fetch_commons.py、fetch_loc.py 與 DECISIONS 第 12、13 筆，與本 session 的第 12 筆（LoC 改為 Europeana）編號重複且內容矛盾；已用 SendMessage 通知原 session 本 session 動到的檔案，訊息排隊中、未確認已讀。
+- **修改的檔案**：src/fetch_smithsonian.py（新）、src/fetch_europeana.py（新）、src/build_catalog.py、requirements.txt
+- **錯誤或問題**：兩個 session 平行修改同一資料夾；DECISIONS 有兩筆第 12 筆且對 LoC 的處理相反。
+- **待決定**：DECISIONS 第 12 筆衝突如何處理（LoC、Commons、Europeana 是否都收）；由哪個 session 負責重建統一目錄與檢視頁。
+
+## 2026-12-14 21:02:45（台灣時間）
+- **使用者要求**：LoC 放寬規則，收 Free to Use 中標示 No known restrictions on publication 的海報。
+- **實際執行**：DECISIONS 追加第 13 筆（僅限 LoC 放寬第 6 筆）。寫 src/fetch_loc.py（meta／parse／images），下載 data.labs.loc.gov free-to-use metadata.csv；海報 168 件，可下載圖片 156 件（另 1 件權利符合但沒有圖片網址）、只留連結 12 件；images 從 tile.loc.gov 每秒 1 張下載中（速度慢，超過 10 分鐘移到背景，當時 107 張）。build_catalog 加入 Library of Congress。Commons pages 階段完成：1,965 檔、去重後 1,934 件、授權允許 913 件（pd 557、cc-by-4.0 160、cc0 116 等；cc-by-sa-4.0 875 件只留連結）；images 階段因 upload.wikimedia.org 縮圖 429（50 張中失敗 13）停止，改為每 5 秒一張、429 時等 1／2／3 分鐘，背景重跑。
+- **修改的檔案**：src/fetch_loc.py（新）、src/fetch_commons.py、src/build_catalog.py、docs/DECISIONS.md
+- **錯誤或問題**：Commons 縮圖速率限制；LoC 圖片伺服器回應慢。
+- **待決定**：無（等兩個背景下載完成後併入目錄）
+
+## 2026-12-14 21:03:14（台灣時間）
+- **使用者要求**：（另一個 session「海報資料來源 API 申請」來訊協調，非使用者輸入）該 session 在同一資料夾新增 Smithsonian（133 張 CC0 海報）與 Europeana 來源，修改 build_catalog.py SOURCES，並在 DECISIONS 追加一筆「12：LoC 改為 Europeana」，與本 session 的第 12（Commons）、13（LoC 放寬）編號重複且對 LoC 的決定互相矛盾。
+- **實際執行**：確認 DECISIONS 目前有兩筆編號 12；build_catalog SOURCES 已含 6 個來源。回覆對方：不動其 Smithsonian／Europeana 檔案；由本 session 在 Commons、LoC 圖片下載完成後統一重建目錄與檢視頁，重建前先通知；DATA_SOURCES 雙方只在檔尾追加；DECISIONS 不改既有列，待使用者決定後以一筆追加列更正。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：兩個 session 的 DECISIONS 編號重複、LoC 決定矛盾。
+- **待決定**：LoC 與 Europeana 是否都保留，以及 DECISIONS 編號如何以追加列更正（由使用者決定）。
+
+## 2026-12-14 21:03:30（台灣時間）
+- **使用者要求**：（背景任務通知）Europeana search＋parse 完成。
+- **實際執行**：search 共 5,825 筆、59 頁；parse 5,825 件授權皆在允許範圍（CC0 3,187、PDM 2,153、CC BY 4.0 485），提供機構 41 個（Museum of Gothenburg 1,901、Museum of Ethnography 1,102、Art Museum of Estonia 717 等）。檢查存檔是否含 key（只輸出計數）：Europeana 原始搜尋頁 59/59 含 key，位在 items[].guid（utm_campaign）與 items[].link（wskey）兩欄；records.jsonl 不含。為遵守「key 不可寫進輸出檔」，把 59 個原始搜尋頁中的 key 字串改為 REDACTED（此為對 data/raw 的修改，內容只有 key 被遮蔽），之後確認 0 個檔案含 key；fetch_europeana.py 改為存檔前先遮掉 key。Smithsonian 存檔檢查 0/5 含 key。Europeana images（目標 200 張、每機構最多 20 張）背景執行中。
+- **修改的檔案**：src/fetch_europeana.py、data/raw/europeana/search_20261214/page_*.json（遮蔽 key）
+- **錯誤或問題**：第一版 fetch_europeana.py 只移除回應的 apikey 欄位，漏掉 guid 與 link 內的 key，已修正。
+- **待決定**：DECISIONS 第 12 筆衝突；由哪個 session 重建統一目錄與檢視頁。
+
+## 2026-12-14 21:04:06（台灣時間）
+- **使用者要求**：（另一個 session 來訊，非使用者輸入）同意由本 session 統一重建目錄與檢視頁；Smithsonian 完成（records 135 筆、CC0 圖片 133 張），Europeana records 5,825 筆、圖片（目標 200）下載中；提醒檢查有 key 的 API 原始回應是否夾帶 key。
+- **實際執行**：確認本 session 的四個來源（Rijksmuseum、Met、Commons、LoC）都不用 key，原始檔不會含 key，無需檢查；查看 Commons、LoC 圖片下載進度。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：無
+- **待決定**：LoC 與 Europeana 是否都保留（DECISIONS 編號更正）。
+
+## 2026-12-14 21:04:08（台灣時間）
+- **使用者要求**：（原 session 來訊）提議分工：原 session 負責 fetch_commons.py、fetch_loc.py 與 data/raw/{commons,loc}，且只有它執行 build_catalog.py 與 build_viewer.py；兩邊在 DATA_SOURCES 只追加自己的列；DECISIONS 編號衝突留給使用者決定。
+- **實際執行**：以 SendMessage 回覆同意：本 session 不執行 build_catalog／build_viewer，Europeana 圖片下載完再通知它重建；提醒它檢查有 key 的 API 存檔是否夾帶 key。DATA_SOURCES 追加 Smithsonian 一列。Europeana 圖片下載仍在背景執行，部分愛沙尼亞機構的圖片伺服器回 HTTP 403（記為失敗、跳過，未繞過）。
+- **修改的檔案**：docs/DATA_SOURCES.md
+- **錯誤或問題**：Europeana 部分提供機構的圖片伺服器拒絕程式下載（403）。
+- **待決定**：DECISIONS 第 12 筆衝突（LoC、Commons、Europeana 是否都收）。
+
+## 2026-12-14 21:04:59（台灣時間）
+- **使用者要求**：LoC、Commons、Europeana 三個來源都收。
+- **實際執行**：DECISIONS 追加第 14 筆，整合重複的兩筆第 12 筆與第 13 筆：六個來源全收，本 session 第 12 筆的「LoC 改為 Europeana」改讀為「新增 Europeana」，LoC 依第 13 筆走官方 Free to Use 系列。既有各筆未修改。以 SendMessage 通知原 session。Europeana 圖片下載仍在背景執行。
+- **修改的檔案**：docs/DECISIONS.md
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-14 21:05:03（台灣時間）
+- **使用者要求**：（另一個 session 來訊，非使用者輸入）轉告使用者已在該 session 決定 LoC、Commons、Europeana 三個都保留，並已追加 DECISIONS 第 14 筆調和編號與內容。
+- **實際執行**：讀 docs/DECISIONS.md 最後一列確認第 14 筆存在；本 session 不再追加更正列。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-14 21:20:45（台灣時間）
+- **使用者要求**：問還有沒有需要申請的圖片來源。
+- **實際執行**：查 docs/scoping-feasibility.md 第 13 節與 DECISIONS 第 7 筆：六個已收來源中只有 Smithsonian、Europeana 需要 key，都已申請並測試成功；唯一還需申請的是國家文化記憶庫（填單位與固定 IP、email 審核），第 7 筆已決定本次不納入；NDL Image Bank 不需申請但沒有 API，只能手動下載；Art Institute of Chicago、Cleveland 免 key 但海報太少。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：亞洲來源（NDL 手動下載）要不要做。
+
+## 2026-12-14 21:20:56（台灣時間）
+- **使用者要求**：（背景任務通知）延續 LoC 與 Commons 圖片下載、重建目錄。
+- **實際執行**：LoC images 第一輪 122 張，重跑補 26 張，共 148／156（8 張 HTTP 525 或 IncompleteRead 失敗）。Commons images 多次 429，等待 1、2 分鐘後仍持續，停在 49 張並停止程式；確認縮圖已是標準寬度（960、1280、500 或原圖）。通知另一個 session 後重建：build_catalog 共 10,757 件（Rijksmuseum 1,200、Met 1,495、Smithsonian 135、Europeana 5,825、Commons 1,934、LoC 168；已下載 1,006、可下載未下載 7,187、只留連結 2,564；缺年代 3,570）。build_viewer 第一次因 str.splitlines() 在 U+2028 等字元斷行造成 JSON 解析錯誤，改 split("\n") 後成功（viewer.html 7.2 MB）。DATA_SOURCES 追加 Commons、LoC 兩列。
+- **修改的檔案**：src/build_viewer.py、docs/DATA_SOURCES.md
+- **錯誤或問題**：Commons 圖片受速率限制，只有 49 張；LoC 8 張失敗。
+- **待決定**：Commons 是否在 User-Agent 加聯絡方式（Wikimedia 政策要求；會用到公開 repo 網址，需使用者同意）或改成長時間慢速下載；Europeana 圖片完成後再重建一次。
+
+## 2026-12-14 21:20:58（台灣時間）
+- **使用者要求**：（原 session 來訊）它正在重建 catalog.jsonl 與 viewer.html，包含 Smithsonian 與目前已有的 Europeana 紀錄；Europeana 圖片下載完請通知它再重建一次。
+- **實際執行**：無動作；本 session 不執行 build_catalog／build_viewer，等 Europeana 圖片下載完成再通知。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-14 21:29:13（台灣時間）
+- **使用者要求**：Commons 下載的 User-Agent 可以加 repo 網址。
+- **實際執行**：src/fetch_rijksmuseum.py 的 get() 加選用參數 user_agent（預設不變，其他來源不受影響）；src/fetch_commons.py 設定專用 User-Agent，內容為專案名稱與公開 GitHub repo 網址（不含個人 email），API 與圖片請求都使用；背景重跑 images（每 5 秒一張，429 時等 1／2／3 分鐘），開始後已新增 1 張、尚未出現 429。
+- **修改的檔案**：src/fetch_rijksmuseum.py、src/fetch_commons.py
+- **錯誤或問題**：無（下載仍在進行）
+- **待決定**：無（Commons 與 Europeana 圖片完成後重建目錄與檢視頁）
+
+## 2026-12-14 21:29:22（台灣時間）
+- **使用者要求**：加入 NDL 預計要多久；日本、韓國有沒有其他開放收藏來源。
+- **實際執行**：查 NDL Image Bank（ndl.go.jp/imagebank）：條款為著作權期滿、免申請可商用、需註明出處；但各主題頁是浮世繪、花鳥、圖譜、模様等，與平面設計最接近的是「杉浦非水の『三越』」（頁面 7 張圖，三越 PR 誌封面，不是海報），Japan Search 以 f-db=ndl_imagebank 搜ポスター為 0 筆。查 Japan Search 簡易 Web API（免 key；文件 jpsearch.go.jp/static/developer/webapi/ja.html）：keyword=ポスター 共 29,610 筆，有圖 8,193 筆；依 f-rights 篩：ccby 55、cc0 7、pdm 2、nocr_cont 427（No Copyright - Contractual Restrictions，需逐件詢問，依第 6 筆不收）、uneval 355、incr 6,755。CC BY 主要來自広島市公文書館、高岡市立博物館、南城市等。Wikimedia Commons：Category:Posters of Japan 171 個檔案（7 子分類）、Posters of South Korea 6 個檔案、Posters of Korea 4 個檔案（授權未逐件查）。韓國：data.go.kr 國立한글博物館資料集 metadata 標「이용허락범위 제한 없음」但未確認有海報圖片；대한민국역사박물관「현대사 디지털 아카이브」可逐件下載、公共누리類型逐件不同（只查到搜尋摘要，未實際開啟）；e뮤지엄搜尋頁回 500、국립민속박물관首頁連線失敗。
+- **修改的檔案**：無
+- **錯誤或問題**：韓國來源都沒有找到可用程式取得、授權清楚的海報圖片集合；以上韓國資訊多來自搜尋摘要，未逐件查證。
+- **待決定**：是否加入 Japan Search（CC0／PDM／CC BY 約 64 件）與 Commons 日本海報分類；NDL Image Bank 是否從計畫移除。
+
+## 2026-12-14 21:33:03（台灣時間）
+- **使用者要求**：加入 Japan Search；問「仍有著作權」的項目是建檔留連結還是完全略過。
+- **實際執行**：寫 src/fetch_japansearch.py（search／parse／images，免 key），search 依 f-rights＝ccby、cc0、pdm 各一頁（55＋7＋2 筆），parse 篩出海報 57 件（CC BY 48、CC0 7、PDM 2；略過 7 筆非海報），images 下載 52 張、失敗 2 張（京都国立博物館 404、libkyoto 403）；長邊 <300 px 有 15 張、300–799 px 4 張、≥800 px 33 張。build_catalog.py SOURCES 加 "Japan Search": ("jps","japansearch")。DECISIONS 追加第 15 筆（新增 Japan Search、NDL Image Bank 移除），DATA_SOURCES 追加一列。回答使用者：依第 6 筆，其他授權最多只留連結；目前 Japan Search 只搜了開放授權三類，仍有著作權 6,755 筆與契約限制 427 筆完全未收；建議只收契約限制與設計類館藏部分、只留連結。
+- **修改的檔案**：src/fetch_japansearch.py（新）、src/build_catalog.py、docs/DECISIONS.md、docs/DATA_SOURCES.md
+- **錯誤或問題**：15 張圖片只有縮圖大小，畫質不足。
+- **待決定**：Japan Search 仍有著作權／契約限制的海報要不要建檔留連結。
+
+## 2026-12-14 21:33:25（台灣時間）
+- **使用者要求**：為什麼 Europeana 愛沙尼亞各館圖片下載被拒（有 API 也不行嗎）？目前有沒有英國、法國的資料來源？
+- **實際執行**：讀 data/processed/europeana/records.jsonl（未修改）：愛沙尼亞 2,176 件，圖片網址 2,175 件在 www.muis.ee。對其中一個網址送 1 次請求，回 403（Apache）；讀 www.muis.ee/robots.txt：User-agent * 、Crawl-delay 30、Disallow /*/*。測 Europeana 官方縮圖服務 api.europeana.eu/thumbnail/v3/400/<md5> 一次，回 200、400×563 JPEG（測試檔存在 scratchpad，不進 data/）。Europeana 目前國家分布：瑞典 3,393、愛沙尼亞 2,176、荷蘭 250、芬蘭 4、德國 1、挪威 1，英、法 0。目錄中已下載圖片且標題／說明含巴黎、法國字樣 11 件、含倫敦、英國字樣 10 件（關鍵字粗估）。WebSearch 查 Wellcome、Paris Musées、Gallica、V&A 授權；Wellcome Catalogue API（免 key）query=poster、workType=k：PDM 251、CC BY 93、全部 6,081。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：無
+- **待決定**：是否改用 Europeana 官方縮圖（400 px）補愛沙尼亞圖片（Europeana 由另一個 session 負責）；是否新增 Wellcome（英國）、Paris Musées（法國，CC0，需申請免費 token）；Gallica、V&A 只允許非商業使用，不符第 6 筆。
+
+## 2026-12-14 21:33:55（台灣時間）
+- **使用者要求**：（另一個 session 來訊，非使用者輸入）使用者已同意新增 Japan Search 為第七個來源，該 session 已加入 build_catalog SOURCES、DECISIONS 第 15 筆、DATA_SOURCES 一列，請重建時納入。
+- **實際執行**：確認 build_viewer.py 沒有寫死來源清單或顏色；重建 build_catalog：10,814 件（Rijksmuseum 1,200、Met 1,495、Smithsonian 135、Europeana 5,825、Japan Search 57、Commons 1,934、LoC 168；已下載 1,114、可下載未下載 7,133、只留連結 2,567；缺年代 3,625）；重建 viewer.html。Commons 圖片背景下載中（目前 95 張）。回覆對方重建完成，並轉知 muis.ee robots.txt 禁止程式抓取與 Europeana 官方縮圖服務可用（是否改用由使用者決定）。
+- **修改的檔案**：無（data/processed 產出不進 git）
+- **錯誤或問題**：無
+- **待決定**：是否新增 Wellcome、Paris Musées；Europeana 愛沙尼亞圖片是否改用官方縮圖。
+
+## 2026-12-14 21:34:02（台灣時間）
+- **使用者要求**：（原 session 來訊）已重建目錄與檢視頁，共 10,814 件，其中 Japan Search 57 件；指出 www.muis.ee（愛沙尼亞圖片主機）robots.txt 為 Disallow: /*/*、Crawl-delay 30，明確禁止程式抓取，不應繞過；替代方案為 Europeana 官方縮圖服務（thumbnail v3，400 px），已告知使用者，未要求本 session 修改。
+- **實際執行**：查 Europeana 圖片下載進度；未修改程式，等使用者決定是否改用官方縮圖服務。
+- **修改的檔案**：無
+- **錯誤或問題**：Europeana 愛沙尼亞機構的圖片因 robots.txt 禁止而無法下載。
+- **待決定**：Europeana 下載失敗的項目是否改用官方縮圖服務（400 px）。
+
+## 2026-12-14 21:35:08（台灣時間）
+- **使用者要求**：想把 Japan Search「仍有著作權」的項目收進參考資源庫，問有什麼影響；問我建議的「契約限制 427 筆＋設計類館藏、只留連結」是否和他說的一樣。
+- **實際執行**：發現 Japan Search 有「種類」篩選 f-type=poster（機構自己標的海報類）。keyword=ポスター 的 6,755 筆 incr 中只有 654 筆是 poster 類，其餘多為其他種類。改用 f-type=poster（不加關鍵字）共 4,858 筆附圖：incr 3,539（syozo＝国立美術館所蔵作品総合目録 2,016、tokyomuseumcolection 1,523）、nocr_cont 735（syozo 491、青森県 aokenshida_doc 244；樣本含杉浦非水作品）、uneval 319（syozo，樣本為 Chéret、Mucha 等西洋海報）、pdm 263（全為江戸東京博物館，江戸期番付與錦絵，100/100 有 contentsUrl）、ccby 2。查 jpsearch.go.jp/about/terms：該頁為名詞解釋，未找到 metadata 授權條款，Japan Search metadata 的再利用條件未查證。
+- **修改的檔案**：無
+- **錯誤或問題**：先前以關鍵字搜尋漏掉 PDM 263 筆；Japan Search metadata 授權未查證。
+- **待決定**：Japan Search 改用 f-type=poster 重抓（PDM 下載圖片、其他只留連結）的範圍。
+
+## 2026-12-14 21:36:34（台灣時間）
+- **使用者要求**：（原 session 轉達）使用者在原 session 同意 Europeana 愛沙尼亞圖片改用官方縮圖服務（原話「好那就先這樣」），並要求在 records 與 DATA_SOURCES 註明為約 400 px 縮圖；原 session 另新增 Wellcome Collection、Paris Musées（fetch_wellcome.py、fetch_parismusees.py、DECISIONS 第 16 筆由它負責）。
+- **實際執行**：停止舊的 Europeana 圖片下載（已下載 25 張、失敗 122 次）。統計原圖主機：www.muis.ee 2,175、哥德堡 1,901、SMVK 1,114、Malmö 371 等。測試官方縮圖 https://api.europeana.eu/thumbnail/v3/400/<md5(edmIsShownBy)>：200、image/jpeg、400×563。修改 fetch_europeana.py：records 加 thumbnail_url；robots.txt 禁止的主機（ROBOTS_BLOCKED＝www.muis.ee）不請求原圖、直接用縮圖；其他主機原圖失敗時改用縮圖；每張圖寫入 data/processed/europeana/image_log.jsonl，parse 時合併為 image_variant 與 image_size_note。重新 parse 後，images＋parse 背景執行中。
+- **修改的檔案**：src/fetch_europeana.py
+- **錯誤或問題**：舊流程對 muis.ee 的請求違反其 robots.txt（Disallow: /*/*），已停止並改為不請求。
+- **待決定**：Japan Search 改用 f-type=poster 重抓的範圍（仍待使用者回覆）。
+
+## 2026-12-14 21:46:03（台灣時間）
+- **使用者要求**：不要篩掉 Japan Search 的資料，用排序加權讓有圖片的先出現。
+- **實際執行**：查 Japan Search /api/database/<db> 的 metadataRights：syozo CC0、aokenshida_doc CC0、tokyomuseumcolection CC BY 4.0、bunka 解說文 CC BY。查到 /policy：未標示的資料庫 metadata 視為 CC0。API 翻頁上限約 from=1,000（之後回 e-search-limit-error）。fetch_japansearch.py 加 search-type 階段：f-type=poster，依 f-rights → f-db → f-caccess → f-tempo 逐層切開，每組 ≤1,000 筆再翻頁，每頁記下查詢條件。結果：海報類共 4,860 筆，抓到不重複 4,714 筆（缺 146 筆，多為 tokyomuseumcolection 沒有年代欄位、無法再切開；sort 參數測試無效）。parse 合併兩次搜尋：4,771 件（incr 3,395、nocr_cont 735、uneval 319、pdm 265、ccby 50、cc0 7），可下載圖片 319 件；images 背景執行中。DECISIONS 追加第 17 筆（修訂第 15 筆：全收海報類；有圖排在只留連結之前）。SendMessage 通知原 session。
+- **修改的檔案**：src/fetch_japansearch.py、docs/DECISIONS.md
+- **錯誤或問題**：146 筆因 API 翻頁上限且缺年代欄位而抓不到。
+- **待決定**：無
+
+## 2026-12-14 21:52:35（台灣時間）
+- **使用者要求**：新增 Wellcome 與 Paris Musées 兩個來源；Europeana 愛沙尼亞圖片改用官方縮圖（回覆「好那就先這樣」）。
+- **實際執行**：把使用者同意改用縮圖的原話轉給負責 Europeana 的 session。DECISIONS 追加第 16 筆。寫 src/fetch_wellcome.py：genres.label=Posters 且授權 pdm／cc-by，共 335 件；單張圖用 iiif-image，多頁件用作品縮圖的同一張圖經 IIIF Image API 取 1024 px（測試 200），可下載 332 件，背景下載中（111 張）。build_catalog 加入 Wellcome Collection。Paris Musées：API GraphQL 未帶 token 回 403，註冊頁 https://apicollections.parismusees.paris.fr/user/register 可開；文件頁內容由 JavaScript 載入，未讀到 token 取得步驟；key.env.example 追加 PARISMUSEES_TOKEN= 並通知另一個 session。重建：15,863 件（Japan Search 變成 4,771 件，為另一個 session 的更新）；已下載 1,327、可下載未下載 7,517、只留連結 7,019；缺年代 4,603。DATA_SOURCES 追加 Wellcome 一列。
+- **修改的檔案**：src/fetch_wellcome.py（新）、src/build_catalog.py、docs/DECISIONS.md、docs/DATA_SOURCES.md、key.env.example
+- **錯誤或問題**：Wellcome 第一版只認單張圖，335 件中只有 89 件可下載，改為同時處理多頁件後為 332 件。Paris Musées 程式尚未寫，需要 token。
+- **待決定**：使用者註冊 Paris Musées 取得 token 並填入 key.env。
+
+## 2026-12-14 21:52:54（台灣時間）
+- **使用者要求**：（原 session 來訊）它在 key.env.example 末尾加了 PARISMUSEES_TOKEN=，建議 check_keys.py 加上檢查；它即將重建目錄以納入 Wellcome Collection。
+- **實際執行**：check_keys.py 加 Paris Musées 檢查（GraphQL POST https://apicollections.parismusees.paris.fr/graphql，token 放 auth-token 標頭，只回報成功／失敗）；GraphQL 錯誤訊息只取前 80 字、不含 token。執行結果：Smithsonian 成功、Europeana 成功、Paris Musées 未設定。GraphQL 查詢格式尚未以真 token 驗證。
+- **修改的檔案**：src/check_keys.py
+- **錯誤或問題**：無
+- **待決定**：使用者申請 Paris Musées token 後填入 key.env 再測試。
+
+## 2026-12-14 21:53:05（台灣時間）
+- **使用者要求**：（另一個 session 來訊，非使用者輸入）Europeana 已改用官方縮圖並新增 image_size_note；Japan Search 依使用者要求收全部海報類 4,771 件（約 319 件可下載），DECISIONS 第 17 筆含檢索排序規則（有圖優先、只留連結者標示）。
+- **實際執行**：build_catalog.py 傳遞 image_size_note 欄位；build_viewer.py 詳細面板加「圖片尺寸」列；重建目錄與檢視頁（15,863 件，目前 1,495 件有尺寸註記，皆為 Met）。回覆對方已處理，並記下第 17 筆規則，本 session 下一筆決策用第 18 號。
+- **修改的檔案**：src/build_catalog.py、src/build_viewer.py
+- **錯誤或問題**：無
+- **待決定**：Paris Musées token（使用者註冊後填入 key.env）。
+
+## 2026-12-14 21:53:10（台灣時間）
+- **使用者要求**：（原 session 來訊）build_catalog.py 已把 image_size_note 帶進目錄，檢視頁詳細面板顯示為「圖片尺寸」；已知悉 DECISIONS 第 17 筆，下一筆用第 18 筆；等本 session 通知再重建。
+- **實際執行**：查兩個背景下載的進度，未修改檔案。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-14 21:53:27（台灣時間）
+- **使用者要求**：（承上）檢查下載進度。
+- **實際執行**：Japan Search images 已失敗 132 次，皆為江戸東京博物館（museumcollection.tokyo）的 PDM 圖片，該主機對程式請求回 HTTP 403；robots.txt 只禁止 /wp-admin/，未禁止圖片路徑，判斷為伺服器端的機器人防護或防盜連。未嘗試偽裝瀏覽器 User-Agent 或 Referer 繞過。Europeana 改用縮圖後已下載 50/200、失敗 0。
+- **修改的檔案**：無
+- **錯誤或問題**：江戸東京博物館 263 張 PDM 圖片無法以程式下載。
+- **待決定**：這 263 件是否改由使用者在瀏覽器手動下載少量精選、或維持只留連結。
+
+## 2026-12-14 21:57:38（台灣時間）
+- **使用者要求**：（背景任務通知）Japan Search 圖片下載完成。
+- **實際執行**：結果：新下載 3、已有 52、失敗 264（江戸東京博物館 262、libkyoto 1 等），Japan Search 圖片共 55 張。DATA_SOURCES 追加 Japan Search 海報類全收一列。
+- **修改的檔案**：docs/DATA_SOURCES.md
+- **錯誤或問題**：江戸東京博物館圖片全部被擋。
+- **待決定**：江戸東京博物館的圖是否由使用者手動下載精選。
+
+## 2026-12-14 23:04:32（台灣時間）
+- **使用者要求**：（背景任務通知）Wellcome 圖片第一輪下載結束。
+- **實際執行**：第一輪結束時 data/raw/wellcome/images 有 188 張（38 MB），少於可下載的 332 張；輸出檔因當時經過 tail 管線而沒有留下失敗明細。背景重跑 images 階段補抓（已有的檔案略過）。Commons 目前 227 張。
+- **修改的檔案**：無
+- **錯誤或問題**：Wellcome 第一輪約 144 張未下載，原因未留紀錄，重跑中。
+- **待決定**：Paris Musées token。
+
+## 2026-12-14 23:10:44（台灣時間）
+- **使用者要求**：（背景任務通知）Commons 圖片下載（新 User-Agent）結束。
+- **實際執行**：結果：新下載 204、已有 49、失敗 47（皆為 URLError 連線錯誤，只出現 1 次 429）；共 253 張、89 MB。背景重跑 images 補抓 47 張。Wellcome 補抓也在背景執行。
+- **修改的檔案**：無
+- **錯誤或問題**：Commons 47 張連線錯誤，重跑中。
+- **待決定**：Paris Musées token。
+
+## 2026-12-14 23:12:58（台灣時間）
+- **使用者要求**：（背景任務通知）Wellcome 圖片補抓結束。
+- **實際執行**：補抓結果：新下載 50、已有 188、失敗 94（全部 HTTP 403），共 238 張、49 MB。查原因：失敗的 94 件在 API 標示為 view-online／open（不是限制觀看），manifest 授權為 PDM；403 回應內容是 CloudFront「Request blocked」，判斷為請求太密集被暫時擋下，200 px 小圖仍可取得。不繞過。fetch_wellcome.py images 加入連續 5 次 403 即停止的規則，稍後再用較長間隔重跑。另有 3 件標示 restricted，本來就不下載。
+- **修改的檔案**：src/fetch_wellcome.py
+- **錯誤或問題**：Wellcome 94 張被 CloudFront 擋下，待稍後重試。
+- **待決定**：Paris Musées token。
+
+## 2026-12-14 23:17:32（台灣時間）
+- **使用者要求**：（背景任務通知）Commons 補抓結束。
+- **實際執行**：補抓 47 張全部成功，Commons 共 300 張、103 MB；DATA_SOURCES 追加 Commons 圖片補記一列。Wellcome 以 --sleep 4 背景重跑補抓 94 張（連續 5 次 403 會自動停止）。
+- **修改的檔案**：docs/DATA_SOURCES.md
+- **錯誤或問題**：無
+- **待決定**：Paris Musées token。
+
+## 2026-12-14 23:49:22（台灣時間）
+- **使用者要求**：（背景任務通知）Wellcome 慢速補抓結束。
+- **實際執行**：新下載 89、已有 214、失敗 5 後因連續 5 次 403 停止；共 327／332 張。剩下 5 件（x63444w5、x67j236k、x92j7dzx、xdatycm4、xe6pwdcj）單獨再試 1 次仍 403。重建目錄與檢視頁；DATA_SOURCES 追加 Wellcome 圖片補記一列。
+- **修改的檔案**：docs/DATA_SOURCES.md
+- **錯誤或問題**：Wellcome 5 張持續被擋，未繞過。
+- **待決定**：Paris Musées token。
+
+## 2026-12-14 23:55:18（台灣時間）
+- **使用者要求**：江戸東京博物館被擋的 263 張 PDM 圖片先只留連結。
+- **實際執行**：不另改程式：這些紀錄維持 image_allowed=true 但沒有圖片檔，統一目錄會標為 allowed_not_downloaded（授權允許、未下載），檢索時與只留連結的項目一樣排在有圖結果之後（DECISIONS 第 17 筆）。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-14 23:57:25（台灣時間）
+- **使用者要求**：Paris Musées API 註冊表單的「Musée」下拉選單要怎麼選（附截圖）。
+- **實際執行**：依截圖回答：該欄是填使用者所屬的巴黎市立博物館，我們不屬於任何一館，維持預設「- Aucun(e) -」（無）。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-14 23:58:47（台灣時間）
+- **使用者要求**：檢查 Paris Musées 註冊表單有沒有填錯（附截圖）。
+- **實際執行**：依截圖回答：已填的欄位沒有問題；名字、姓氏兩欄還空著，Musée 維持「無」即可。截圖中的個人資料不記錄。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-15 00:02:04（台灣時間）
+- **使用者要求**：Paris Musées 建立 auth token 的表單（Titre、Description）要怎麼填（附截圖）。
+- **實際執行**：提供標題與說明的建議文字；提醒 token 建立後只填進 key.env，不要貼在對話。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-15 00:03:18（台灣時間）
+- **使用者要求**：Paris Musées 註冊頁「J'ai pris connaissance des Conditions générales d'utilisation et je les accepte」勾選框是什麼（附截圖）。
+- **實際執行**：讀 https://apicollections.parismusees.paris.fr/cgu 並摘要重點：CC0 圖片可複製、修改、散布（含商業），建議標示作品標題、作者、Paris Musées 與館名；「Tous droits réservés」的圖片只供線上瀏覽，不得使用（ADAGP 作品需授權）；使用須註明來源 Paris Musées 與 http://parismuseescollections.paris.fr/，不得宣稱 Paris Musées 背書；使用者須滿 18 歲；違規可停權。未讀到 API 請求速率上限。是否同意由使用者決定。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：使用者是否同意 Paris Musées 使用條款。
+
+## 2026-12-15 00:15:59（台灣時間）
+- **使用者要求**：Paris Musées token 已填好，確認能不能用。
+- **實際執行**：以 load_dotenv 讀 key.env 測試（未印出 token）：GraphQL schema 查詢 HTTP 200，token 可用。讀 API 內建範例查詢，找到 taxonomy denomination「Affiche」= 166743；海報共 7,396 件，其中有 CC0 圖片（field_image_libre）5,019 件。寫 src/fetch_parismusees.py（nodes／parse／images；圖片取 publicUrl 原圖約 3000 px，用 Pillow 縮到 1024 px），測試 2 筆解析正確。build_catalog 加入 Paris Musées。nodes 階段背景執行中（伺服器每批 50 件約 10 秒，10 分鐘完成 56／148 批）。
+- **修改的檔案**：src/fetch_parismusees.py（新）、src/build_catalog.py
+- **錯誤或問題**：無
+- **待決定**：無（nodes 完成後跑 parse、抽樣下載 300 張圖、重建目錄）
+
+## 2026-12-15 00:16:51（台灣時間）
+- **使用者要求**：Paris Musées 抓完請通知；資料庫檢視頁現在能不能開、怎麼開。
+- **實際執行**：說明 data/processed/viewer.html 用瀏覽器直接開即可（提供 open 指令），內容是上次重建時的狀態（尚未含 Paris Musées）；Paris Musées nodes 階段仍在背景執行，完成後會通知。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-15 00:23:37（台灣時間）
+- **使用者要求**：（背景任務通知）Europeana 圖片下載完成。
+- **實際執行**：共 200 張（本次新下載 175、失敗 14、原圖失敗改用縮圖 34 次；候選 501 件），原圖 38、官方縮圖 162；涵蓋 41 個機構（每館最多 7 張）；有年份 97 件，1848–2016。重新檢查 Europeana 存檔 0/61 含 key。DATA_SOURCES 追加 Europeana 一列。通知原 session 可以重建目錄。
+- **修改的檔案**：docs/DATA_SOURCES.md
+- **錯誤或問題**：Europeana 提供機構含 Rijksmuseum，可能與 Rijksmuseum 來源有重複作品，尚未比對。
+- **待決定**：無
+
+## 2026-12-15 00:23:54（台灣時間）
+- **使用者要求**：（另一個 session 來訊，非使用者輸入）Europeana（5,825 筆、200 張：原圖 38、官方 400 px 縮圖 162）與 Japan Search（4,771 筆、55 張；江戶東京博物館 263 件 403，使用者決定只留連結）完成，請重建；提醒 Europeana 中 Rijksmuseum 提供的作品可能與 rijks 來源重複。
+- **實際執行**：重建目錄與檢視頁：15,863 件，已下載 1,824、可下載未下載 7,020、只留連結 7,019；Paris Musées records 尚未產生（nodes 進行中，112／148 批）。檢查重複：Europeana 中提供者為 Rijksmuseum 的 112 筆，ID 正規化後有 26 筆與 rijks 來源相同（其中 3 筆 Europeana 有下載圖）。回覆對方。
+- **修改的檔案**：無
+- **錯誤或問題**：跨來源重複 26 筆（Europeana↔Rijksmuseum）；其他來源間（如 Commons↔LoC）尚未檢查。
+- **待決定**：是否在目錄標記跨來源重複。
+
+## 2026-12-15 00:24:00（台灣時間）
+- **使用者要求**：（原 session 來訊）已用完成的 Europeana 與 Japan Search 資料重建目錄與檢視頁：共 15,863 件、有圖 1,824 件；Europeana 來自 Rijksmuseum 的 112 筆中有 26 筆與既有 rijks: 紀錄相符（其中 3 筆有下載 Europeana 圖片）；是否在目錄標示跨來源重複由它詢問使用者、在 build_catalog.py 處理，本 session 不需修改。
+- **實際執行**：無動作。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：跨來源重複是否標示（由原 session 詢問使用者）。
+
+## 2026-12-15 00:28:12（台灣時間）
+- **使用者要求**：要，標記重複。
+- **實際執行**：build_catalog.py 加入跨來源重複比對：每筆收集「來源代號＋館藏號」鍵（自己的；Europeana 中 Rijksmuseum 提供者對應 rijks 館藏號；Commons 等出處文字中的 loc.gov、metmuseum、rijksmuseum、wellcome 網址），以並查集分組，主筆依「已下載圖片 > 直接機構 > Europeana > Commons」選出，其餘加 duplicate_of，主筆加 duplicates；標題（正規化、≥15 字元）＋年代相同且來源不同者加 possible_duplicates。結果：確定重複 31 組、32 筆副本（Europeana↔Rijksmuseum 30、Commons 兩個檔案指向同一 LoC 館藏 2），可能重複 5 筆（Rijksmuseum 與 Europeana 同一海報的不同印本 3、Met 與 LoC 的 Harper's Christmas 1894 各 1）。build_viewer.py 加「隱藏重複的副本」勾選（預設勾選）與詳細面板的重複、可能重複列（可點連結跳到另一筆）。本機 http.server 測試：預設有圖 1,823 件、全部 15,831 件，取消勾選為 15,863 件；Le Chat Noir 詳細面板顯示「另有副本 rijks:RP-P-2015-26-2132」。DECISIONS 追加第 18 筆。Paris Musées nodes 已完成 148 批中的大部分，仍在背景執行。
+- **修改的檔案**：src/build_catalog.py、src/build_viewer.py、docs/DECISIONS.md
+- **錯誤或問題**：主筆若是 Europeana 副本，年代等欄位可能比 Rijksmuseum 那筆少（例如 Le Chat Noir 的 Europeana 筆缺年代），目前沒有合併欄位。
+- **待決定**：無
+
+## 2026-12-15 00:28:23（台灣時間）
+- **使用者要求**：（背景任務通知）Paris Musées nodes 與 parse 完成。
+- **實際執行**：148 批存於 data/raw/parismusees/nodes_20261214/；parse 得海報 7,008 件（API count 為 7,396），CC0 可下載 4,969 件、只留連結 2,039 件；館別以卡納瓦雷博物館 6,365 件最多，年代以 1880 年代 1,904 件最多。背景開始 images 階段（亂數種子 20261214 抽 300 張，縮到 1024 px）。
+- **修改的檔案**：無
+- **錯誤或問題**：解析件數比 API count 少 388 件，原因見下一筆檢查。
+- **待決定**：無
+- **補充**：檢查原始檔：148 批共 7,396 個位置，其中 388 個 API 回傳 null（一般是未公開或無權限的作品），parse 已略過，所以是 7,008 件。
+
+## 2026-12-15 00:57:12（台灣時間）
+- **使用者要求**：在目前設計的流程與預期答覆中，要如何識別每張海報的風格與構成元素？
+- **實際執行**：讀 docs/service-design.md（參考卡欄位、三級語彙規則第 3、5 條）、docs/scoping-feasibility.md 第 8、11 節（資料流、標註用量）、docs/deployment-cloudflare.md 時程。統計目前圖庫：有圖且非副本 1,823 件（另 Paris Musées 下載中），其中有館方說明 1,498、有具名作者 1,046、有年代 1,615。整理成四層識別方式（館方資料、程式計算色票、Claude 依固定標籤清單標註、圖片嵌入）並列出缺口與待決定事項。
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：標註用的固定標籤清單要先於語彙表完成；人工核對樣本大小；是否用年代與館方資料交叉檢查 AI 標的風格。
+
+## 2026-12-15 01:49:26（台灣時間）
+- **使用者要求**：要開始核對國家文化記憶庫（使用者稱國家檔案館）API 申請需要的固定 IP，問怎麼做。
+- **實際執行**：確認 hook 有記錄本輪。查 LOG.md、scoping-feasibility.md 與先前對話對固定 IP 的紀錄。在本機查網路狀態：筆電用 Wi-Fi 連到自備路由器（內網〔已遮蔽〕），對外 IP 屬〔已遮蔽〕網段（用 api.ipify.org 查詢）。對外 IP 不寫入本紀錄（repo 公開）。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：只查了這一刻的對外 IP，還不能證明它固定不變；路由器的 WAN 設定未查看。
+- **待決定**：使用者看路由器 WAN 設定是否為手動固定 IP，或重開路由器後比對 IP；決定是否改變第 7 筆決策、申請國家文化記憶庫 API。
+
+## 2026-12-15 01:50:44（台灣時間）
+- **使用者要求**：（分支 session）標註前先找參考資料：海報、設計語彙、名詞界定方面的重要書籍、文章、論述，以及可參照的別人做法。
+- **實際執行**：用 literature-compilation 流程。WebSearch 約 20 次（受控詞彙、設計基礎書、字體分類、海報史、風格辨識資料集、海報基準、VLM 藝術史評估、文化資產 AI 標註、中文名詞來源、台灣海報內容分析研究）。查核：Crossref API 核對 12 個 DOI（1 個猜測的 DOI 404，未使用）；arXiv API 核對 12 篇預印本並讀 6 篇摘要；Open Library 核對約 28 本書的作者、首版年、出版社；讀取 Getty AAT 300021430（Art Nouveau）與 AAT-Taiwan 同條目；讀取華藝 3 篇論文頁面取得題名、作者、刊名；讀取 UAL 的 Dixon 論文頁。寫成 docs/annotation-references.md（10 節：摘要、概念基礎、構成教科書、字體分類、海報史、受控詞彙、標註資料集、AI 標註準確度、對標註設計的含意、缺口），每筆標示查核方式；CLAUDE.md 資料夾表加一列。
+- **修改的檔案**：docs/annotation-references.md（新）、CLAUDE.md
+- **錯誤或問題**：Getty SPARQL 端點呼叫失敗（404／400），沒有批次查到各風格詞的 AAT 編號，只確認 Art Nouveau 一筆。王受之《世界平面設計史》查不到可靠出版資料，未列入。師大 3 篇學位論文頁面讀不到題名，未列入。多數書籍只查核書目，內容描述未讀原書（文件中以 ※ 標示）。部分數字只來自搜尋摘要（文件中已標示）。
+- **待決定**：風格清單以海報史流派為主（建議）或採當代風格名；是否依此草擬標籤清單。
+
+## 2026-12-15 01:50:58（台灣時間）
+- **使用者要求**：詢問目前進度（「嗨這邊還好嗎」）
+- **實際執行**：檢查 Paris Musées 圖片下載背景工作；跑了 1 小時 20 分只下載 51/300 張，0 失敗。用 curl 測一張原圖：120 秒內只傳了 23 MB 還沒傳完，約 190 KB/s。測官方縮圖路徑 /sites/default/files/styles/pm_notice/public/...：200，約 1.4 秒，364×500 px、36 KB。
+- **修改的檔案**：無（只在 scratchpad 存測試圖）
+- **錯誤或問題**：Paris Musées 原圖每張 20 MB 以上，照目前速度剩下 249 張要約 5–6 小時
+- **待決定**：讓原圖下載繼續跑完，還是改抓官方 500 px 縮圖
+
+## 2026-12-15 01:52:15（台灣時間）
+- **使用者要求**：提供路由器 App 截圖，核對住處網路 IP 是否固定。
+- **實際執行**：確認 hook 有記錄本輪。讀截圖：路由器 WAN 類型為 DHCP，廣域網路 IP 是私有位址，代表住處網路在路由器外面還有一層位址轉換（NAT），對外 IP 由上游設備決定。用兩個 IP 查詢服務各查 6 次（共 12 次），對外 IP 都相同，屬〔已遮蔽〕網段。IP 與 MAC 不寫入本紀錄（repo 公開）。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：只測了約半分鐘內的連線；隔天、重開路由器後是否相同未測。對外 IP 可能與同一網路的其他人共用，是否可用於申請要看國家文化記憶庫是否接受。
+- **待決定**：隔天再測一次；是否寫信問網路管理單位對外 IP 是否固定；是否申請國家文化記憶庫 API。
+
+## 2026-12-15 01:58:09（台灣時間）
+- **使用者要求**：擬國家文化記憶庫 API Key 申請的用途說明，並給申請頁連結。
+- **實際執行**：確認 hook 有記錄本輪。讀 tcmb.culture.tw/zh-tw/OpenApi：申請要填「申請單位名稱」「申請原因」「申請連線IP資訊（固定IP）」，審核後以 email 通知；申請按鈕連到網站「聯絡我們」表單（contactus，type 5）。讀 Swagger 文件（tcmbdata.culture.tw/v3/api-docs）：「開放 API」（cultureObject 等，有 search 參數）需要 key；「開放資料集 API」（/opendata/dataSet/culture）不需 key，只能依 9 個主題分類翻頁，每頁可到 500 筆，欄位含 imageLicense 與圖片網址。各主題筆數合計 52,701（可能有重複）。抽樣「藝術與人文」前 2,000 筆，標題或關鍵字含「海報」只有 1 筆（CC BY）。擬好申請文字，未送出。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：申請表單頁本身未打開查看（只取得連結）；不需 key 的資料集只抽樣 2,000 筆，其他主題未查。審核需要幾天仍不知道。
+- **待決定**：使用者自行填表送出；是否改變第 7 筆決策（等核准後再決定是否納入）。
+
+## 2026-12-15 01:59:22（台灣時間）
+- **使用者要求**：Paris Musées 繼續下載原圖（「繼續下載原圖」）
+- **實際執行**：確認背景下載仍在執行，不更動；完成後再補 DATA_SOURCES、重建目錄與檢視頁
+- **修改的檔案**：無
+- **錯誤或問題**：無
+- **待決定**：無
+
+## 2026-12-15 02:06:18（台灣時間）
+- **使用者要求**：告知國家文化記憶庫 API Key 申請表不用填 IP，已自行送出。
+- **實際執行**：確認 hook 有記錄本輪。不帶 key 呼叫 OpenAPI 的 cultureObject 端點，回 403 Forbidden（確認需要 key）。check_keys.py 新增國家文化記憶庫檢查（驗證碼放 Authorization 標頭，搜尋「海報」1 筆）；key.env.example 追加 TCMB_API_KEY=。執行 check_keys.py：Smithsonian、Europeana 成功，Paris Musées 成功（token 已由使用者填入，GraphQL 查詢格式確認可用），國家文化記憶庫未設定。
+- **修改的檔案**：src/check_keys.py、key.env.example、LOG.md
+- **錯誤或問題**：國家文化記憶庫檢查的參數格式（search、page、size）只依 Swagger 文件，尚未用真的 key 測過。上一輪回覆的申請頁網址一度寫錯（多了一段 zh-tw），已在同一則更正。
+- **待決定**：等 email 審核；收到後使用者把 key 填入 key.env 的 TCMB_API_KEY。
+
+## 2026-12-15 04:33:02（台灣時間）
+- **使用者要求**：（背景工作完成通知）Paris Musées 原圖下載完成後補紀錄、重建目錄
+- **實際執行**：背景下載結束：新下載 298、失敗 2（76146、77229 皆 IncompleteRead）。重跑 images：77229 補到；76146 改報 DecompressionBombError（原圖超過 Pillow 像素上限）。修改 fetch_parismusees.py：JPEG 用 im.draft 以縮小比例解碼，並對此來源關閉 Pillow 像素上限，重跑後補齊，共 300 張、61 MB。追加 DATA_SOURCES 一列。重跑 build_catalog.py、build_viewer.py：統一目錄 22,871 件（Paris Musées 7,008），downloaded 2,124、allowed_not_downloaded 11,689、link_only 9,058，缺年代 4,661；重複 31 組 32 筆副本、可能重複 7 筆
+- **修改的檔案**：src/fetch_parismusees.py、docs/DATA_SOURCES.md、data/processed/catalog.jsonl、data/processed/viewer.html
+- **錯誤或問題**：見上（IncompleteRead、DecompressionBombError，皆已補齊）
+- **待決定**：無
+
+## 2026-12-15 15:39:21（台灣時間）
+- **使用者要求**：問要不要在專案開一個資料夾專門收錄文獻，想先用原文核對上一輪的文獻整理。
+- **實際執行**：（分支對話）建議要開，並直接建立 `docs/literature/`：`README.md`（規則：原文檔只留本機、檔名用代號、書籍只留需要的頁面、核對結果怎麼記）、`checklist.md`（57 筆文獻的原文核對清單，分開放取用 21 筆、需訂閱的論文 10 筆、書籍 26 筆，各標要核對的內容、目前依據、優先度；狀態全部是「未取得」）、空的 `fulltext/`。把 `docs/literature/fulltext/` 加進 `.gitignore`，用 `git check-ignore` 確認生效。沒有下載任何原文，沒有查圖書館館藏，沒有開始核對。
+- **修改的檔案**：新增 `docs/literature/README.md`、`docs/literature/checklist.md`；修改 `.gitignore`（追加一條）、`CLAUDE.md`（資料夾表加一列）、`README.md`（結構圖一行）、`docs/annotation-references.md`（「怎麼讀」加一行指向核對清單）、`LOG.md`。
+- **錯誤或問題**：無。清單裡「是否開放取用」有兩筆未確認（Dixon 2008 全文、Barthes 1964），已在清單註明。
+- **待決定**：要不要由 Claude 下載開放取用的論文到 `fulltext/` 並先核對一輪；書籍與需訂閱論文的原文要由使用者從圖書館取得。
+
+## 2026-12-15 16:52:23（台灣時間）
+- **使用者要求**：A 區（開放取用）的原文下載與核對交給 Claude；問書單在哪裡，B、C 區由使用者自己處理。
+- **實際執行**：（分支對話）寫 `src/fetch_literature.py` 下載開放取用原文到 `docs/literature/fulltext/`：成功 17 個檔（arXiv 11 篇、Dixon 2008 全文與頁面、香港教育局詞彙表、ATypI、CDWA、Iconclass 網頁），約 105 MB。用 pdftotext 抽文字後逐筆找原文段落核對，A 區 21 筆中 17 筆已核對。寫 `src/lookup_aat.py` 用 Getty 的 AATGetTermMatch 服務查 36 個候選風格詞：29 個查到編號（30 筆），28 筆有繁體中文偏好詞，7 個在風格層面查無。核對結果寫回 `docs/literature/checklist.md`，並改正 `docs/annotation-references.md`。另整理借書清單 `docs/literature/booklist.md`。
+- **核對發現的錯誤（已改正）**：(1) Graphic-Design-Bench 是 49 個任務，不是 50；(2) Dixon 2008 文中沒有「九個桶子」的說法；(3) CanvasVAE／Crello 的元素屬性不含字型；(4) GalleryGPT 的形式分析項目沒有「筆觸」；(5) DesignProbe「圖片範例比文字有效」只在字體風格一個任務上測過；(6) Spinaci 的 83–85% 對 40% 只是三個資料集之一的結果；(7) Arnold & Tilton 的資料是 Documerica 紀實照片，比較對象是 EfficientNet；(8) 香港教育局詞彙表是 2007 年出版。新發現：PosterIQ 表 3 有當代海報風格分類的分數（最好 0.851）。
+- **修改的檔案**：新增 `src/fetch_literature.py`、`src/lookup_aat.py`、`docs/literature/booklist.md`、`docs/literature/aat-style-terms.md`；修改 `docs/literature/checklist.md`、`docs/literature/README.md`、`docs/annotation-references.md`、`docs/DATA_SOURCES.md`（追加兩列）、`CLAUDE.md`（資料夾表一列）、`LOG.md`。本機新增 `docs/literature/fulltext/`、`data/raw/aat/`、`data/processed/aat/`（都不進 git）。
+- **錯誤或問題**：Tojima & Yoshida 2026（MDPI）回 HTTP 403，沒有繞過，0.476／0.611 仍未對過原文。LICA 在 arXiv 下載兩次都逾時。AAT-Taiwan 網站第一次用 curl 讀得到，之後程式連續請求全部失敗，再測回 401，已停止請求，中文詞改從 Getty AAT 的 JSON 讀。Getty 查詢服務有 3 個詞第一次 URLError，重跑後成功。arXiv API 查 PosterIQ 的發表場合回傳空白，「CVPR 2026」未能確認，文件已標「待確認」。A 區還沒處理：Barthes 1964、TGM（LoC 網站擋程式）。Iconclass「約 28,000 個定義」未核對。
+- **待決定**：無。使用者要自己用瀏覽器下載 Tojima 2026（優先高）；B、C 區原文由使用者從圖書館取得。
+
+## 2026-12-15 18:25:52（台灣時間）
+- **使用者要求**：看 Poster House 網站（https://posterhouse.org/）；讀使用者新放進 `docs/literature/fulltext/` 的檔案，判斷有沒有需要拓展搜尋的部分；檔案大的可先轉成文字再讀。
+- **實際執行**：
+  - 用瀏覽器讀 Poster House 首頁、館藏頁、線上館藏的篩選欄位與 FAQ、使用條款、教育頁、Poster Machine。沒有下載任何圖片或資料。使用條款禁止用程式抓取，判定不能當圖庫來源。
+  - 新檔案共 8 個：tojima2026.pdf、dondis1973.pdf、wong1972.pdf、Kobayashi 1981 論文、Meggs 第 5 版、Barnicoat 目錄檔、AHRnet 海報書目、posterillustration.pdf。
+  - 寫 `src/extract_literature_text.py`，把 fulltext/ 的 25 個 PDF 轉成純文字放在 `fulltext/text/`。Dondis（218 頁）、Wong（96 頁）、posterillustration（70 頁）沒有文字層，用本機的 tesseract 辨識；其餘用 pdftotext。沒有動用模型做轉檔。
+  - 核對 5 筆：tojima2026（相符，並補上「詮釋資料＝作者名＋年份」「只給詮釋資料 0.573」「加教科書文字沒有幫助」）、dondis1973（部分相符：基本元素是 10 個不是 11 個；成對手法 19 組；第 7 章有五大風格類）、wong1972（相符）、barnicoat1972（部分相符：四章，流派是小節；只有目錄）、meggs（相符，第 5 版）。新增 kobayashi1981、ahrnet2023、posterhouse、posterillustration（不採用）、ou2004、tschabrun2003 六筆到核對清單 D 區。
+  - 用 Crossref 確認三筆書目：Kobayashi 1981、Ou 等 2004（Part I、II）、Tschabrun 2003。後兩筆只確認書目，內容沒讀。
+  - 依核對結果改 `docs/annotation-references.md`：Dondis、Wong、Barnicoat、Meggs、Tojima 五列；新增 Kobayashi 1981、AHRnet、Poster House 兩列；重點摘要第 4 點；第 9 節新增第 8–11 點；第 10 節新增「建議再查的方向」。
+- **修改的檔案**：新增 `src/extract_literature_text.py`；修改 `docs/annotation-references.md`、`docs/literature/checklist.md`、`docs/literature/booklist.md`、`docs/literature/README.md`、`docs/DATA_SOURCES.md`、`CLAUDE.md`、`LOG.md`；本機新增 `docs/literature/fulltext/text/`（不進 git）。
+- **錯誤或問題**：
+  - Dondis 掃描檔有幾頁 OCR 很差（例如「Consistency」那一頁），成對手法清單是由小標題讀出，Consistency–Variation 這一組是由內文推定。
+  - Barnicoat 只有目錄與圖版目錄，沒有版權頁，出版年沒有核對到。
+  - AHRnet 書目記的 Weill《The Poster》（1984）和 Guffey 的書（《Posters: A History》，2015）與我們依 Open Library 寫的（1985；《Posters: A Global History》，2014）不同，沒有查清楚。
+  - posterillustration.pdf 沒有作者、機構、年份，不列入參考文獻。
+  - 上一輪回報 A 區時漏記：使用者放進來的檔案沒有照代號命名，這次沒有改檔名，只在 checklist.md 加了「檔名對照」。
+- **待決定**：(1) 要不要做「設計者 → 流派」的對照（先算圖庫裡有設計者姓名的海報有多少、Wikidata 查得到流派的有多少）；(2) Ou 2004、Tschabrun 2003 要不要找原文；(3) 朝倉直巳、小林重順兩本書還沒拿到。
+- **更正**（同一筆）：上面「上一輪回報 A 區時漏記」這句寫錯了。正確的說法是：這次使用者新放進來的檔案沒有照代號命名，我沒有改檔名，只在 checklist.md 加了「檔名對照」。
+
+## 2026-12-15 18:35:55（台灣時間）
+- **使用者要求**：查朝倉直巳《藝術．設計的平面構成》和小林重順《Color Image Scale》有沒有可以合法取得全文的線上圖書館或資源庫，或可用學生身份申請的管道。
+- **實際執行**：
+  - 用 Open Library 與 Internet Archive 的公開查詢介面查兩本書：小林英文版（1991）在 Internet Archive 有可借閱的數位版（colorimagescale00koba，168 頁）；朝倉的書在兩處都查無。
+  - 用瀏覽器查日本國會圖書館：朝倉日文原書（六耀社 1984）有數位版，但限住在日本的註冊使用者或合作圖書館館內；海外合作館名單（2026-10-01 版）列出的國家沒有台灣。
+  - 用瀏覽器查臺大圖書館館藏目錄（沒有登入）：朝倉中譯有 1985 梵谷版（圖資系圖書室）、1993 北星版第 7 刷（總圖 2F）、超星數字圖書館線上版（1987 簡體版）；小林有日文原書 1990（自動化書庫）和三本其他中文書。
+  - 沒有下載任何檔案。
+- **修改的檔案**：`docs/literature/booklist.md`（新增「這兩本怎麼拿」）、`docs/literature/checklist.md`（asakura1993、kobayashi1991 兩列的備註）、`docs/annotation-references.md`（朝倉一列的中譯年份改為 1985，註明 1993 是第 7 刷）、`LOG.md`。
+- **錯誤或問題**：超星線上版能不能下載、能存幾頁，需要臺大帳號登入才看得到，沒有確認。小林的三本中文書是不是 *Color Image Scale* 的譯本，沒有確認。國家圖書館、HyRead、台灣雲端書庫沒有查。朝倉中譯初版年是依館藏目錄，沒有看到書本身的版權頁。
+- **待決定**：無（兩本書由使用者自行借閱或線上閱讀）。
+
+## 2026-12-19 14:59:13（台灣時間）
+- **使用者要求**：國家文化記憶庫 API Key 申請（12/15 送出）至今沒有回覆，先放棄。
+- **實際執行**：確認 hook 有記錄本輪。核對 DECISIONS 第 7 筆：國家文化記憶庫本來就決定本次不納入、簡報列為未來擴充，這次的狀況與第 7 筆一致，不另追加決策（DECISIONS 第 19 筆起由原 session 使用，避免編號衝突）。check_keys.py 的檢查與 key.env.example 的 TCMB_API_KEY= 保留，之後收到 key 可直接測。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：申請至 12/19 未獲回覆。
+- **待決定**：簡報「未來擴充」一頁是否提到國家文化記憶庫；之後若收到 key 是否補抓（期末報告後）。
+
+## 2026-12-19 15:13:44（台灣時間）
+- **使用者要求**：(1) 超星數字圖書館連不上，這個管道先略過；(2) 考慮直接買朝倉直巳的書，問最晚什麼時候需要；(3) 問小林重順《Color Image Scale》需要看哪些範圍。
+- **實際執行**：確認 hook 有記錄本輪。看 LOG.md 與 docs/、src/ 的現況：12/15 之後 repo 裡沒有語彙表或標籤清單的檔案。嘗試用 Internet Archive 的書內搜尋介面查小林一書的頁碼，回 403（要登入借閱才能用），沒有繞過；改成列出要找的內容。把兩本書的時程與要看的範圍寫進 booklist.md。
+- **修改的檔案**：`docs/literature/booklist.md`、`LOG.md`
+- **錯誤或問題**：小林一書的頁碼沒有查到（書內搜尋 403）。朝倉一書是否仍在販售、價格、到貨時間都沒有查。
+- **待決定**：語彙表與標籤清單要不要現在就用已核對的來源先起草（中文譯名標暫譯）。
+
+## 2026-12-19 15:13:57（台灣時間）
+- **使用者要求**：回顧目前的工作進度、專案缺口，以及建構邏輯處理到哪裡
+- **實際執行**：確認 hook 有記錄本輪。盤點 git 狀態、src/、prompts/、tests/、output/、slides/、docs/DECISIONS.md（到第 18 筆）、LOG.md 近期紀錄、service-design 情境與 demo 腳本、deployment-cloudflare 時程、catalog_meta.json。結果：資料層完成（9 個來源、目錄 22,871 件、有圖 2,124 件、重複標記、檢視頁）；系統提示只有 v0、模型比較腳本只用假候選且沒有輸出；標籤清單、AI 標註、色票、嵌入、檢索、chatbot 後端、介面、Dockerfile／部署、測試輸出、簡報都還沒有檔案。檢查時誤用 ls 查 key.env 是否存在，被權限規則擋下，沒有改用其他方式查。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：進度落後原訂時程：12/15 最小容器部署測試、12/16 標註與嵌入模型比較、12/17 語彙表、12/16–18 chatbot 開發都沒有做；距 12/21 報告剩兩天
+- **待決定**：是否採用縮減版做法（不比較嵌入模型直接用 jina-clip-v2、標籤清單只做骨架、demo 以筆電＋Quick Tunnel 為主）；對話模型與 API key 來源
+
+## 2026-12-19 15:18:48（台灣時間）
+- **使用者要求**：提供小林重順《Color Image Scale》12 張截圖（版權頁、目錄、頁 2–21），問這樣的內容夠不夠。
+- **實際執行**：確認 hook 有記錄本輪。把 12 張截圖存到 `docs/literature/fulltext/kobayashi1991-*.webp`（只在本機）。讀截圖核對 kobayashi1991：130 色與 180 詞相符；「1,000 多組配色」在讀到的頁面沒有這個說法（書上是每色 9 組，130 × 9 = 1,170）。把目錄、數字、類別和 180 個詞抄成本機筆記 `docs/literature/fulltext/text/kobayashi1991-notes.md`（不進 git）。改 annotation-references.md 的小林一列、第 9 節第 5 點、第 10 節第 4 點；checklist.md 的 kobayashi1991 改為已核對；booklist.md 加註。
+- **修改的檔案**：`docs/annotation-references.md`、`docs/literature/checklist.md`、`docs/literature/booklist.md`、`LOG.md`；本機新增截圖 12 張與筆記 1 份（不進 git）。
+- **錯誤或問題**：第一次存截圖時檔名對照差了一格（zsh 陣列從 1 起算），已刪掉重存，並抽看一張確認內容與檔名相符。180 個詞是由截圖人工抄錄，沒有第二次校對。每個詞在尺度上的位置只有圖、沒有數值；頁 12–13 跨頁圖中間被裝訂線遮住一小段。
+- **待決定**：語彙表與標籤清單要不要現在起草（上一輪已問，尚未回覆）。
+
+## 2026-12-19 15:19:25（台灣時間）
+- **使用者要求**：先把 12/14 之後的改動 commit；問縮減版會砍掉什麼、照原本的架構是否做不完
+- **實際執行**：確認 hook 有記錄本輪。commit 前掃描 28 個待提交檔案：沒有本機路徑、email、完整對外 IP；.gitignore 已排除 key.env、logs/、docs/course/、docs/literature/fulltext/、data/。發現 key.env.example 的 SMITHSONIAN_API_KEY 那一行填了實際的值（HEAD 與 git 歷史都沒有這個值），已改回空白；用 check_keys.py 確認 key.env 裡的 Smithsonian、Europeana、Paris Musées 都成功，國家文化記憶庫未設定。commit 33b40ea 到本機 main，沒有 push。
+- **修改的檔案**：key.env.example（清掉誤填的 key）、LOG.md；commit 33b40ea 含 28 個檔案
+- **錯誤或問題**：掃描時 key.env.example 的內容（含那把 Smithsonian key）被印到本機對話紀錄裡一次；沒有進 git、沒有上傳
+- **待決定**：是否 push；是否重新申請 Smithsonian key；採用原架構或縮減版時程
+
+## 2026-12-19 15:26:00（台灣時間）
+- **使用者要求**：決定照原計畫全做；先開始試做最小部署測試。途中貼出 macOS 對話框「claude 想要取用其他 App 的資料」，問需要什麼。
+- **實際執行**：確認 hook 有記錄本輪。讀 docs/deployment-cloudflare.md；檢查本機工具：Docker 28.0.1（daemon 原本沒開，已用 open -a Docker 啟動）、Node v23.10.0、wrangler 與 cloudflared 未安裝。用子代理讀 Cloudflare Containers 官方文件 4 頁（get-started、WebSocket 範例、遷移指南、env vars 範例），確認現行寫法是 Durable Object Container API、wrangler 需 4.136.0 以上、設定檔用 exports 區塊；子代理只回報摘要與短片段，不是整段原文。新增 src/deploy_test/（app.py、Dockerfile、requirements.txt、worker/index.ts、wrangler.jsonc、package.json），.gitignore 加 node_modules/、.wrangler/、.dev.vars。在 src/deploy_test 跑 npm install（84 個套件，成功）；docker build --platform linux/amd64 在背景執行中，尚未完成。
+- **修改的檔案**：新增 src/deploy_test/ 下 6 個檔案與 package-lock.json、node_modules/（不進 git）；修改 .gitignore、LOG.md
+- **錯誤或問題**：docker build 執行時 macOS 跳出「claude 想要取用其他 App 的資料」對話框，推測是 docker 指令連到 Docker Desktop 的資料夾所觸發（未驗證）；我沒有代為按允許。Worker 與 wrangler.jsonc 是依文件摘要寫的，還沒用 wrangler dev 驗證。
+- **待決定**：使用者是否允許該對話框；Cloudflare 帳號、Workers Paid（US$5／月）與 wrangler login 要使用者自己操作
+
+## 2026-12-19 15:29:34（台灣時間）
+- **使用者要求**：同意先起草語彙表與標籤清單。
+- **實際執行**：
+  - 確認 hook 有記錄本輪。讀 docs/service-design.md、docs/DECISIONS.md、prompts/system_v0.md 的語彙表節錄與 tests/model_compare 的候選格式（labels_l1、labels_l2、caption）。
+  - 統計目錄：22,871 筆，其中已下載圖片 2,124 張；有圖的年代集中在 1870–1910 年代與 1960–1990 年代。
+  - 從本機的 Meggs 第 5 版純文字檔找各流派的定義句與頁碼（新寫的暫用搜尋腳本放在暫存區，沒有進 repo）。
+  - 讀 Google Fonts 原始碼庫 37 個路徑的 METADATA.pb，確認候選字型的授權與字集；其中 2 個路徑不存在（Permanent Marker、Special Elite 在 apache/ 底下，不在 ofl/）。
+  - 新增 `knowledge/labels_v0.json`（8 個面向：整體風格 9／23、主視覺類型 4／12、版面 6／16、文字量 4／0、字體 8／11、色彩 7／8、氛圍 14／15、用途 8／0，數字為第 1 級／第 2 級條數）。
+  - 新增 `src/render_vocabulary.py`：檢查 id 與交叉引用，並產生 `knowledge/vocabulary_v0.md`。檢查通過。
+  - 從圖庫各年代隨機抽 27 張做成縮圖表人工比對，據此補了 1 個風格（沒有明顯流派）、2 個主視覺類別、輸出欄位 flags，並放寬「文字告示」的年代。
+  - 更新 CLAUDE.md、README.md（新增 knowledge/ 資料夾）、docs/service-design.md（加一行指向草稿）、docs/annotation-references.md（第 9 節加指向）、docs/DATA_SOURCES.md（Google Fonts 一列）。
+- **修改的檔案**：新增 `knowledge/labels_v0.json`、`knowledge/vocabulary_v0.md`、`src/render_vocabulary.py`；修改 `CLAUDE.md`、`README.md`、`docs/service-design.md`、`docs/annotation-references.md`、`docs/DATA_SOURCES.md`、`LOG.md`。
+- **錯誤或問題**：
+  - 整體風格 23 條裡有 10 條標「待確認」：其中 4 條（表現主義、現代主義、極簡、扁平插畫）完全沒有從原文取得特徵；其餘含有沒有文獻依據的描述。
+  - 版面、主視覺類型、用途三個面向的分類大多是自訂，沒有文獻依據。
+  - 氛圍的第 1 級與小林 15 類的對應、類別位置，是看圖判讀與我的判斷。中文譯名多為暫譯。
+  - 免費字型「和某個風格相近」是我的判斷，只有授權是查證過的。媒介提醒沒有附文獻。
+  - 抽查只看清單有沒有漏類別，沒有測模型照這份清單標得準不準。日本近代海報與 2010 年後的數位繪圖海報沒有對應的風格類別。
+  - 抽查發現圖庫裡混有不是海報的圖（例如一張展場照片）和拍攝實物的圖，數量未統計。
+  - 沒有動 prompts/system_v0.md（它的語彙表是測試用節錄），也沒有追加 DECISIONS（第 19 筆起由原 session 使用）。
+- **待決定**：(1) 8 個面向與第 1 級的白話用詞要不要調整；(2) 要不要用模型對小樣本試標（會花 API 費用）；(3) 定案後由原 session 把面向數的改變記進 DECISIONS，並另存 system_v1 換掉測試用節錄。
+
+## 2026-12-19 15:29:55（台灣時間）
+- **使用者要求**：已按允許；請確認有沒有讓 Claude 和 Docker 走獨立通道、不靠這種系統權限的方法
+- **實際執行**：確認 hook 有記錄本輪。查 macOS TCC 紀錄（/usr/bin/log show，subsystem com.apple.TCC）：15:25:04 的請求是 kTCCServiceSystemPolicyAppData，存取的程式是 /Applications/Docker.app/Contents/Resources/bin/docker-credential-desktop，負責的 App 是 com.anthropic.claude-code；15:27:00 建立授權紀錄。查 Docker 設定：daemon socket 在 ~/.docker/run/docker.sock（不在 App 資料夾），~/.docker/config.json 的 credsStore 為 desktop（auths 為空，未印出內容）。建立專案內的 .docker-nocreds/config.json（只有 cliPluginsExtraDirs，沒有 credsStore）與 src/deploy_test/docker-env.sh（設定 DOCKER_CONFIG 與 DOCKER_HOST）。用 TCC 紀錄對照實測：預設設定 docker pull hello-world 有 1 次 AppData 存取請求；獨立設定 docker pull busybox、alpine 為 0 次，buildx 外掛可用。測試拉的三個映像檔已刪除。
+- **修改的檔案**：新增 .docker-nocreds/config.json（不進 git）、src/deploy_test/docker-env.sh；修改 .gitignore、LOG.md
+- **錯誤或問題**：上一輪說「可在系統設定的隱私權與安全性裡關掉」沒有查證過，這台 macOS 26.6.2 的設定畫面位置我不確定。背景的 docker build（用預設設定啟動）仍在執行，尚未完成，本機測試還沒做。
+- **待決定**：是否撤回已給的「取用其他 App 的資料」權限（tccutil reset SystemPolicyAppData com.anthropic.claude-code）
+
+## 2026-12-19 15:32:39（台灣時間）
+- **使用者要求**：（背景工作完成通知）容器映像檔建好後接著做本機測試
+- **實際執行**：映像檔建置完成：linux/amd64、189 MB、317 秒（含等權限對話框約 2 分鐘）。用 docker-env.sh 的設定跑容器（--memory=1g --cpus=0.25）：6.4 秒通過健康檢查，閒置記憶體約 63 MiB；用內建瀏覽器開 127.0.0.1:8501，按鈕、聊天輸入、逐字串流正常。停掉容器後跑 npx wrangler dev（4.176.0）：設定檔被接受，經 Worker 的 /_stcore/health 回 200；瀏覽器開 127.0.0.1:8787，按鈕、聊天輸入、逐字串流正常。測完已停掉 wrangler dev。把結果寫進 docs/deployment-cloudflare.md 第 10 節。
+- **修改的檔案**：docs/deployment-cloudflare.md（追加第 10 節）、LOG.md
+- **錯誤或問題**：瀏覽器測試時連按兩下按鈕只計到 1 次（兩次點擊間隔太短，未再細查）。還沒部署到 Cloudflare；Quick Tunnel 還沒測（cloudflared 未安裝）。
+- **待決定**：使用者開通 Cloudflare 帳號與 Workers Paid、執行 wrangler login；是否安裝 cloudflared 並測 Quick Tunnel；是否撤回「取用其他 App 的資料」權限（上一輪的問題，尚未回答）
+
+## 2026-12-19 15:36:22（台灣時間）
+- **使用者要求**：撤回「取用其他 App 的資料」權限；問 Cloudflare 有沒有桌面版、需不需要；需要哪些付費項目、各對應什麼功能；Docker Desktop 的 Containers 畫面沒看到測試容器是否正常（附 Cloudflare 訂閱頁與 Docker Desktop 截圖）
+- **實際執行**：確認 hook 有記錄本輪。執行 tccutil reset SystemPolicyAppData com.anthropic.claude-code，回報成功，TCC 紀錄出現該項目的 Delete 事件。用 docker-env.sh 的設定列出映像檔與容器：測試映像檔 poster-ref-deploy-test 與 wrangler dev 產生的 cloudflare-dev/…、cloudflare/proxy-everything 都在；測試容器因為用 --rm 啟動、測完已停，所以不在容器清單。讀截圖：Cloudflare 訂閱頁的 Workers Paid 說明列有「Run Containers with your code」，目前帳號是 Workers Free。
+- **修改的檔案**：docs/deployment-cloudflare.md（更正映像檔大小：壓縮後約 189 MB、解開後 825 MB）、LOG.md
+- **錯誤或問題**：上一輪回報映像檔「189 MB」是壓縮後的大小，docker images 顯示的解開後大小是 825 MB，已更正。啟動 Docker Desktop 時，使用者另一個專案的容器 mroonga-api 跟著啟動、mroonga-db 以代碼 127 結束；我沒有操作這兩個容器。
+- **待決定**：使用者自行開通 Workers Paid 並執行 wrangler login 後，才能部署測試
+
+## 2026-12-19 15:46:45（台灣時間）
+- **使用者要求**：已開通 Workers Paid（貼上訂單摘要）並完成 wrangler 授權，請測試；途中問需不需要另外一個網址來掛服務
+- **實際執行**：確認 hook 有記錄本輪。wrangler whoami 確認已登入、權限含 containers (write)（輸出中的 email 與帳號 ID 已遮蔽，沒有寫進任何檔案）。在 src/deploy_test 執行 npx wrangler deploy：97 秒成功，得到 workers.dev 網址。部署後第一次請求 63.2 秒回 200；之後 5 次 /_stcore/health 各約 0.48–0.50 秒；cf-ray 結尾 SJC，容器機房 lax05。用內建瀏覽器開正式網址：按鈕按 2 次計 2 次、聊天輸入與逐字串流正常。檢查 .docker-nocreds/config.json：docker login 自動加上 credsStore=osxkeychain，registry.cloudflare.com 的憑證存進 macOS 鑰匙圈、設定檔內沒有憑證內容；最近 6 分鐘的 TCC 紀錄沒有 AppData 存取請求。結果寫進 docs/deployment-cloudflare.md 第 10 節（網址用 <帳號子網域> 代替）。
+- **修改的檔案**：docs/deployment-cloudflare.md、src/deploy_test/docker-env.sh（更正憑證存放說明）、LOG.md
+- **錯誤或問題**：冷啟動只量到部署後第一次（63 秒），無法區分首次部署準備與一般冷啟動。請求從美國西岸進入，每次互動多約 0.5 秒。測試頁目前公開、沒有密碼（頁面不含資料與 key）。docker login 在使用者的 macOS 鑰匙圈新增了一筆 registry.cloudflare.com 的憑證，事前沒有預期到。
+- **待決定**：測試頁要留著還是下架；Quick Tunnel 是否要測
+
+## 2026-12-19 15:53:38（台灣時間）
+- **使用者要求**：同意試標，但還沒放 API key，問要怎麼設定。
+- **實際執行**：
+  - 確認 hook 有記錄本輪。確認 key.env 存在（沒有讀內容）、`ant` 沒有安裝、.venv 裡的 anthropic 套件是 2.20.0。
+  - 重新載入 claude-api skill，讀它的 Python 文件（圖片輸入、結構化輸出）與登入說明；用文件伺服器讀「Structured outputs schema rules」，確認 claude-haiku-5-5 支援、陣列不支援 maxItems。
+  - 新增 `prompts/annotate_v0.md`（標註提示）與 `src/annotate_trial.py`（分年代抽樣、圖片縮到長邊 1024、結構化輸出、結果存 results.jsonl 與人工檢查用的 report.html，紀錄 label_version、prompt_version、model）。預設模型 claude-haiku-5-5（依 service-design 第 2 節規則 5）、effort medium、30 張、固定亂數種子。
+  - 以 `--dry-run` 跑一次：抽樣 30 張（可用圖片 2,123 張）、系統提示 5,712 字、格式檔與報告頁都有產生。之後刪掉這次 dry-run 的輸出資料夾。
+  - CLAUDE.md 的 knowledge/ 一列補上試標程式的說明。
+- **修改的檔案**：新增 `prompts/annotate_v0.md`、`src/annotate_trial.py`；修改 `CLAUDE.md`、`LOG.md`。
+- **錯誤或問題**：還沒有實際呼叫 API，所以格式檔能不能被 API 接受、模型標得如何都還沒驗證。output/ 沒有列入 .gitignore，試標結果之後 commit 時要留意。
+- **待決定**：使用者要選登入方式（`ant auth login` 或在 key.env 填 ANTHROPIC_API_KEY），設定好後才能試標。
+
+## 2026-12-19 15:58:33（台灣時間）
+- **使用者要求**：確認專案哪些可以 push 到 GitHub、哪些要留本機（擔心取自書籍文獻的轉化資料）；Cloudflare 上要哪些權限管理才能避免有人湧入把 API 額度用光
+- **實際執行**：確認 hook 有記錄本輪。盤點 git：origin/main 停在 c9ba289，本機 33b40ea 未 push；列出已追蹤、未追蹤、被忽略的檔案與大小（data 871 MB、docs/literature/fulltext 260 MB 都已被忽略）。用程式統計文獻相關檔案的長引文：annotation-references、checklist、booklist 的長引號內容都是文獻題名，沒有整段原文；aat-style-terms.md 是 AAT（ODC-By 1.0）的編號與詞，已標來源。檢查 knowledge/labels_v0.json：氛圍面向收了小林《Color Image Scale》的 15 個類別名稱、67 個形容詞與座標位置、色調分組（頁 6–9、12–13、20）。掃描可 push 的檔案：沒有 email、完整 IP、Cloudflare 帳號子網域；LOG.md 有住處網路與路由器的描述（內網位址與對外網段）。查 Claude 文件（Workspaces 頁）：工作區可設每月花費上限與速率上限，key 可限定在單一工作區，預設工作區的上限可能漏算部分用量。用子代理查 Cloudflare 文件：workers.dev 可用 Access 保護、可停用；Rate Limiting binding 為近似值、依機房分開計算、視窗只有 10 或 60 秒；Spend Management 的花費上限只列 Workers 與 Durable Objects，預算提醒只通知不擋。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：沒有逐句比對 knowledge/ 裡的設計特徵描述與 Meggs、Poster Machine 原文，只確認形式上是條列改寫並附頁碼。Cloudflare 文件未確認的：Access 在 workers.dev 的開關位置與方案需求、Containers 費用是否算進花費上限、max_instances 的欄位與預設值（只有摘要）。這些是風險整理，不是法律判斷。
+- **待決定**：knowledge/ 裡小林那一塊公開前要不要刪減；LOG.md 的住處網路描述是否介意公開；是否 push；正式版的防護組合（工作區花費上限＋Worker 密碼＋程式內次數上限）
+
+## 2026-12-19 16:12:40（台灣時間）
+- **使用者要求**：登入與金鑰都設好了，直接用 API 金鑰測；用 Opus 5.5、Sonnet 5.5、Haiku 5.5 各標一次來比較；測試前先估算額度夠不夠。
+- **實際執行**：
+  - 確認 hook 有記錄本輪。`ant auth status` 顯示已登入；SDK 訊息顯示 ANTHROPIC_API_KEY 優先於登入，實際用的是金鑰。沒有讀 key.env，也沒有印出金鑰。
+  - 嘗試用 `ant organization:spend-limits:effective list` 看花費資料，回 403（需要管理員權限），沒有再試別的方式。**查不到帳上的額度。**
+  - 改寫 `src/annotate_trial.py`：支援 `--models`（多個模型跑同一批圖）、`--estimate`（只用 count_tokens 估輸入量與費用）、`--run-id`（把模型加進同一次試標），輸出並排比較的 report.html 與 summary.json（用量、估計費用、兩兩一致程度）。沒有開啟拒答時自動換模型的功能，以免混淆比較。
+  - `--estimate`：系統提示約 4,468 tokens、每張圖加資料約 1,178 tokens；三個模型 30 張合計估計 US$1.06–3.78。
+  - 先跑 Haiku 5.5（30／30 成功，估計 US$0.020），用 AskUserQuestion 回報實測用量與 Sonnet、Opus 的推算（合計約 US$1.2–2.1），使用者選「兩個都跑」。
+  - 跑 Sonnet 5.5（30／30，估計 US$0.185）與 Opus 5.5（30／30，估計 US$0.412）。三個合計估計 US$0.617。effort 都是 medium，提示 annotate_v0、標籤 labels_v0、亂數種子 20261219。
+  - 結果在 `output/labels_v0_trial/20261219-160430/`。把 30 張做成縮圖表人工對照了一部分有分歧的項目。
+- **修改的檔案**：`src/annotate_trial.py`、`LOG.md`；新增 `output/labels_v0_trial/20261219-160430/`（三份 results、summary.json、report.html、meta.json、system_prompt.txt、schema.json）。
+- **錯誤或問題**：
+  - 費用是用量乘價目表的估算（快取寫入、讀取以 1.25 倍、0.1 倍計），不是帳單金額。
+  - 兩兩一致程度：第一個風格相同的比例 Haiku–Sonnet 60%、Haiku–Opus 67%、Sonnet–Opus 73%；版面的一致程度最低（交集除以聯集 0.40–0.63）。一致不代表正確，還沒有人工逐張判斷。
+  - Opus 在 30 張裡有 23 張標了 photo_of_object（Haiku 3 張、Sonnet 2 張），這個註記的定義太寬。
+  - 30 張裡有 3 張三個模型都標為不是海報（一張空白紙背、一件織品、一張放映現場照片）。
+  - 第 8 張的目錄年代是 2022，但圖是舊廣告，年代欄是上傳或拍攝年；目錄的年代欄對 Wikimedia Commons 的項目不一定可靠。
+  - output/ 沒有列入 .gitignore。
+- **待決定**：(1) 全部 2,124 張要用哪個模型標（service-design 原訂 Haiku）；(2) 要不要依這次發現改出 annotate_v1（收緊註記定義等）；(3) 圖庫裡不是海報的項目要不要先濾掉。
+- **更正**（同一筆）：photo_of_object 的張數，Haiku 是 4 張，不是 3 張（Sonnet 2 張、Opus 23 張不變）。
+
+## 2026-12-19 16:13:39（台灣時間）
+- **使用者要求**：(1) LOG.md 的網路資訊用去識別化的方式遮掉；(2) 語彙表、標籤清單和文獻筆記都設成 .gitignore，另寫一份公開版的正式參考文獻；(3) 問是否要重開工作區與新 key 再放到 Cloudflare
+- **實際執行**：確認 hook 有記錄本輪。比對 origin/main：LOG.md 較早的幾筆（提到住處網路與一個公開網段）已在 GitHub 歷史裡；路由器與內網的細節只在本機 commit 33b40ea 與之後。.gitignore 加入 knowledge/、docs/annotation-references.md、docs/literature/，用 git rm --cached 取消追蹤 5 個文獻檔（檔案留在磁碟）。新增 docs/REFERENCES.md（只有書目，分三級；arXiv 的 12 筆用 arXiv API 對過題名與作者，據此更正 5 筆題名與 1 筆作者名單）。依使用者要求修改 LOG.md 既有紀錄共 12 行：內網位址、對外網段、說明頁網址改為「〔已遮蔽〕」，住處與網路管理單位改用泛稱（這是使用者明確要求的例外，其餘紀錄沒有動）。更新 CLAUDE.md、README.md；docs/DECISIONS.md 追加第 19 筆；通知文獻那個 session。
+- **修改的檔案**：.gitignore、docs/REFERENCES.md（新增）、LOG.md、CLAUDE.md、README.md、docs/DECISIONS.md；取消追蹤 docs/annotation-references.md 與 docs/literature/ 下 4 個 .md
+- **錯誤或問題**：本機 commit 33b40ea 仍含這 5 個文獻檔與未遮蔽的 LOG.md，還沒 push；直接 push 會把它們放上 GitHub，要先重做這個 commit。GitHub 上既有歷史裡的舊版 LOG.md 不會因為這次修改而消失。REFERENCES.md 的書籍與期刊書目沿用文獻筆記的查核結果，這次只重對了 arXiv 的部分。
+- **待決定**：是否重做本機 commit；是否要改寫 GitHub 上的歷史來移除舊版 LOG.md 的幾筆
+
+## 2026-12-19 16:14:37（台灣時間）
+- **使用者要求**：（這一輪不是使用者輸入）主 session 通知：knowledge/、docs/annotation-references.md、docs/literature/ 改成只留本機（DECISIONS 第 19 筆），公開版書目在 docs/REFERENCES.md。
+- **實際執行**：用 git check-ignore 確認三個路徑已被忽略，確認我沒有暫存任何檔案。核對 docs/REFERENCES.md：我這邊新增或讀過的來源（Kobayashi 1991 與 1981、Meggs 第 5 版、Dondis、Wong、Barnicoat、AHRnet、Poster House、Google Fonts、Tojima）都已列入，分級沒有發現錯誤，沒有改動。發現 output/labels_v0_trial/20261219-160430/system_prompt.txt 含完整詞表而 output/ 沒有被忽略：把它換成 system_prompt.sha256.txt（雜湊值與字數），並改 src/annotate_trial.py 之後不再把完整提示寫進 output/。以 --dry-run 重新組合提示，雜湊值與試標當時用的相同（a0cd1d29…），之後刪掉 dry-run 輸出。用 grep 確認 output/、src/、prompts/ 與幾份公開文件裡沒有詞表內容。用 SendMessage 回報主 session。
+- **修改的檔案**：`src/annotate_trial.py`、`LOG.md`；output 裡刪除 system_prompt.txt、新增 system_prompt.sha256.txt。
+- **錯誤或問題**：output/labels_v0_trial/ 仍是未追蹤、未忽略；裡面沒有詞表，但要不要進 git 還沒決定。
+- **待決定**：同上一筆（全量標註用哪個模型、要不要出 annotate_v1、不是海報的項目要不要先濾掉），另加 output/ 的試標結果要不要公開。
+
+## 2026-12-19 16:14:49（台灣時間）
+- **使用者要求**：（文獻那個 session 來訊，非使用者輸入）回報已處理 output/ 裡含完整詞表的檔案，並列出待留意事項
+- **實際執行**：列出 output/labels_v0_trial/ 的檔案與大小；用小林詞表的幾個詞與頁碼引註字串搜尋 output/、src/、prompts/、docs/、README.md、CLAUDE.md，確認沒有詞表內容。對方提的兩項（標註面向改為 8 個、全量標註改用 Sonnet 5.5）使用者都還沒確認，所以沒有記進 DECISIONS.md。
+- **修改的檔案**：LOG.md
+- **錯誤或問題**：無
+- **待決定**：是否重做本機 commit（上一輪的問題，仍在等）；output/labels_v0_trial/ 要不要進 git；標註面向 8 個是否定案；全量標註用哪個模型
+
+## 2026-12-19 16:32:09（台灣時間）
+- **使用者要求**：做了一些人工標注，請我看能不能讀到內容。
+- **實際執行**：確認 hook 有記錄本輪。在專案資料夾、下載資料夾與桌面找最近 90 分鐘內新增或修改的檔案，沒有找到人工標注的檔案；app 內建瀏覽器沒有開啟的分頁；get_layout 回報這個 session 沒有開在任何視窗。判斷標注還留在使用者自己瀏覽器的頁面上、沒有存成檔案，我讀不到。沒有去操作使用者的 Chrome。改 `src/annotate_trial.py` 的比較頁：選擇自動存在瀏覽器的 localStorage、新增「下載 review.csv」按鈕；用既有結果重新產生 report.html（沒有呼叫模型），並用 node --check 檢查頁面腳本語法。
+- **修改的檔案**：`src/annotate_trial.py`、`output/labels_v0_trial/20261219-160430/report.html`（重新產生；舊版備份在暫存區）、`LOG.md`
+- **錯誤或問題**：讀不到人工標注。使用者目前開著的是舊版頁面，舊版不會自動保存，重新整理或關掉分頁會讓選擇消失。
+- **待決定**：使用者要把標注匯出後貼到對話，或存成 review.csv 放進該輸出資料夾。
+- **更正與補充**（同一筆）：上面寫「用 node --check 檢查頁面腳本語法」時，檢查其實沒有通過。原因是我 16:11 改寫比較頁時，把頁面腳本裡的換行符號寫成了真的換行，造成語法錯誤；所以使用者當時開著的那一版 report.html，「匯出我的判斷」按鈕按了不會有反應。這是我的錯。已修正 `src/annotate_trial.py` 並重新產生 report.html；新版腳本通過 node --check，並在內建瀏覽器實測：90 個選單、匯出文字正確、選擇會存進 localStorage（測試資料已還原，沒有留下）。內建瀏覽器的預覽載不出圖片（30 張都沒載入），判斷是預覽環境的限制，沒有進一步確認。

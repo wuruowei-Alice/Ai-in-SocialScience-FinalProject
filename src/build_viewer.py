@@ -54,6 +54,21 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
 .detail .leader > :last-child { overflow-wrap: anywhere; }
 .detail .desc { font-size: 15px; color: var(--ink-soft); }
 .close { position: sticky; top: 0; float: right; min-height: 40px; }
+.list { width: 100%; border-collapse: collapse; min-width: 980px; }
+.list th { font: 13px/1.3 var(--type); color: var(--ink-soft); text-align: start; padding: 10px 10px 8px; border-bottom: 4px double var(--ink); white-space: nowrap; }
+.list th button { all: unset; cursor: pointer; }
+.list th button:focus-visible { outline: 2px dotted var(--blue-ink); outline-offset: 2px; }
+.list th[aria-sort] button { color: var(--ink); }
+.list td { padding: 10px; vertical-align: top; border-bottom: 1px dotted var(--pencil); font-size: 15px; line-height: 1.45; }
+.list td.type, .list td .type { font-size: 13px; white-space: nowrap; }
+.list tr[data-id] { cursor: pointer; }
+.list tr[data-id]:hover td, .list tr[data-id]:focus-visible td { background: var(--paper-light); }
+.list tr[data-id]:focus-visible { outline: 2px dotted var(--blue-ink); outline-offset: -2px; }
+.list .ttl { min-width: 16em; }
+.list .desc { font-size: 13px; color: var(--ink-soft); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.list .num { text-align: end; }
+.list .st { font: 12px/1.3 var(--type); padding: 1px 6px; border: 1px dotted var(--ink-soft); white-space: nowrap; }
+.list .st.link_only { border-color: var(--blue-ink); color: var(--blue-ink); }
 @media (max-width: 720px) { .top, .detail { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -77,10 +92,15 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
     <div><label for="src">來源</label><select id="src"></select></div>
     <div><label for="dec">年代</label><select id="dec"></select></div>
     <div><label>圖片</label><div class="seg" id="status"></div></div>
+    <div><label for="hidedup">重複作品</label><label class="type" style="display:flex;gap:6px;align-items:center;min-height:40px;color:var(--ink)"><input id="hidedup" type="checkbox" checked> 隱藏重複的副本</label></div>
+    <div><label>檢視方式</label><div class="seg" id="view">
+      <button type="button" data-v="grid" aria-pressed="true">圖片</button>
+      <button type="button" data-v="list" aria-pressed="false">清單</button></div></div>
   </div>
   <hr class="rule-dots">
   <p class="count" id="count"></p>
   <div class="grid" id="grid"></div>
+  <div class="scroll" id="listwrap" hidden><table class="list"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
   <button type="button" class="more" id="more">再顯示 60 件</button>
 </div></main>
 
@@ -98,8 +118,22 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
   const LICENSE = u => !u ? "授權不明" : u.includes("publicdomain/mark") ? "PDM 1.0" : u.includes("publicdomain/zero") ? "CC0"
     : u.includes("licenses/by/") ? "CC BY" : u.includes("InC") ? "In Copyright" : u;
   const img = e => "../../" + e.image_path;
+  const lic = e => e.license_label || LICENSE(e.license_url);
   const PAGE = 60;
   let shown = PAGE, status = "downloaded";  // 預設先看有圖的
+  let view = "grid", sortKey = null, sortDir = 1;
+  // 清單模式的欄位：[鍵, 標題, 排序用的值]
+  const COLS = [
+    ["id", "編號", e => e.id],
+    ["title", "標題與說明", e => e.title || ""],
+    ["creator", "作者", e => e.creator || ""],
+    ["year", "年代", e => e.year ?? 99999],
+    ["dimensions", "尺寸", e => e.dimensions || ""],
+    ["source", "來源", e => e.source || ""],
+    ["license", "授權", e => lic(e)],
+    ["image_status", "圖片", e => e.image_status],
+    ["problems", "缺欄位", e => e.problems.length],
+  ];
 
   $("built").textContent = (meta.built_at || "").slice(0, 16).replace("T", " ");
   $("total").textContent = meta.total.toLocaleString();
@@ -120,7 +154,9 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
 
   function filtered() {
     const q = $("q").value.trim().toLowerCase(), src = $("src").value, dec = $("dec").value;
+    const hideDup = $("hidedup").checked;
     return items.filter(e =>
+      (!hideDup || !e.duplicate_of) &&
       (status === "all" || e.image_status === status) &&
       (!src || e.source === src) &&
       (!dec || (dec === "none" ? e.decade == null : String(e.decade) === dec)) &&
@@ -128,31 +164,62 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
   }
   function pic(e) {
     if (e.image_status === "downloaded") return `<div class="pic"><img loading="lazy" src="${esc(img(e))}" alt=""></div>`;
-    return `<div class="pic mount empty" style="box-shadow:none;padding:0"><span class="stamp">${esc(e.image_status === "link_only" ? LICENSE(e.license_url) + " · 只留連結" : "未下載")}</span></div>`;
+    return `<div class="pic mount empty" style="box-shadow:none;padding:0"><span class="stamp">${esc(e.image_status === "link_only" ? lic(e) + " · 只留連結" : "未下載")}</span></div>`;
+  }
+  function cells(e) {
+    return `<td class="type">${esc(e.id)}</td>
+      <td class="ttl">${esc(e.title)}${e.description ? `<div class="desc">${esc(e.description)}</div>` : ""}</td>
+      <td>${esc(e.creator || "—")}</td>
+      <td class="type">${esc(e.date_text || "年代不明")}</td>
+      <td class="type">${esc(e.dimensions || "—")}</td>
+      <td>${esc(e.source)}</td>
+      <td class="type">${esc(lic(e))}</td>
+      <td><span class="st ${esc(e.image_status)}">${esc(STATUS[e.image_status])}</span></td>
+      <td class="num type">${e.problems.length ? esc(e.problems.join("、")) : "0"}</td>`;
   }
   function render() {
-    const list = filtered();
+    let list = filtered();
+    if (sortKey) {
+      const f = COLS.find(c => c[0] === sortKey)[2];
+      list = [...list].sort((a, b) => { const x = f(a), y = f(b); return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+    }
+    $("grid").hidden = view !== "grid";
+    $("listwrap").hidden = view !== "list";
+    $("head").innerHTML = COLS.map(([k, l]) =>
+      `<th${sortKey === k ? ` aria-sort="${sortDir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" data-k="${k}">${l}${sortKey === k ? (sortDir > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
+    if (view === "list") {
+      $("rows").innerHTML = list.slice(0, shown).map(e => `<tr tabindex="0" data-id="${esc(e.id)}">${cells(e)}</tr>`).join("");
+      $("grid").innerHTML = "";
+    }
     $("count").textContent = `顯示 ${Math.min(shown, list.length)} / ${list.length} 件（目錄共 ${items.length} 件）`;
-    $("grid").innerHTML = list.slice(0, shown).map((e, i) =>
+    if (view === "grid") $("grid").innerHTML = list.slice(0, shown).map((e, i) =>
       `<figure class="item mount" tabindex="0" data-id="${esc(e.id)}">${pic(e)}
         <figcaption>${esc(e.id)}<br>${esc(e.date_text || "年代不明")} · ${esc(e.source)}</figcaption>
         <div class="t">${esc(e.title)}</div></figure>`).join("");
     $("more").hidden = shown >= list.length;
+  }
+  const dupLink = id => `<a href="#" data-open="${esc(id)}">${esc(id)}</a>`;
+  function dupRows(e) {
+    const r = (k, html) => `<div class="leader"><span>${esc(k)}</span><span class="dots"></span><span>${html}</span></div>`;
+    return (e.duplicate_of ? r("重複", "副本，主筆是 " + dupLink(e.duplicate_of)) : "")
+      + (e.duplicates ? r("重複", "另有副本 " + e.duplicates.map(dupLink).join("、")) : "")
+      + (e.possible_duplicates ? r("可能重複", "標題與年代相同：" + e.possible_duplicates.map(dupLink).join("、")) : "");
   }
   function open(id) {
     const e = items.find(x => x.id === id); if (!e) return;
     const row = (k, v) => v ? `<div class="leader"><span>${esc(k)}</span><span class="dots"></span><span>${esc(v)}</span></div>` : "";
     $("detail").innerHTML = `
       <div>${e.image_status === "downloaded"
-        ? `<figure class="mount" style="margin:0"><img src="${esc(img(e))}" alt="${esc(e.title)}"><figcaption>${esc(e.credit)} · ${esc(LICENSE(e.license_url))}</figcaption></figure>`
-        : `<figure class="mount empty" style="margin:0"><span class="stamp">${esc(LICENSE(e.license_url))}</span></figure>`}</div>
+        ? `<figure class="mount" style="margin:0"><img src="${esc(img(e))}" alt="${esc(e.title)}"><figcaption>${esc(e.credit)} · ${esc(lic(e))}</figcaption></figure>`
+        : `<figure class="mount empty" style="margin:0"><span class="stamp">${esc(lic(e))}</span></figure>`}</div>
       <div>
         <button type="button" class="close" id="x">關閉</button>
         <div class="no">No. ${esc(e.id)}</div>
         <h3 style="margin-top:.3em">${esc(e.title)}</h3>
         <hr class="rule-dots" style="margin:.6em 0">
         ${row("作者", e.creator)}${row("年代", e.date_text)}${row("尺寸", e.dimensions)}${row("來源", e.source)}
-        ${row("授權", LICENSE(e.license_url))}${row("圖片", STATUS[e.image_status])}${row("檔案", e.image_path)}
+        ${row("授權", lic(e))}${row("圖片", STATUS[e.image_status])}${row("檔案", e.image_path)}${row("圖片尺寸", e.image_size_note)}
+        ${dupRows(e)}
         ${e.problems.length ? row("缺欄位", e.problems.join("、")) : ""}
         ${e.description ? `<p class="desc" style="margin-top:12px">${esc(e.description)}<br><span class="type small">原文（${esc(e.description_lang || "?")}）</span></p>` : ""}
         <p style="margin:12px 0 0"><a href="${esc(e.page_url)}" target="_blank" rel="noopener">在原站查看作品頁</a></p>
@@ -161,7 +228,8 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
     $("dlg").showModal();
   }
 
-  ["q", "src", "dec"].forEach(id => $(id).addEventListener("input", () => { shown = PAGE; render(); }));
+  ["q", "src", "dec", "hidedup"].forEach(id => $(id).addEventListener("input", () => { shown = PAGE; render(); }));
+  $("detail").addEventListener("click", ev => { const a = ev.target.closest("a[data-open]"); if (a) { ev.preventDefault(); $("dlg").close(); open(a.dataset.open); } });
   $("status").addEventListener("click", ev => {
     const b = ev.target.closest("button"); if (!b) return;
     status = b.dataset.s; shown = PAGE;
@@ -171,6 +239,19 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
   $("more").addEventListener("click", () => { shown += PAGE; render(); });
   $("grid").addEventListener("click", ev => { const f = ev.target.closest(".item"); if (f) open(f.dataset.id); });
   $("grid").addEventListener("keydown", ev => { if (ev.key === "Enter") { const f = ev.target.closest(".item"); if (f) open(f.dataset.id); } });
+  $("rows").addEventListener("click", ev => { const r = ev.target.closest("tr[data-id]"); if (r) open(r.dataset.id); });
+  $("rows").addEventListener("keydown", ev => { if (ev.key === "Enter") { const r = ev.target.closest("tr[data-id]"); if (r) open(r.dataset.id); } });
+  $("head").addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (sortKey === b.dataset.k) sortDir = -sortDir; else { sortKey = b.dataset.k; sortDir = 1; }
+    render();
+  });
+  $("view").addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    view = b.dataset.v; shown = PAGE;
+    [...$("view").children].forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
   $("dlg").addEventListener("click", ev => { if (ev.target === $("dlg")) $("dlg").close(); });
   render();
 }
@@ -191,7 +272,7 @@ def main() -> int:
     if not cat.exists() or not meta.exists():
         print("找不到統一目錄，請先執行 python3 src/build_catalog.py", file=sys.stderr)
         return 1
-    items = [json.loads(l) for l in cat.read_text(encoding="utf-8").splitlines() if l.strip()]
+    items = [json.loads(l) for l in cat.read_text(encoding="utf-8").split("\n") if l.strip()]
     html = TEMPLATE.replace("__DATA__", safe_json(items)).replace("__META__", safe_json(json.loads(meta.read_text(encoding="utf-8"))))
     OUT.write_text(html, encoding="utf-8")
     print(f"檢視頁 {len(items)} 件 → {OUT.relative_to(ROOT)}（用瀏覽器直接打開）")

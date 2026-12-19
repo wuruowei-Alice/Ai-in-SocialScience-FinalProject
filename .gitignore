@@ -33,3 +33,20 @@ logs/*
 .vscode/
 .idea/
 *.swp
+
+# 文獻原文：書籍掃描與期刊論文多數有版權，只留在本機，不公開上傳
+docs/literature/fulltext/
+
+# Node 與 Wrangler 的本機產物
+node_modules/
+.wrangler/
+.dev.vars
+
+# 給 Claude 用的 Docker CLI 設定（不用 Docker Desktop 的憑證輔助程式；部署時可能暫存 registry 憑證）
+.docker-nocreds/
+
+# 語彙表、標籤清單與文獻筆記：含取自書籍的詞表與改寫摘要，只留本機。
+# 公開版的引用清單是 docs/REFERENCES.md。
+knowledge/
+docs/annotation-references.md
+docs/literature/

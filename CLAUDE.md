@@ -18,6 +18,7 @@ AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢�
 |---|---|
 | `src/` | 所有程式（chatbot 後端、檢索、介面、測試腳本）。不要只在對話中跑一次性程式碼，要留在這裡 |
 | `prompts/` | 系統提示，每一版另存 `system_v0.md`、`system_v1.md`…（見「版本規則」） |
+| `knowledge/` | **只留在本機，不進 git**（2026-12-19 決定：含取自書籍的詞表與改寫摘要，repo 是公開的）。 手寫的知識庫。`labels_v0.json` 是標籤清單（各面向的第 1、2 級詞、依據、字型授權、標註輸出格式），是唯一的資料來源；`vocabulary_v0.md` 是給人看的語彙表，由 `src/render_vocabulary.py` 產生，**不要手改**。改內容要另存新版本（`labels_v1.json`），規則同「版本規則」。`src/annotate_trial.py` 用模型對小樣本試標（提示在 `prompts/annotate_v0.md`，結果在 `output/labels_v0_trial/<時間>/`；`--dry-run` 不呼叫 API） |
 | `tests/` | 測試題（代表性問題、失敗案例） |
 | `data/raw/` | 原始資料（圖庫、metadata）。**放進來後不可修改、不可覆寫**；整理結果一律輸出到 `data/processed/` |
 | `data/processed/` | 整理後的資料、嵌入向量、索引。`catalog.jsonl` 是跨來源統一目錄（ID 為「來源代號:館藏號」，由 `src/build_catalog.py` 產生），`viewer.html` 是本機圖庫檢視頁（由 `src/build_viewer.py` 產生） |
@@ -27,6 +28,9 @@ AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢�
 | `docs/course/` | 課程資料（課綱等授課教師的教材）。**只留在本機，不進 git**，不可提交到公開 repo |
 | `docs/visual-language.md` | 專案統一視覺語彙（米白平紙、冷灰色塊、襯線＋打字機體、點線裝飾）。所有畫面引用 `src/ui/theme.css`，樣張是 `src/ui/specimen.html`（已發布為 claude.ai 頁面「設計參考館員視覺語彙」）；做任何介面、簡報、圖之前先照這份 |
 | `docs/diagrams/system-overview.html` | 系統架構、一次提問時序、離線前處理、參考圖改寫比較的圖（手寫 SVG）；設計改動時同步更新。已發布為 claude.ai 頁面「設計參考館員系統圖」 |
+| `docs/annotation-references.md` | **只留在本機，不進 git**（2026-12-19 決定：含取自書籍的詞表與改寫摘要，repo 是公開的）。公開版的書目清單是 `docs/REFERENCES.md`。標註用的參考文獻：風格與圖像描述理論、設計語彙教科書、海報史、受控詞彙（AAT、TGM）、海報標註資料集、AI 標註準確度研究；建標籤清單與語彙表前先看 |
+| `docs/literature/` | **整個資料夾只留在本機，不進 git**（2026-12-19 起，含筆記與核對清單）。文獻原文與核對紀錄。`checklist.md` 是原文核對清單（每筆要核對什麼、拿到原文沒、結果），`booklist.md` 是借書清單，`aat-style-terms.md` 是候選風格詞的 AAT 編號與中文偏好詞（`src/lookup_aat.py`），規則見該資料夾的 `README.md`。**`fulltext/` 放原文檔案（開放取用的可用 `src/fetch_literature.py` 重抓；`src/extract_literature_text.py` 把 PDF 轉成純文字放在 `fulltext/text/`，掃描檔用 tesseract 辨識），只留在本機，不進 git**（多數有版權，repo 是公開的）。核對後回頭改 `docs/annotation-references.md` |
+| `docs/REFERENCES.md` | 公開版參考文獻：只有書目，分「讀過原文／書目已確認、內容未讀／只見二手引述」三級。本機的文獻筆記有增減時同步更新這一份；不要把閱讀筆記、詞表或改寫摘要寫進來 |
 | `docs/DECISIONS.md` | 設計決策紀錄（只追加） |
 | `docs/DATA_SOURCES.md` | 資料來源與授權清單（每取得一份資料就追加一列） |
 | `archive/` | 不再使用但要保留的舊檔 |

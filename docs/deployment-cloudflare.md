@@ -152,3 +152,53 @@ cloudflared tunnel --url http://localhost:8501
 - PyTorch＋模型的實際冷啟動時間與記憶體用量。
 - 容器實際跑在哪個機房、台灣連線延遲。
 - 最大實例數量（限制頁沒有列出）。
+
+## 10. 實測紀錄
+
+### 2026-12-19：最小容器，本機測試（還沒部署到 Cloudflare）
+
+測試用的檔案在 `src/deploy_test/`：只測連線的 Streamlit 頁（`app.py`）、`Dockerfile`、轉送請求的 Worker（`worker/index.ts`）、`wrangler.jsonc`。
+
+| 項目 | 結果 |
+|---|---|
+| 建置 linux/amd64 映像檔（M 系列 Mac 上模擬） | 成功；壓縮後約 189 MB、解開後 825 MB（`docker images` 顯示的大小）；第一次建置 317 秒，其中約 2 分鐘在等 macOS 權限對話框 |
+| 直接跑容器（`--memory=1g --cpus=0.25`，相當於 basic 規格） | 啟動到健康檢查通過 6.4 秒；閒置記憶體約 63 MiB |
+| 直接連容器的互動 | 按鈕、聊天輸入、逐字串流都正常 |
+| `wrangler dev`（Worker → Durable Object → 容器，本機） | 設定檔與 Worker 程式被接受；經 Worker 的健康檢查 200；按鈕、聊天輸入、逐字串流都正常，代表 WebSocket 轉送在本機可行 |
+| wrangler 版本 | 4.176.0（文件要求 4.136.0 以上）；啟動時提示新專案建議改用 `cf` CLI |
+
+確認的寫法（與第 1 節一致）：
+- 設定檔用 `exports` 區塊宣告 Durable Object（`"type": "durable-object", "storage": "sqlite"`），不用舊的 `migrations`；`containers` 用 `scheduling_policy: "durable_object"` 與 `images.base.dockerfile`。
+- 規格、是否可外連都在程式的 `container.start({ instance, enableInternet })` 指定，不在設定檔。
+- 就緒檢查用 Streamlit 內建的 `/_stcore/health`。
+- Streamlit 要加 `--server.enableCORS=false --server.enableXsrfProtection=false`：經 Worker 轉送後 Host 與瀏覽器的 Origin 不同。（沒有測過不加會怎樣，這是依 Streamlit 的來源檢查機制做的預防。）
+
+Docker 權限：預設的 Docker CLI 設定會在拉映像檔時執行 `docker-credential-desktop`，macOS 會要求「取用其他 App 的資料」。改用 `source src/deploy_test/docker-env.sh`（專案內的 `.docker-nocreds/` 設定＋直接指定 daemon socket）後，TCC 紀錄顯示沒有這類存取請求。
+
+還沒測：
+- Quick Tunnel（cloudflared 尚未安裝）。
+- 加上 demo 密碼後 WebSocket 是否仍正常。
+- PyTorch＋嵌入模型的映像檔大小、記憶體與啟動時間。
+
+### 2026-12-19：最小容器，部署到 Cloudflare Containers
+
+使用者開通 Workers Paid 並執行 `wrangler login` 後，在 `src/deploy_test/` 執行 `npx wrangler deploy`。網址是 `https://poster-ref-deploy-test.<帳號子網域>.workers.dev`（免費，不需要另外買網域）。這個測試頁沒有密碼、不含資料與 API key。
+
+| 項目 | 結果 |
+|---|---|
+| `wrangler deploy`（建置、推送映像檔、上傳 Worker） | 成功，97 秒；映像檔推到 `registry.cloudflare.com` |
+| 部署後第一次請求 | 63.2 秒後回 200（只量到這一次；包含首次部署的準備與容器啟動，兩者分不開） |
+| 容器醒著時的請求（`/_stcore/health`，連續 5 次） | 每次約 0.48–0.50 秒；其中 TCP 連線約 0.14 秒、TLS 完成約 0.30 秒 |
+| 請求進入 Cloudflare 的地點 | `cf-ray` 結尾是 SJC（美國聖荷西），不是台灣 |
+| 容器所在機房 | 容器內的 `CLOUDFLARE_LOCATION` 是 `lax05`（美國洛杉磯） |
+| WebSocket（按鈕） | 正常，按 2 次計 2 次 |
+| 聊天輸入與逐字串流 | 正常 |
+
+觀察：
+- 第 1 節標「推論」的 WebSocket 轉送，實測可行。
+- 從這台筆電當時的網路，請求先到美國西岸再進容器，所以每次互動多約 0.5 秒。chatbot 的等待時間主要在 Claude 回答（數秒），這個延遲可以接受；但參考卡的圖片也會跨太平洋傳輸，正式版要再測。換一個網路（例如學校網路）進入點可能不同，沒有測。
+- 測試用的是 basic 規格（1/4 vCPU、1 GiB）。
+
+還沒測：
+- 容器閒置關機後的冷啟動時間（程式設定閒置 10 分鐘關機）。
+- 從教室網路或手機連線的延遲。

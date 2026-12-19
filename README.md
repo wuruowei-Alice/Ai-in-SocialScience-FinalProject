@@ -12,13 +12,14 @@ AISS115「AI 的社會科學應用」期末專案（國立臺灣大學，2026 �
 .
 ├── src/              程式（chatbot 後端、檢索、介面）
 ├── prompts/          系統提示，每一版另存 system_v0.md、system_v1.md…
+├── knowledge/        （只在本機，不進 git）手寫知識庫：標籤清單 labels_v0.json、語彙表 vocabulary_v0.md（由 src/render_vocabulary.py 產生）
 ├── tests/            測試題
 ├── data/
 │   ├── raw/          原始資料（不進 git，放進來後不修改）
 │   └── processed/    整理後資料、嵌入向量、索引（不進 git）
 ├── output/           測試與分析結果，每版另存 v1/、v2/…；採用版放 final/
 ├── slides/           期末簡報素材
-├── docs/             設計文件、相關研究（docs/course/ 課程資料只在本機，不進 git）
+├── docs/             設計文件、相關研究（docs/course/ 課程資料、docs/literature/ 文獻原文與筆記、docs/annotation-references.md 只在本機，不進 git；公開的書目清單是 docs/REFERENCES.md）
 │   ├── diagrams/         系統架構與流程圖（system-overview.html，用瀏覽器開啟）
 │   ├── service-design.md 服務設計（參考卡、設計語彙分級、追問、情境）
 │   ├── deployment-cloudflare.md  部署方式（Cloudflare Containers＋Quick Tunnel 備案）
@@ -61,6 +62,28 @@ python3 src/fetch_rijksmuseum.py parse
 
 ```bash
 python3 -u src/fetch_rijksmuseum.py images --max 600
+```
+
+The Met 先手動下載官方 CSV（約 341 MB，GitHub LFS 很慢，可能要 1–2 小時；`-C -` 可斷點續傳）：
+
+```bash
+curl -L -C - -o data/raw/met/MetObjects_$(date +%Y%m%d).csv https://media.githubusercontent.com/media/metmuseum/openaccess/master/MetObjects.csv
+```
+
+```bash
+python3 src/fetch_met.py csv
+```
+
+```bash
+python3 -u src/fetch_met.py objects
+```
+
+```bash
+python3 src/fetch_met.py parse
+```
+
+```bash
+python3 -u src/fetch_met.py images
 ```
 
 ```bash
