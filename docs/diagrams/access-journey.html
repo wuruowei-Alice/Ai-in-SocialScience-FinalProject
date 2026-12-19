@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>進入展示頁的使用經驗地圖 · 設計參考館員</title>
+<!-- 樣式照 docs/visual-language.md，引用專案共用的 src/ui/theme.css；這一頁要從專案資料夾裡開啟。
+     內容對應 src/deploy_test/worker/gate.ts（密碼閘門）；閘門改動時同步更新這一頁。 -->
+<link rel="stylesheet" href="../../src/ui/theme.css">
+<style>
+header.band { padding-bottom: 8px; }
+section.band { padding-block: clamp(24px, 3vw, 44px); }
+header .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 1.2em; }
+.lede { font-size: 19px; max-width: 34em; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 1.4em; font-family: var(--type); font-size: 15px; }
+section h2 { margin-top: 0; }
+section > .wrap > p { color: var(--ink-soft); }
+
+/* 流程圖 */
+.dia { overflow-x: auto; margin-top: 1.2em; }
+.dia svg { display: block; width: 100%; min-width: 860px; height: auto; }
+.dia .zone-gate { fill: var(--paper-light); stroke: var(--pencil); stroke-width: 1; stroke-dasharray: 1.5 4; stroke-linecap: round; }
+.dia .zone-app { fill: var(--gray); }
+.dia .node { fill: var(--paper-light); stroke: var(--ink); stroke-width: 1.25; }
+.dia .zone-gate ~ .in-gate, .dia .ask { fill: var(--paper); stroke: var(--ink); stroke-width: 1.25; }
+.dia .edge { fill: none; stroke: var(--ink-soft); stroke-width: 1.25; }
+.dia .edge.pass { stroke: var(--blue-ink); stroke-width: 1.75; }
+.dia text { font-family: var(--serif); font-size: 17.5px; fill: var(--ink); text-anchor: middle; }
+.dia text.t { font-family: var(--type); font-size: 14.5px; fill: var(--ink-soft); text-anchor: start; }
+.dia text.t.blue { fill: var(--blue-ink); }
+.dia text.t.ink { fill: var(--ink); }
+.dia text.zone { font-family: var(--type); font-size: 15px; fill: var(--ink); text-anchor: start; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 1em 0 0; padding: 0; list-style: none; font-family: var(--type); font-size: 14px; color: var(--ink-soft); }
+.legend i { display: inline-block; width: 30px; height: 0; vertical-align: middle; margin-right: 8px; border-top: 1.25px solid var(--ink-soft); }
+.legend i.pass { border-top: 1.75px solid var(--blue-ink); }
+.legend i.sq { height: 14px; border: 0; background: var(--gray); }
+
+/* 情境卡 */
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: var(--gap); margin-top: 1.4em; }
+.case { display: flex; flex-direction: column; }
+.case h3 { margin: .15em 0 .1em; font-size: 22px; }
+.case .who { margin: 0 0 1em; color: var(--ink-soft); font-size: 15px; max-width: none; }
+.steps { list-style: none; margin: 0 0 1.1em; padding: 0; counter-reset: step; }
+.steps li { counter-increment: step; position: relative; padding: .42em 0 .42em 2.2em; border-bottom: .75px solid var(--paper-deep); }
+.steps li:last-child { border-bottom: 0; }
+.steps li::before { content: counter(step); position: absolute; left: .2em; top: .62em; font-family: var(--type); font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
+.steps q { quotes: "「" "」"; }
+.steps .end { color: var(--blue-ink); font-weight: 600; }
+.case dl { margin: auto 0 0; padding-top: .9em; border-top: .75px solid var(--pencil); font-size: 15px; line-height: 1.6; }
+.case dt { font-family: var(--type); font-size: 13px; color: var(--ink-soft); margin-top: .5em; }
+.case dt:first-child { margin-top: 0; }
+.case dd { margin: 0; }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 1.1em; }
+.owner .steps li { display: grid; grid-template-columns: minmax(7em, 9.5em) 1fr; gap: 0 1em; }
+.owner .steps b { font-weight: 600; }
+@media (max-width: 560px) { .owner .steps li { display: block; } .owner .steps b { display: block; } }
+code { overflow-wrap: anywhere; }
+footer p { max-width: 46em; color: var(--ink-soft); font-size: 15px; }
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <p class="type small">設計參考館員 · 系統流程圖</p>
+    <h1>進入展示頁的使用經驗地圖</h1>
+    <p class="lede">展示頁的網址前面有一道閘門。這一頁依「怎麼來的」和「遇到什麼狀況」，畫出每一種人會看到什麼、要做什麼、最後到哪裡。</p>
+    <div class="meta">
+      <span class="stamp">只在本機測過 · 還沒部署</span>
+      <span class="type small">2026-12-19 · 對應 <code>src/deploy_test/worker/gate.ts</code></span>
+    </div>
+    <nav aria-label="本頁段落">
+      <a href="#flow">一張圖看流程</a>
+      <a href="#in">進得來的三條路</a>
+      <a href="#blocked">被擋下或要重來</a>
+      <a href="#owner">網址的主人</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band" id="flow">
+  <div class="wrap">
+    <div class="rule-double" role="presentation"></div>
+    <h2>一張圖看流程</h2>
+    <p>三個入口最後都匯到同一個 chatbot。虛線框裡的每一步都由閘門處理，容器還在睡，也不會用到 Claude 額度。</p>
+    <figure class="dia" style="margin-inline:0">
+      <svg viewBox="0 0 1010 580" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">進入展示頁的流程圖</title>
+        <desc id="flow-desc">開網址時，閘門先看這個瀏覽器有沒有還沒過期的通行紀錄：有就直接進 chatbot，沒有就到密碼頁。在密碼頁輸入密碼，對了進 chatbot，不對就再試一次，一分鐘內試超過十次要等一分鐘。點專屬連結會先到落地頁，按進入後閘門檢查通行碼：對了進 chatbot，不對或已失效就到密碼頁。通過後瀏覽器會被記住十二小時。</desc>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#564e45"/></marker>
+          <marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#2d4767"/></marker>
+        </defs>
+
+        <rect class="zone-gate" x="206" y="30" width="536" height="520"/>
+        <text class="zone" x="222" y="56">閘門 · 容器還在睡，不花額度</text>
+        <rect class="zone-app" x="764" y="30" width="236" height="520"/>
+        <text class="zone" x="780" y="56">容器裡的 chatbot</text>
+
+        <!-- 連線 -->
+        <path class="edge" marker-end="url(#arrow)" d="M180 118 H222"/>
+        <path class="edge pass" marker-end="url(#arrow-pass)" d="M436 118 H962 V270"/>
+        <path class="edge" marker-end="url(#arrow)" d="M330 168 V270"/>
+        <path class="edge" marker-end="url(#arrow)" d="M428 300 H472"/>
+        <path class="edge pass" marker-end="url(#arrow-pass)" d="M646 300 H778"/>
+        <path class="edge" marker-end="url(#arrow)" d="M560 256 V226 H392 V270"/>
+        <path class="edge" marker-end="url(#arrow)" d="M180 480 H230"/>
+        <path class="edge" marker-end="url(#arrow)" d="M428 480 H472"/>
+        <path class="edge pass" marker-end="url(#arrow-pass)" d="M646 480 H962 V330"/>
+        <path class="edge" marker-end="url(#arrow)" d="M560 436 V392 H392 V330"/>
+
+        <!-- 入口 -->
+        <rect class="node" x="10" y="90" width="170" height="56"/>
+        <text x="95" y="124">開網址</text>
+        <text class="t" x="10" y="168">第一次來，或之後再回來</text>
+        <rect class="node" x="10" y="452" width="170" height="56"/>
+        <text x="95" y="486">點專屬連結</text>
+        <text class="t" x="10" y="530">主人一對一給的連結</text>
+
+        <!-- 閘門裡 -->
+        <polygon class="ask" points="224,118 330,68 436,118 330,168"/>
+        <text x="330" y="113">這個瀏覽器有</text>
+        <text x="330" y="136">通行紀錄嗎？</text>
+        <text class="t blue" x="446" y="108">有，而且還沒過期</text>
+        <text class="t" x="340" y="196">沒有，或過期了</text>
+
+        <rect class="ask" x="232" y="272" width="196" height="56"/>
+        <text x="330" y="306">密碼頁：輸入通行密碼</text>
+        <polygon class="ask" points="474,300 560,256 646,300 560,344"/>
+        <text x="560" y="306">密碼對嗎？</text>
+        <text class="t blue" x="656" y="290">對</text>
+        <text class="t" x="402" y="216">不對：再試一次</text>
+        <text class="t" x="574" y="216">超過 10 次：等一分鐘</text>
+
+        <rect class="ask" x="232" y="452" width="196" height="56"/>
+        <text x="330" y="475">落地頁</text>
+        <text x="330" y="498">按一下「進入」</text>
+        <polygon class="ask" points="474,480 560,436 646,480 560,524"/>
+        <text x="560" y="486">通行碼對嗎？</text>
+        <text class="t blue" x="656" y="470">對</text>
+        <text class="t" x="402" y="382">不對或已失效：改用密碼</text>
+
+        <!-- 容器 -->
+        <rect class="node" x="780" y="272" width="204" height="56"/>
+        <text x="882" y="306">開始用 chatbot</text>
+        <text class="t ink" x="780" y="356">通過的那一刻：</text>
+        <text class="t ink" x="780" y="377">記住這個瀏覽器 12 小時</text>
+        <text class="t ink" x="780" y="398">容器睡著的話在這時叫醒</text>
+        <text class="t ink" x="780" y="235">12 小時後或登出：</text>
+        <text class="t ink" x="780" y="256">下次從入口重新來</text>
+      </svg>
+    </figure>
+    <ul class="legend">
+      <li><i class="pass"></i>通過，進到 chatbot</li>
+      <li><i></i>還在閘門這一邊</li>
+      <li><i class="sq"></i>通過之後才會碰到的地方</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="in">
+  <div class="wrap">
+    <div class="rule-double" role="presentation"></div>
+    <h2>進得來的三條路</h2>
+    <div class="cases">
+
+      <article class="card case">
+        <span class="no">情境 1 · 最省事</span>
+        <h3>拿到專屬連結</h3>
+        <p class="who">你指定的測試對象。不用知道密碼，也不用打字。</p>
+        <ol class="steps">
+          <li>在訊息裡點連結。</li>
+          <li>看到一張卡片：<q>按一下就能進入</q>。</li>
+          <li>按<q>進入</q>。</li>
+          <li class="end">進到 chatbot。</li>
+        </ol>
+        <dl>
+          <dt>可能卡住的地方</dt>
+          <dd>連結只複製到一半：頁面會說<q>這個連結不完整</q>，重貼完整的連結就好。通訊軟體自己內建的瀏覽器沒有測過。</dd>
+          <dt>系統在背後</dt>
+          <dd>通行碼在網址的 <code>#</code> 後面，不會送進伺服器紀錄；開頁後網址列上的通行碼會被清掉。要按一下才送出，連結預覽機器人不會真的進去。</dd>
+        </dl>
+        <div class="status"><span class="stamp">本機測過</span></div>
+      </article>
+
+      <article class="card case">
+        <span class="no">情境 2</span>
+        <h3>拿到網址和通行密碼</h3>
+        <p class="who">口頭告知、寫在黑板或投影片上的時候用。</p>
+        <ol class="steps">
+          <li>打開網址。</li>
+          <li>看到密碼頁：<q>請輸入通行密碼</q>。</li>
+          <li>輸入密碼，按<q>進入</q>。</li>
+          <li class="end">進到 chatbot。</li>
+        </ol>
+        <dl>
+          <dt>可能卡住的地方</dt>
+          <dd>密碼要另外傳、要自己打；打錯見情境 4。</dd>
+          <dt>系統在背後</dt>
+          <dd>密碼頁由閘門直接回應，容器沒有被叫醒。</dd>
+        </dl>
+        <div class="status"><span class="stamp">本機測過</span></div>
+      </article>
+
+      <article class="card case">
+        <span class="no">情境 3</span>
+        <h3>12 小時內再回來</h3>
+        <p class="who">同一個瀏覽器，之前用情境 1 或 2 進來過。</p>
+        <ol class="steps">
+          <li>打開網址（或再點一次專屬連結）。</li>
+          <li class="end">直接進到 chatbot，什麼都不用輸入。</li>
+        </ol>
+        <dl>
+          <dt>可能卡住的地方</dt>
+          <dd>換瀏覽器、換裝置或開無痕視窗，都算第一次來，要重走情境 1 或 2。</dd>
+          <dt>系統在背後</dt>
+          <dd>瀏覽器帶著通行紀錄（一個有簽章、有期限的 cookie），閘門驗過就放行。</dd>
+        </dl>
+        <div class="status"><span class="stamp">本機測過</span></div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="band" id="blocked">
+  <div class="wrap">
+    <div class="rule-double" role="presentation"></div>
+    <h2>被擋下或要重來</h2>
+    <div class="cases">
+
+      <article class="card case">
+        <span class="no">情境 4</span>
+        <h3>密碼打錯，或試太多次</h3>
+        <p class="who">情境 2 的人打錯字；或有人在亂猜。</p>
+        <ol class="steps">
+          <li>輸入密碼，按<q>進入</q>。</li>
+          <li>留在密碼頁，多一行<q>密碼不對，請再試一次。</q></li>
+          <li>再輸入一次；對了就進去。</li>
+          <li>一分鐘內第 11 次起：<q>嘗試次數太多，請等一分鐘再試。</q></li>
+        </ol>
+        <dl>
+          <dt>可能卡住的地方</dt>
+          <dd>同一個 Wi‑Fi 的人共用這 10 次。全班同時登入時，可能有人要等一分鐘。</dd>
+          <dt>系統在背後</dt>
+          <dd>被限制的這一分鐘，連正確的密碼也不受理；已經進去的人不受影響。</dd>
+        </dl>
+        <div class="status"><span class="stamp">本機測過</span><span class="tag">線上的次數精確度未測</span></div>
+      </article>
+
+      <article class="card case">
+        <span class="no">情境 5</span>
+        <h3>專屬連結失效了</h3>
+        <p class="who">你換過通行碼之後，還有人點舊連結。</p>
+        <ol class="steps">
+          <li>點連結，按<q>進入</q>。</li>
+          <li>到密碼頁，上面寫<q>這個專屬連結已經失效。請向給你連結的人要新的，或改用通行密碼。</q></li>
+          <li>向你要新的連結，或直接輸入密碼。</li>
+        </ol>
+        <dl>
+          <dt>可能卡住的地方</dt>
+          <dd>對方若不知道密碼，只能回頭找你。</dd>
+          <dt>系統在背後</dt>
+          <dd>失效的連結也算一次嘗試，計入情境 4 的次數。</dd>
+        </dl>
+        <div class="status"><span class="stamp">本機測過</span></div>
+      </article>
+
+      <article class="card case">
+        <span class="no">情境 6</span>
+        <h3>超過 12 小時</h3>
+        <p class="who">頁面一直開著沒關，或隔天再回來。</p>
+        <ol class="steps">
+          <li>已經開著的頁面還能繼續用，直到連線中斷。</li>
+          <li>重新整理，或重新打開網址。</li>
+          <li>回到密碼頁；再走一次情境 1 或 2。</li>
+        </ol>
+        <dl>
+          <dt>可能卡住的地方</dt>
+          <dd>連線中斷後頁面自己重連時，可能只顯示連線錯誤，不會自動跳到密碼頁；要自己重新整理。</dd>
+          <dt>系統在背後</dt>
+          <dd>閘門只在連線建立時檢查通行紀錄，不會中途把人踢出去。</dd>
+        </dl>
+        <div class="status"><span class="stamp">到期與重新整理：本機測過</span><span class="tag">斷線重連：推論，未測</span></div>
+      </article>
+
+      <article class="card case">
+        <span class="no">情境 7</span>
+        <h3>在別人的電腦上用完</h3>
+        <p class="who">教室的電腦、借來的筆電。</p>
+        <ol class="steps">
+          <li>在網址後面加上 <code>/__gate/logout</code> 打開。</li>
+          <li>看到<q>已清除這個瀏覽器的通行紀錄。</q></li>
+          <li>這台電腦下次開網址，要重新輸入密碼。</li>
+        </ol>
+        <dl>
+          <dt>可能卡住的地方</dt>
+          <dd>頁面上沒有登出按鈕，要自己打網址。不登出的話，這台電腦 12 小時內任何人都能直接進去。</dd>
+          <dt>系統在背後</dt>
+          <dd>只清這一個瀏覽器；其他已經進去的人不受影響。</dd>
+        </dl>
+        <div class="status"><span class="stamp">本機測過</span></div>
+      </article>
+
+      <article class="card case">
+        <span class="no">情境 8 · 閘門要擋的人</span>
+        <h3>沒有密碼，也沒有連結</h3>
+        <p class="who">網址被轉傳、被搜尋引擎或掃描程式找到。</p>
+        <ol class="steps">
+          <li>打開網址。</li>
+          <li>只看到密碼頁，進不去。</li>
+        </ol>
+        <dl>
+          <dt>擋不住的事</dt>
+          <dd>換很多個 IP 慢慢猜。所以密碼和通行碼要夠長；次數限制只是讓亂猜不划算。</dd>
+          <dt>系統在背後</dt>
+          <dd>容器不會被叫醒，Claude 額度一點都不會用到。程式直接打後面的路徑也一樣被擋。</dd>
+        </dl>
+        <div class="status"><span class="stamp">本機測過</span></div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="band block" id="owner">
+  <div class="wrap">
+    <h2>網址的主人</h2>
+    <p style="color:var(--ink)">閘門怎麼開、連結怎麼發、怎麼收回，都在你手上。指令在 <code>docs/deployment-cloudflare.md</code> 第 11 節。</p>
+    <div class="cases">
+      <article class="card case owner">
+        <span class="no">情境 9</span>
+        <h3>從設定到收回</h3>
+        <ol class="steps">
+          <li><b>部署前，一次</b><span>自己在終端機設三個 secret（通行密碼、簽章金鑰、專屬連結的通行碼），再部署。值不經過 Claude。</span></li>
+          <li><b>組出專屬連結</b><span>網址後面接 <code>/__gate/enter#</code> 和通行碼。</span></li>
+          <li><b>發出去</b><span>專屬連結一對一傳給測試對象；要公開講的場合改給網址和密碼。</span></li>
+          <li><b>demo 當天</b><span>報告前 10 分鐘自己先進去一次，順便把容器暖機。</span></li>
+          <li><b>收回</b><span>換通行碼：舊連結失效。換密碼：舊密碼失效。換簽章金鑰：已經進去的人全部重來。</span></li>
+          <li><b>結束後</b><span>把 Worker 停掉或刪除。</span></li>
+        </ol>
+        <div class="status"><span class="tag">線上的步驟都還沒執行</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <hr>
+    <p>「可能卡住的地方」是設計時的預期，沒有做過使用者測試。「本機測過」指 2026-12-19 在本機的 <code>wrangler dev</code> 用瀏覽器或 <code>src/deploy_test/test_gate.py</code> 走過；線上環境、Safari、Firefox 與手機都還沒測。</p>
+  </div>
+</footer>
+
+</body>
+</html>

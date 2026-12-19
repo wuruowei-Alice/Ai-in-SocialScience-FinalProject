@@ -1,0 +1,30 @@
+{
+  // 最小部署測試。正式版另外建立，不沿用這個名稱。
+  "name": "poster-ref-deploy-test",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-19",
+  "containers": [
+    {
+      "class_name": "StreamlitContainer",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./Dockerfile" } }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "STREAMLIT", "class_name": "StreamlitContainer" }]
+  },
+  "exports": {
+    "StreamlitContainer": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // 密碼閘門（worker/gate.ts）。三個都是 secret：ACCESS_PASSWORD（通行密碼）、COOKIE_SECRET（cookie 簽章金鑰）、
+  // INVITE_TOKEN（專屬連結 /__gate/enter#<通行碼> 的通行碼）。
+  // 本機放 .dev.vars（不進 git），線上用 `npx wrangler secret put <名稱>`；沒設定時 deploy 會失敗。
+  "secrets": { "required": ["ACCESS_PASSWORD", "COOKIE_SECRET", "INVITE_TOKEN"] },
+  // 通過密碼後 cookie 的有效秒數（12 小時）。
+  "vars": { "SESSION_TTL_SECONDS": "43200" },
+  // 登入嘗試次數：同一來源每 60 秒最多 10 次（對錯都算）。period 只能是 10 或 60。
+  "ratelimits": [
+    { "name": "LOGIN_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

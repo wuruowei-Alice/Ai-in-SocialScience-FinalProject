@@ -104,6 +104,7 @@
 - 網址公開後，任何人都能用掉你的 Claude 額度。
 - 做法：Worker 在轉送前檢查 demo 密碼（例如 HTTP Basic Auth，或登入頁通過後設 cookie），沒通過就不轉送、也不啟動容器；Streamlit 內再限制每個連線的提問次數。
 - demo 結束後把 Worker 停掉或刪除。
+- **現況（2026-12-19）**：密碼這一道已經寫好（密碼頁或專屬連結通過後發簽章 cookie，加登入次數限制），本機測試通過，**還沒部署到線上**；做法、使用流程與實測見第 11 節。「Streamlit 內限制每個連線的提問次數」還沒做。
 
 ## 7. 備案：Cloudflare Quick Tunnel
 
@@ -145,6 +146,7 @@ cloudflared tunnel --url http://localhost:8501
 - 註冊或登入 Cloudflare，開通 **Workers Paid（US$5／月）**：這是付款動作，要你自己操作。
 - 在終端機執行 `wrangler login`（或 `cf` 的登入）。
 - 用 `wrangler secret put ANTHROPIC_API_KEY` 輸入 API key。
+- 用 `npx wrangler secret put COOKIE_SECRET`、`npx wrangler secret put ACCESS_PASSWORD`、`npx wrangler secret put INVITE_TOKEN` 輸入密碼閘門的簽章金鑰、通行密碼與專屬連結的通行碼，再 `npx wrangler deploy`（步驟見第 11 節「正式部署時要你自己做的事」）。
 
 ## 尚未查證
 
@@ -177,7 +179,7 @@ Docker 權限：預設的 Docker CLI 設定會在拉映像檔時執行 `docker-c
 
 還沒測：
 - Quick Tunnel（cloudflared 尚未安裝）。
-- 加上 demo 密碼後 WebSocket 是否仍正常。
+- 加上 demo 密碼後 WebSocket 是否仍正常。（同一天稍後在本機測過：正常，見第 11 節。線上還沒測。）
 - PyTorch＋嵌入模型的映像檔大小、記憶體與啟動時間。
 
 ### 2026-12-19：最小容器，部署到 Cloudflare Containers
@@ -202,3 +204,193 @@ Docker 權限：預設的 Docker CLI 設定會在拉映像檔時執行 `docker-c
 還沒測：
 - 容器閒置關機後的冷啟動時間（程式設定閒置 10 分鐘關機）。
 - 從教室網路或手機連線的延遲。
+
+## 11. 密碼閘門（2026-12-19，只在本機測過，還沒部署）
+
+目的：網址外流後，沒有密碼的人碰不到容器，也就用不到 Claude API 額度。第 6 節的構想在這裡實作；第 10 節「還沒測：加上 demo 密碼後 WebSocket 是否仍正常」在本機已測過，可行。
+
+### 使用流程（部署之後會是這樣；目前只在本機走過）
+
+各種進入途徑與狀況的圖：`docs/diagrams/access-journey.html`（使用經驗地圖，用瀏覽器從專案資料夾開啟）。
+
+拿到網址的人：
+
+1. 打開網址，看到的是密碼頁，不是 chatbot。這時容器沒有被叫醒。
+2. 輸入通行密碼、按「進入」。密碼錯會留在密碼頁並顯示「密碼不對，請再試一次。」；同一個網路一分鐘內試超過 10 次會顯示「嘗試次數太多，請等一分鐘再試。」
+3. 密碼對就進到 chatbot。容器若是睡著的，第一個進來的人要等它啟動。
+4. 之後 12 小時內，同一個瀏覽器直接開網址就能用，不必再輸入。換瀏覽器、換裝置或用無痕視窗要重新輸入。
+5. 12 小時到了：已經開著的頁面在連線中斷前還能用，重新整理就回到密碼頁。
+6. 在別人的電腦上用完，開 `/__gate/logout` 可以清掉那個瀏覽器的通行紀錄。目前頁面上沒有登出按鈕，要自己打網址。
+
+拿到專屬連結的人（不用打密碼）：
+
+1. 點連結，看到一張卡片「按一下就能進入」。
+2. 按「進入」就到 chatbot。之後同上面第 4 到 6 點。
+3. 連結已經失效（你換過通行碼）時，會到密碼頁，上面寫「這個專屬連結已經失效。請向給你連結的人要新的，或改用通行密碼。」
+
+你（網址的主人）：
+
+1. 一次性設定：設好 `COOKIE_SECRET`、`ACCESS_PASSWORD`、`INVITE_TOKEN` 三個 secret，再部署（指令在本節最後）。
+2. 把專屬連結一對一傳給指定的測試對象；要公開講的場合改給網址和密碼。
+3. demo 當天：報告前 10 分鐘打開網址、輸入密碼，順便把容器暖機。
+4. 想收回：換 `INVITE_TOKEN`（舊連結失效）、換 `ACCESS_PASSWORD`（舊密碼失效）、換 `COOKIE_SECRET`（已經登入的人也要重來）。demo 結束後把 Worker 停掉或刪除。
+
+### 做法
+
+檔案都在 `src/deploy_test/`：
+
+| 檔案 | 內容 |
+|---|---|
+| `worker/gate.ts` | 閘門本體與密碼頁（樣式照 `docs/visual-language.md`，內嵌在程式裡） |
+| `worker/index.ts` | Worker 入口先呼叫 `gate()`，通過才取得 Durable Object |
+| `wrangler.jsonc` | 新增 `secrets.required`、`vars.SESSION_TTL_SECONDS`、`ratelimits` |
+| `test_gate.py` | 本機測試腳本（只用標準函式庫；密碼從 `.dev.vars` 讀，不會印出） |
+| `app.py` | 容器資訊多一列「閘門 cookie 有沒有傳進容器」 |
+| `.dev.vars` | 本機測試用的密碼與金鑰（不進 git） |
+
+流程：
+
+1. 請求沒有有效 cookie：瀏覽器開頁面回密碼頁（HTTP 401）；其他請求（`/_stcore/…`、WebSocket 升級、POST）回一行字的 401。這一步在 `env.STREAMLIT.getByName()` 之前，Durable Object 與容器都不會被叫醒。
+2. 密碼頁把密碼 POST 到 `/__gate/login`。正確就回 303 轉到 `/`，並發 cookie。
+3. 之後的一般請求與 WebSocket 升級請求都帶著 cookie 通過；轉送前閘門把自己的 cookie 從標頭拿掉，容器裡的程式看不到它。
+4. `/__gate/logout` 清掉這個瀏覽器的 cookie（在別人的電腦上 demo 完可以用）。
+
+細節：
+
+- **cookie**：名稱 `__Host-gate`，內容是「`v1`.到期時間（秒）.HMAC-SHA256 簽章」，屬性 `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=…`。伺服器端不存任何東西，驗證時用 `crypto.subtle.verify` 檢查簽章（固定時間），再看有沒有過期。有效時間預設 12 小時，由 `SESSION_TTL_SECONDS` 決定（60 秒到 7 天）。
+- **密碼比對**：送來的值與正確密碼各做一次 SHA-256，再用 `crypto.subtle.timingSafeEqual` 比較（Workers 的非標準擴充；兩邊長度一定相同，也不洩漏密碼長度）。
+- **密碼與金鑰**：只從環境變數 `ACCESS_PASSWORD`、`COOKIE_SECRET` 讀。密碼少於 8 個字元、金鑰少於 32 個字元或沒設定時，所有請求一律回 503，不會變成「沒有密碼」。`wrangler.jsonc` 的 `secrets.required` 列了這兩個名稱：依官方文件，線上沒設定時 `wrangler deploy` 會失敗。
+- **WebSocket 來源檢查**：Streamlit 自己的來源檢查在 Dockerfile 裡關掉了，所以閘門補一道：WebSocket 升級請求的 `Origin` 若不是本站就回 403。加上 `SameSite=Lax`，別的網站不能借已登入者的 cookie 連進來。
+- **密碼頁的回應標頭**：`Cache-Control: no-store`、CSP（只允許頁內帶 nonce 的樣式與 Google Fonts）、`X-Frame-Options: DENY`、`X-Robots-Tag: noindex`。頁面沒有 JavaScript。
+
+### 錯誤次數限制
+
+用 Workers 的 Rate Limiting binding（`ratelimits`，名稱 `LOGIN_LIMITER`）：同一來源每 60 秒最多 10 次登入嘗試，超過回 429 與密碼頁上的提示，這段時間連正確的密碼也不受理。已經拿到 cookie 的人不受影響。
+
+精確度與擋不住的事（前四點出自官方文件，沒有在線上實測）：
+
+- **是近似值，不是精確計數。** 文件說計數「最終一致」，短時間內的請求可能超過上限。
+- **每個 Cloudflare 機房各算各的**，不會合併成全球一個上限。
+- **時間窗只能是 10 或 60 秒**，沒有「鎖 15 分鐘」這種長時間封鎖。一個來源一天最多仍可試約 14,400 次。
+- **文件不建議用 IP 當計數的鍵**，因為很多人會共用同一個 IP。這裡仍用 IP（沒有別的東西可以辨識未登入的人），代價是：同一個教室 Wi‑Fi 的人共用這 10 次。
+- **對錯都算**，不是只算猜錯的。這個 binding 一呼叫就計數，沒辦法「只查不加」；若只在猜錯時計數，超過上限後正確的密碼還是會通過，限制就沒有意義。
+- **擋不住換 IP 的人**（多台機器、代理）。IPv6 以前 64 位元為一個來源，同一個 /64 裡換位址沒有用，但換一個 /64 就重新計數。
+- **擋不住大量的一般請求**：沒有 cookie 的請求只會拿到密碼頁，不碰容器、不花 Claude 額度，但每個請求仍算一次 Worker 呼叫。
+- **計數服務本身出錯時，這一次放行不計數**（密碼仍要正確）。這是刻意的選擇：避免 demo 當天被自己的限制鎖在外面。
+
+所以真正的防線是密碼夠長。次數限制只是讓線上亂猜變得不划算。
+
+### 專屬連結（同一天稍後加上）
+
+給指定的測試對象用：點連結、按一下「進入」就拿到同一種 cookie，不用打密碼。密碼頁照常保留。
+
+- 連結的樣子：`https://poster-ref-deploy-test.<帳號子網域>.workers.dev/__gate/enter#<通行碼>`。通行碼是第三個 secret `INVITE_TOKEN`（至少 24 個英數字、`-` 或 `_`）。
+- **通行碼放在 `#` 後面**：瀏覽器不會把這一段送到伺服器，所以不會進 Cloudflare 的請求紀錄，也不會出現在 Referer。落地頁上有一小段程式把它放進表單的隱藏欄位，並把網址列上的通行碼清掉；這是閘門裡唯一有 JavaScript 的頁面（CSP 只允許帶 nonce 的那一段）。
+- **要按一下才送出**：通訊軟體的連結預覽機器人打開連結只會看到落地頁，不會真的進去，也不會叫醒容器。
+- 按「進入」後通行碼 POST 到 `/__gate/login`，和密碼走同一條路：先過次數限制，再用固定時間比較。
+- **連結本身就等於密碼**：被轉傳出去的人也進得來，分不出是誰。收回的方法是換 `INVITE_TOKEN`。
+- `INVITE_TOKEN` 格式不對時只有專屬連結停用，密碼照常可用。沒開 JavaScript 的瀏覽器用不了專屬連結，落地頁會請對方改用密碼。
+
+### 實測結果（本機 `npx wrangler dev`，wrangler 4.176.0，網址 `http://127.0.0.1:<port>`）
+
+瀏覽器（Claude 桌面版內建的 Chromium 瀏覽器）：
+
+| 項目 | 結果 |
+|---|---|
+| 沒有 cookie 開首頁 | 密碼頁（401） |
+| 在密碼頁輸入錯的密碼 | 回到密碼頁，顯示「密碼不對，請再試一次。」 |
+| 送出正確的密碼 | 轉到 Streamlit 頁。`docker ps` 顯示容器在這之後才出現；之前只有密碼頁時沒有 |
+| 按鈕計數 | 正常，按 2 次計 2 次 |
+| 聊天輸入、逐字串流 | 正常；每 0.2 秒取樣一次，文字逐步變長 |
+| cookie 對頁面的 JavaScript 是否可見 | 不可見（`document.cookie` 讀不到） |
+| 閘門 cookie 有沒有傳進容器 | 測試頁顯示「否」（沒有做對照組，見下） |
+| `/__gate/logout` | 顯示「已清除」，再開首頁回到密碼頁 |
+| 專屬連結：完整的連結 | 落地頁出現「進入」按鈕，網址列上的通行碼被清掉；按下後進到 Streamlit，按鈕計數正常 |
+| 專屬連結：少了 `#` 後半段 | 顯示「這個連結不完整」；在同一頁改貼完整連結後出現「進入」按鈕 |
+| 專屬連結：通行碼是錯的 | 到密碼頁，顯示「這個專屬連結已經失效…」 |
+| 已經通過的人再開專屬連結 | 直接到 Streamlit |
+| cookie 到期（測試時把有效時間設成 90 秒） | 到期後 `/_stcore/health` 回 401；重新整理回到密碼頁；**已經開著的 WebSocket 不會斷，按鈕仍有反應** |
+
+專屬連結那一次也一樣：用本機暫時頁面把瀏覽器轉到帶著通行碼的連結，再由我在落地頁按「進入」。
+
+「送出正確的密碼」這一步不是在表單裡手打的：為了不讓測試密碼出現在對話紀錄裡，用一個本機的暫時頁面把 `.dev.vars` 裡的密碼自動 POST 到同一個 `/__gate/login`（欄位名稱與表單相同）。手打的是錯的密碼那一次。
+
+`test_gate.py`（加上專屬連結後共 26 項，另加次數限制 4 項；最後一次完整重跑是不含次數限制的 26 項，全部通過。次數限制那 4 項是在加專屬連結之前跑的）：
+
+| 類別 | 項目 |
+|---|---|
+| 沒有 cookie | 首頁、`/_stcore/health`、WebSocket 升級、其他 POST 都是 401 |
+| 登入 | 密碼錯 401；密碼對 303 並發 cookie；cookie 屬性齊全 |
+| 專屬連結 | 落地頁 200 且頁面裡沒有通行碼；通行碼錯 401；通行碼對 303 並發 cookie，這個 cookie 可以通過；已通過的人開落地頁轉回首頁；通行碼不能當密碼用 |
+| 有 cookie | `/_stcore/health` 200；WebSocket 升級 101（同來源、沒有 Origin）；別的網站的 Origin 403 |
+| 竄改與過期 | 改到期時間、改簽章、截短簽章、用別的金鑰簽、金鑰正確但已過期、版本不對、空 cookie：全部回密碼頁。對照組（金鑰正確、未過期）通過 |
+| 次數限制 | 60 秒內第 11 次嘗試回 429（`Retry-After: 60`）；這時正確的密碼也回 429；已有 cookie 的請求照常；62 秒後正確的密碼可以登入 |
+
+重跑：
+
+```bash
+python3 src/deploy_test/test_gate.py --base http://127.0.0.1:8787 --rate-limit
+```
+
+### 沒測到的部分
+
+- **線上環境完全沒測**（沒有執行 `wrangler deploy`）。包括：真正 HTTPS 下的 cookie、Rate Limiting binding 在線上的行為與費用（文件那一頁沒有寫費用）、`CF-Connecting-IP` 標頭、`secrets.required` 是否真的讓部署失敗。本機的次數限制剛好在第 11 次擋下，那是單機模擬，不代表線上的精確度。
+- **只用一種瀏覽器測**。Safari、Firefox、手機都沒測。
+- **cookie 到期後 WebSocket 斷線重連**沒測。推論：重連會拿到 401，Streamlit 會顯示連線錯誤，要重新整理、再輸入密碼。demo 前重新登入一次可以避開。
+- **檔案上傳**（`st.file_uploader`，POST `/_stcore/upload_file`）沒測；測試頁沒有上傳元件。正式版要讓使用者附參考圖，接上後要再測一次。
+- **閘門 cookie 沒傳進容器**只看到「否」，沒有做「不拿掉時會顯示有」的對照。
+- **固定時間比較**是照文件的 API 寫的，沒有實際量測時間差。
+- 多人同時登入、同時使用沒測。
+- **專屬連結在通訊軟體裡的實際表現沒測**：LINE、Messenger 等內建瀏覽器能不能正常開、連結預覽機器人實際會做什麼，都只是依設計推論。
+
+### 正式部署時要你自己做的事
+
+密碼、金鑰與通行碼由你輸入，不經過 Claude。先設 secret 再部署（順序反過來的話，部署會因為 `secrets.required` 失敗）。
+
+產生簽章金鑰（複製輸出的 64 個字元）：
+
+```bash
+openssl rand -hex 32
+```
+
+在 `src/deploy_test/` 裡執行，出現提示後貼上剛才的金鑰：
+
+```bash
+npx wrangler secret put COOKIE_SECRET
+```
+
+同樣方式設定通行密碼（自己想一組，至少 8 個字元；建議 16 個字元以上的隨機字串，或四個以上不相關的詞。不要用你其他帳號的密碼，因為這組密碼會給別人）：
+
+```bash
+npx wrangler secret put ACCESS_PASSWORD
+```
+
+產生專屬連結的通行碼（複製輸出的 48 個字元，等一下組連結還要用）：
+
+```bash
+openssl rand -hex 24
+```
+
+```bash
+npx wrangler secret put INVITE_TOKEN
+```
+
+專屬連結就是：`https://poster-ref-deploy-test.<帳號子網域>.workers.dev/__gate/enter#` 後面接上那 48 個字元。把它存在只有你看得到的地方。
+
+部署（在專案根目錄先執行 `source src/deploy_test/docker-env.sh`，再回到 `src/deploy_test/`）：
+
+```bash
+npx wrangler deploy
+```
+
+注意：
+
+- 官方文件：`wrangler secret put` 會立刻建立並部署一個新版本的 Worker。對現在線上的測試頁執行，它會先多幾個還沒被用到的 secret，等 `wrangler deploy` 之後才有閘門。
+- 目前線上的 `https://poster-ref-deploy-test.<帳號子網域>.workers.dev` 還是沒有密碼的舊版。因為 `wrangler.jsonc` 已經加了 `secrets.required`，下次在這個資料夾部署前一定要先設好三個 secret。
+- 正式版若用新的 Worker 名稱：文件沒有寫「Worker 還不存在時能不能先 `secret put`」，沒有驗證。
+- 換密碼：再執行一次 `npx wrangler secret put ACCESS_PASSWORD`。**已經發出去的 cookie 不會因此失效**；要讓所有人重新輸入密碼，要連 `COOKIE_SECRET` 一起換。已經開著的 WebSocket 連線在斷線前仍然有效。
+- 整個教室的人要在同一分鐘內用同一個 Wi‑Fi 登入時，把 `wrangler.jsonc` 裡 `ratelimits` 的 `limit` 從 10 調高（例如 60）再部署。
+- demo 當天：暖機時順便登入；cookie 12 小時有效。
+- demo 結束後把 Worker 停掉或刪除（第 6 節）。
+
+來源（2026-12-19 查閱）：[Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)、[本機開發的環境變數](https://developers.cloudflare.com/workers/development-testing/environment-variables/)、[Web Crypto](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/)、[防止時間差攻擊範例](https://developers.cloudflare.com/workers/examples/protect-against-timing-attacks/)、[簽章請求範例](https://developers.cloudflare.com/workers/examples/signing-requests/)、[Rate Limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
