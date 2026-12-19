@@ -1,0 +1,24 @@
+{
+  "prompt_version": "rewrite_query_v0",
+  "queries_version": "queries_v0",
+  "rewrite_model": "claude-opus-5-5",
+  "rewrite_effort": "low",
+  "served_models": [
+    "claude-opus-5-5"
+  ],
+  "embedding_model": "jinaai/jina-clip-v2",
+  "embedding_model_revision": "e10d47f5691d0454a0fb5d13f46f2199b74cb436",
+  "index_count": 2124,
+  "run_at_taipei": "2026-12-19 19:35:19",
+  "rewrite_errors": {},
+  "rewrite_seconds": {
+    "median": 1.34,
+    "max": 3.27
+  },
+  "tokens": {
+    "input": 6030,
+    "output": 1210
+  },
+  "estimated_cost_usd": 0.0483,
+  "overlap_orig_rewrite_median": 0.255
+}

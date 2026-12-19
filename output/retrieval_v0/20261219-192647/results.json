@@ -1,0 +1,1586 @@
+{
+ "q01_lecture": {
+  "zh_tw": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.2695
+   },
+   {
+    "id": "commons:106372704",
+    "score": 0.2611
+   },
+   {
+    "id": "si:ld1-1790673087787-1790673098031-0",
+    "score": 0.257
+   },
+   {
+    "id": "rijks:RP-P-OB-101.316",
+    "score": 0.255
+   },
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.2516
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.2495
+   },
+   {
+    "id": "rijks:RP-P-RMA4900",
+    "score": 0.2493
+   },
+   {
+    "id": "rijks:RP-P-RMA5785",
+    "score": 0.248
+   },
+   {
+    "id": "jps:hdm-3997",
+    "score": 0.2472
+   },
+   {
+    "id": "euro:401_item_QRKHPRXMN3O4S45M2JZPZC27CUEDHZSF",
+    "score": 0.2469
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "commons:106372704",
+    "score": 0.2875
+   },
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.2752
+   },
+   {
+    "id": "jps:hdm-3997",
+    "score": 0.2686
+   },
+   {
+    "id": "si:ld1-1790673087787-1790673098031-0",
+    "score": 0.2681
+   },
+   {
+    "id": "euro:401_item_QRKHPRXMN3O4S45M2JZPZC27CUEDHZSF",
+    "score": 0.2594
+   },
+   {
+    "id": "commons:36664555",
+    "score": 0.2572
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.2571
+   },
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2568
+   },
+   {
+    "id": "si:ld1-1658220228681-1658220241688-0",
+    "score": 0.2563
+   },
+   {
+    "id": "si:ld1-1752234252019-1752234266760-0",
+    "score": 0.2552
+   }
+  ],
+  "en": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.2877
+   },
+   {
+    "id": "commons:106372704",
+    "score": 0.2866
+   },
+   {
+    "id": "rijks:RP-P-OB-20.494",
+    "score": 0.2857
+   },
+   {
+    "id": "si:ld1-1790673087787-1790673098031-0",
+    "score": 0.285
+   },
+   {
+    "id": "commons:6347814",
+    "score": 0.2833
+   },
+   {
+    "id": "loc:92517367",
+    "score": 0.2816
+   },
+   {
+    "id": "euro:401_item_QRKHPRXMN3O4S45M2JZPZC27CUEDHZSF",
+    "score": 0.2785
+   },
+   {
+    "id": "wellcome:zuezv8bt",
+    "score": 0.2759
+   },
+   {
+    "id": "wellcome:d8r26gy6",
+    "score": 0.2742
+   },
+   {
+    "id": "commons:192295650",
+    "score": 0.2736
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.429,
+   "zh_tw__en": 0.25
+  }
+ },
+ "q02_bauhaus": {
+  "zh_tw": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3253
+   },
+   {
+    "id": "pm:91907",
+    "score": 0.3252
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743533-1",
+    "score": 0.3152
+   },
+   {
+    "id": "rijks:RP-P-RMA5493",
+    "score": 0.3054
+   },
+   {
+    "id": "commons:175640036",
+    "score": 0.2979
+   },
+   {
+    "id": "commons:201996662",
+    "score": 0.2958
+   },
+   {
+    "id": "rijks:RP-P-RMA2029",
+    "score": 0.2949
+   },
+   {
+    "id": "pm:76153",
+    "score": 0.2945
+   },
+   {
+    "id": "rijks:RP-P-OB-100.330",
+    "score": 0.2937
+   },
+   {
+    "id": "rijks:RP-P-OB-18.240",
+    "score": 0.2927
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3412
+   },
+   {
+    "id": "pm:91907",
+    "score": 0.3387
+   },
+   {
+    "id": "rijks:RP-P-RMA5493",
+    "score": 0.3294
+   },
+   {
+    "id": "pm:77535",
+    "score": 0.3275
+   },
+   {
+    "id": "euro:2021648_resource_document_collectiegelderland_KQLM6VTONP6SH3TPFEK3LCOQCCPSR2D4KMZXELNIVPLNZKKSOP2A",
+    "score": 0.3217
+   },
+   {
+    "id": "pm:76153",
+    "score": 0.3153
+   },
+   {
+    "id": "commons:201996662",
+    "score": 0.3117
+   },
+   {
+    "id": "rijks:RP-P-RMA2029",
+    "score": 0.3102
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743533-1",
+    "score": 0.3061
+   },
+   {
+    "id": "rijks:RP-P-OB-100.330",
+    "score": 0.306
+   }
+  ],
+  "en": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3447
+   },
+   {
+    "id": "commons:99385658",
+    "score": 0.3382
+   },
+   {
+    "id": "rijks:RP-P-RMA0800",
+    "score": 0.3261
+   },
+   {
+    "id": "wellcome:vjgvks97",
+    "score": 0.3252
+   },
+   {
+    "id": "rijks:RP-P-RMA1905",
+    "score": 0.3148
+   },
+   {
+    "id": "rijks:RP-P-1924-788",
+    "score": 0.3146
+   },
+   {
+    "id": "rijks:RP-P-RMA2029",
+    "score": 0.3133
+   },
+   {
+    "id": "euro:401_item_REWOEVFL3LTLNTZ4XI6275OSA7ILGAPC",
+    "score": 0.3116
+   },
+   {
+    "id": "commons:145159591",
+    "score": 0.3049
+   },
+   {
+    "id": "rijks:RP-P-RMA0356",
+    "score": 0.3048
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.667,
+   "zh_tw__en": 0.111
+  }
+ },
+ "q03_swiss": {
+  "zh_tw": [
+   {
+    "id": "rijks:RP-P-OB-100.275",
+    "score": 0.342
+   },
+   {
+    "id": "commons:193431759",
+    "score": 0.3318
+   },
+   {
+    "id": "commons:193431753",
+    "score": 0.3257
+   },
+   {
+    "id": "rijks:RP-P-RMA4972",
+    "score": 0.3232
+   },
+   {
+    "id": "rijks:RP-P-OB-101.418",
+    "score": 0.322
+   },
+   {
+    "id": "rijks:RP-P-RMA0869B",
+    "score": 0.3215
+   },
+   {
+    "id": "rijks:RP-P-RMA4899",
+    "score": 0.321
+   },
+   {
+    "id": "euro:901_nbm_objekt_810792",
+    "score": 0.3194
+   },
+   {
+    "id": "rijks:RP-P-2014-47",
+    "score": 0.3192
+   },
+   {
+    "id": "rijks:RP-P-OB-101.398",
+    "score": 0.3176
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "rijks:RP-P-OB-100.275",
+    "score": 0.3317
+   },
+   {
+    "id": "commons:193431759",
+    "score": 0.3244
+   },
+   {
+    "id": "rijks:RP-P-RMA4899",
+    "score": 0.3221
+   },
+   {
+    "id": "rijks:RP-P-OB-101.418",
+    "score": 0.3208
+   },
+   {
+    "id": "commons:21200179",
+    "score": 0.3204
+   },
+   {
+    "id": "rijks:RP-P-RMA4972",
+    "score": 0.3199
+   },
+   {
+    "id": "commons:193431753",
+    "score": 0.316
+   },
+   {
+    "id": "rijks:RP-P-2014-47",
+    "score": 0.3152
+   },
+   {
+    "id": "rijks:RP-P-RMA0869B",
+    "score": 0.3146
+   },
+   {
+    "id": "rijks:RP-P-RMA0867",
+    "score": 0.3127
+   }
+  ],
+  "en": [
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.346
+   },
+   {
+    "id": "rijks:RP-P-RMA5463",
+    "score": 0.3385
+   },
+   {
+    "id": "rijks:RP-P-RMA0867",
+    "score": 0.3374
+   },
+   {
+    "id": "si:ld1-1790673087787-1790673098031-0",
+    "score": 0.3367
+   },
+   {
+    "id": "rijks:RP-P-RMA0818",
+    "score": 0.3351
+   },
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3344
+   },
+   {
+    "id": "rijks:RP-P-RMA0869B",
+    "score": 0.3332
+   },
+   {
+    "id": "rijks:RP-P-1986-442N",
+    "score": 0.3301
+   },
+   {
+    "id": "rijks:RP-P-RMA1353",
+    "score": 0.33
+   },
+   {
+    "id": "rijks:RP-P-OB-100.275",
+    "score": 0.3298
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.667,
+   "zh_tw__en": 0.111
+  }
+ },
+ "q04_artnouveau": {
+  "zh_tw": [
+   {
+    "id": "met:339108",
+    "score": 0.3513
+   },
+   {
+    "id": "commons:121714109",
+    "score": 0.3512
+   },
+   {
+    "id": "rijks:RP-P-RMA2933",
+    "score": 0.3432
+   },
+   {
+    "id": "met:339587",
+    "score": 0.3428
+   },
+   {
+    "id": "commons:6347814",
+    "score": 0.3413
+   },
+   {
+    "id": "rijks:RP-P-1913-538",
+    "score": 0.3398
+   },
+   {
+    "id": "wellcome:s4m7sfr9",
+    "score": 0.3356
+   },
+   {
+    "id": "commons:38748185",
+    "score": 0.3332
+   },
+   {
+    "id": "rijks:RP-P-RMA2020",
+    "score": 0.3308
+   },
+   {
+    "id": "wellcome:w3tfzzau",
+    "score": 0.3307
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "met:339108",
+    "score": 0.357
+   },
+   {
+    "id": "commons:121714109",
+    "score": 0.3536
+   },
+   {
+    "id": "met:339587",
+    "score": 0.3454
+   },
+   {
+    "id": "rijks:RP-P-1913-538",
+    "score": 0.3439
+   },
+   {
+    "id": "commons:6347814",
+    "score": 0.3427
+   },
+   {
+    "id": "rijks:RP-P-RMA2933",
+    "score": 0.3426
+   },
+   {
+    "id": "wellcome:s4m7sfr9",
+    "score": 0.3382
+   },
+   {
+    "id": "commons:38748185",
+    "score": 0.3354
+   },
+   {
+    "id": "wellcome:w3tfzzau",
+    "score": 0.3329
+   },
+   {
+    "id": "rijks:RP-P-RMA2020",
+    "score": 0.3309
+   }
+  ],
+  "en": [
+   {
+    "id": "commons:6347814",
+    "score": 0.3643
+   },
+   {
+    "id": "rijks:RP-P-RMA2933",
+    "score": 0.3559
+   },
+   {
+    "id": "commons:32514319",
+    "score": 0.3549
+   },
+   {
+    "id": "commons:32419249",
+    "score": 0.3527
+   },
+   {
+    "id": "met:339587",
+    "score": 0.3509
+   },
+   {
+    "id": "pm:76913",
+    "score": 0.3435
+   },
+   {
+    "id": "commons:58880574",
+    "score": 0.343
+   },
+   {
+    "id": "commons:6088207",
+    "score": 0.3413
+   },
+   {
+    "id": "rijks:RP-P-1913-538",
+    "score": 0.3409
+   },
+   {
+    "id": "loc:97507377",
+    "score": 0.3398
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 1.0,
+   "zh_tw__en": 0.25
+  }
+ },
+ "q05_travel": {
+  "zh_tw": [
+   {
+    "id": "loc:2001696163",
+    "score": 0.3609
+   },
+   {
+    "id": "loc:98518608",
+    "score": 0.3483
+   },
+   {
+    "id": "loc:94504463",
+    "score": 0.3457
+   },
+   {
+    "id": "loc:2007676134",
+    "score": 0.3354
+   },
+   {
+    "id": "loc:2007676130",
+    "score": 0.3329
+   },
+   {
+    "id": "loc:98518516",
+    "score": 0.3322
+   },
+   {
+    "id": "loc:96503125",
+    "score": 0.3296
+   },
+   {
+    "id": "rijks:RP-P-OB-100.437",
+    "score": 0.3286
+   },
+   {
+    "id": "loc:98518589",
+    "score": 0.328
+   },
+   {
+    "id": "loc:2007676132",
+    "score": 0.3274
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "loc:2001696163",
+    "score": 0.3664
+   },
+   {
+    "id": "loc:94504463",
+    "score": 0.3583
+   },
+   {
+    "id": "loc:98518608",
+    "score": 0.355
+   },
+   {
+    "id": "loc:2007676134",
+    "score": 0.3427
+   },
+   {
+    "id": "loc:98518589",
+    "score": 0.3399
+   },
+   {
+    "id": "loc:2007676130",
+    "score": 0.339
+   },
+   {
+    "id": "loc:2007676132",
+    "score": 0.337
+   },
+   {
+    "id": "loc:98518516",
+    "score": 0.3359
+   },
+   {
+    "id": "loc:96503125",
+    "score": 0.3357
+   },
+   {
+    "id": "rijks:RP-P-OB-100.437",
+    "score": 0.3352
+   }
+  ],
+  "en": [
+   {
+    "id": "loc:2001696163",
+    "score": 0.3795
+   },
+   {
+    "id": "loc:94504463",
+    "score": 0.369
+   },
+   {
+    "id": "loc:95503085",
+    "score": 0.3655
+   },
+   {
+    "id": "loc:98518608",
+    "score": 0.3627
+   },
+   {
+    "id": "loc:98518516",
+    "score": 0.3617
+   },
+   {
+    "id": "loc:96525136",
+    "score": 0.3556
+   },
+   {
+    "id": "rijks:RP-P-OB-100.575",
+    "score": 0.3552
+   },
+   {
+    "id": "loc:2007676134",
+    "score": 0.3435
+   },
+   {
+    "id": "loc:96503125",
+    "score": 0.3434
+   },
+   {
+    "id": "loc:98518589",
+    "score": 0.3431
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 1.0,
+   "zh_tw__en": 0.538
+  }
+ },
+ "q06_bigtype": {
+  "zh_tw": [
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3424
+   },
+   {
+    "id": "wellcome:rg85z2bm",
+    "score": 0.3229
+   },
+   {
+    "id": "wellcome:gwnsyq8v",
+    "score": 0.3201
+   },
+   {
+    "id": "wellcome:qgqhtntm",
+    "score": 0.3178
+   },
+   {
+    "id": "commons:74627772",
+    "score": 0.3169
+   },
+   {
+    "id": "loc:2002708879",
+    "score": 0.3142
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3142
+   },
+   {
+    "id": "wellcome:pnrghph6",
+    "score": 0.3126
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398745222-1",
+    "score": 0.3122
+   },
+   {
+    "id": "wellcome:d755awrx",
+    "score": 0.312
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3463
+   },
+   {
+    "id": "wellcome:gwnsyq8v",
+    "score": 0.3228
+   },
+   {
+    "id": "wellcome:qgqhtntm",
+    "score": 0.3224
+   },
+   {
+    "id": "loc:2002708879",
+    "score": 0.321
+   },
+   {
+    "id": "wellcome:rg85z2bm",
+    "score": 0.3204
+   },
+   {
+    "id": "wellcome:veztqmru",
+    "score": 0.3185
+   },
+   {
+    "id": "wellcome:b98yh7ep",
+    "score": 0.3184
+   },
+   {
+    "id": "wellcome:pnrghph6",
+    "score": 0.3174
+   },
+   {
+    "id": "commons:74627772",
+    "score": 0.3169
+   },
+   {
+    "id": "loc:98517503",
+    "score": 0.3164
+   }
+  ],
+  "en": [
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3863
+   },
+   {
+    "id": "rijks:RP-P-1925-342",
+    "score": 0.3688
+   },
+   {
+    "id": "wellcome:kdz24a6r",
+    "score": 0.3685
+   },
+   {
+    "id": "commons:106372704",
+    "score": 0.3659
+   },
+   {
+    "id": "loc:98517503",
+    "score": 0.3632
+   },
+   {
+    "id": "pm:410318",
+    "score": 0.3631
+   },
+   {
+    "id": "pm:411515",
+    "score": 0.3623
+   },
+   {
+    "id": "commons:178043011",
+    "score": 0.3621
+   },
+   {
+    "id": "rijks:RP-P-1915-1510",
+    "score": 0.3604
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3603
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.538,
+   "zh_tw__en": 0.111
+  }
+ },
+ "q07_photo": {
+  "zh_tw": [
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3224
+   },
+   {
+    "id": "si:ld1-1665132790560-1665132802002-0",
+    "score": 0.3162
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3119
+   },
+   {
+    "id": "loc:96510383",
+    "score": 0.3109
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398746490-0",
+    "score": 0.3054
+   },
+   {
+    "id": "commons:192295655",
+    "score": 0.3032
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743533-1",
+    "score": 0.3004
+   },
+   {
+    "id": "commons:175617685",
+    "score": 0.2947
+   },
+   {
+    "id": "loc:2003663190",
+    "score": 0.2906
+   },
+   {
+    "id": "euro:750_item_PWOYXRJLPDEIURSZM6UYKP7IS3V7VWRZ",
+    "score": 0.2901
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3234
+   },
+   {
+    "id": "si:ld1-1665132790560-1665132802002-0",
+    "score": 0.3173
+   },
+   {
+    "id": "loc:96510383",
+    "score": 0.3136
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3128
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398746490-0",
+    "score": 0.3068
+   },
+   {
+    "id": "commons:192295655",
+    "score": 0.3044
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743533-1",
+    "score": 0.3015
+   },
+   {
+    "id": "commons:175617685",
+    "score": 0.2981
+   },
+   {
+    "id": "loc:2003663190",
+    "score": 0.2939
+   },
+   {
+    "id": "si:ld1-1669043186375-1669043196850-0",
+    "score": 0.2921
+   }
+  ],
+  "en": [
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3456
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3431
+   },
+   {
+    "id": "loc:96510383",
+    "score": 0.3326
+   },
+   {
+    "id": "commons:192295655",
+    "score": 0.331
+   },
+   {
+    "id": "loc:2003663190",
+    "score": 0.3274
+   },
+   {
+    "id": "rijks:RP-P-RMA0818",
+    "score": 0.3272
+   },
+   {
+    "id": "loc:98517503",
+    "score": 0.3205
+   },
+   {
+    "id": "commons:175622090",
+    "score": 0.3204
+   },
+   {
+    "id": "rijks:RP-P-OB-100.973",
+    "score": 0.3194
+   },
+   {
+    "id": "loc:92517367",
+    "score": 0.3192
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.818,
+   "zh_tw__en": 0.333
+  }
+ },
+ "q08_children": {
+  "zh_tw": [
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2914
+   },
+   {
+    "id": "loc:2015646521",
+    "score": 0.2908
+   },
+   {
+    "id": "euro:401_item_U2PY3NYC2A26BFI3AGBI2GKQVXII3ZAQ",
+    "score": 0.2752
+   },
+   {
+    "id": "rijks:RP-P-RMA4179",
+    "score": 0.2704
+   },
+   {
+    "id": "euro:91619_SMVK_EM_objekt_1507885",
+    "score": 0.2671
+   },
+   {
+    "id": "pm:76096",
+    "score": 0.2658
+   },
+   {
+    "id": "pm:799518",
+    "score": 0.2658
+   },
+   {
+    "id": "rijks:RP-P-RMA4686",
+    "score": 0.2658
+   },
+   {
+    "id": "rijks:RP-P-RMA4997",
+    "score": 0.263
+   },
+   {
+    "id": "pm:170016",
+    "score": 0.2629
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "euro:401_item_U2PY3NYC2A26BFI3AGBI2GKQVXII3ZAQ",
+    "score": 0.2958
+   },
+   {
+    "id": "loc:2015646521",
+    "score": 0.286
+   },
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2847
+   },
+   {
+    "id": "rijks:RP-P-RMA4179",
+    "score": 0.2817
+   },
+   {
+    "id": "rijks:RP-P-RMA4686",
+    "score": 0.2741
+   },
+   {
+    "id": "loc:2014650106",
+    "score": 0.2723
+   },
+   {
+    "id": "rijks:RP-P-RMA4997",
+    "score": 0.2704
+   },
+   {
+    "id": "euro:401_item_CHCZ3VOXLVXAVGOF42ID4NQMLGTNZOXA",
+    "score": 0.2687
+   },
+   {
+    "id": "pm:76096",
+    "score": 0.2674
+   },
+   {
+    "id": "pm:799518",
+    "score": 0.2665
+   }
+  ],
+  "en": [
+   {
+    "id": "loc:2015646521",
+    "score": 0.3068
+   },
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2995
+   },
+   {
+    "id": "loc:2014646809",
+    "score": 0.296
+   },
+   {
+    "id": "loc:2014650106",
+    "score": 0.2915
+   },
+   {
+    "id": "euro:401_item_U2PY3NYC2A26BFI3AGBI2GKQVXII3ZAQ",
+    "score": 0.29
+   },
+   {
+    "id": "rijks:RP-P-RMA4686",
+    "score": 0.2893
+   },
+   {
+    "id": "rijks:RP-P-RMA4997",
+    "score": 0.2847
+   },
+   {
+    "id": "rijks:RP-P-RMA1088",
+    "score": 0.2835
+   },
+   {
+    "id": "rijks:RP-P-OB-18.138",
+    "score": 0.2815
+   },
+   {
+    "id": "rijks:RP-P-RMA4179",
+    "score": 0.2792
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.667,
+   "zh_tw__en": 0.429
+  }
+ },
+ "q09_japan": {
+  "zh_tw": [
+   {
+    "id": "euro:2021648_resource_document_collectiegelderland_LCSI5YOKAJHI43RVI4GGF6CDB2SLFM7TJCIKAUKKGSUUO56IZC5A",
+    "score": 0.3477
+   },
+   {
+    "id": "jps:bunka-233288",
+    "score": 0.3427
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.3408
+   },
+   {
+    "id": "jps:hdm-3997",
+    "score": 0.3401
+   },
+   {
+    "id": "jps:bunka-455019",
+    "score": 0.3385
+   },
+   {
+    "id": "jps:bunka-380444",
+    "score": 0.3339
+   },
+   {
+    "id": "jps:Koubun_das-35000591",
+    "score": 0.3335
+   },
+   {
+    "id": "jps:Koubun_das-35000590",
+    "score": 0.3296
+   },
+   {
+    "id": "commons:175828830",
+    "score": 0.3244
+   },
+   {
+    "id": "jps:ocm_osaka-138",
+    "score": 0.3169
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "jps:hdm-3997",
+    "score": 0.3354
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.3353
+   },
+   {
+    "id": "jps:Koubun_das-35000590",
+    "score": 0.3352
+   },
+   {
+    "id": "jps:bunka-233288",
+    "score": 0.3337
+   },
+   {
+    "id": "jps:Koubun_das-35000591",
+    "score": 0.3278
+   },
+   {
+    "id": "jps:ocm_osaka-138",
+    "score": 0.324
+   },
+   {
+    "id": "jps:bunka-455019",
+    "score": 0.3239
+   },
+   {
+    "id": "jps:bunka-380444",
+    "score": 0.3237
+   },
+   {
+    "id": "euro:2021648_resource_document_collectiegelderland_LCSI5YOKAJHI43RVI4GGF6CDB2SLFM7TJCIKAUKKGSUUO56IZC5A",
+    "score": 0.3173
+   },
+   {
+    "id": "commons:132405398",
+    "score": 0.3153
+   }
+  ],
+  "en": [
+   {
+    "id": "jps:bunka-447473",
+    "score": 0.3562
+   },
+   {
+    "id": "jps:Koubun_das-35000591",
+    "score": 0.3525
+   },
+   {
+    "id": "jps:hdm-3997",
+    "score": 0.3524
+   },
+   {
+    "id": "jps:Koubun_das-35000590",
+    "score": 0.343
+   },
+   {
+    "id": "jps:ocm_osaka-138",
+    "score": 0.3416
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.34
+   },
+   {
+    "id": "jps:bunka-380444",
+    "score": 0.3392
+   },
+   {
+    "id": "jps:bunka-233288",
+    "score": 0.3347
+   },
+   {
+    "id": "jps:bunka-455019",
+    "score": 0.334
+   },
+   {
+    "id": "jps:bunka-615530",
+    "score": 0.3303
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.818,
+   "zh_tw__en": 0.667
+  }
+ },
+ "q10_health": {
+  "zh_tw": [
+   {
+    "id": "wellcome:gvbq6xzk",
+    "score": 0.3657
+   },
+   {
+    "id": "wellcome:rdv2ynre",
+    "score": 0.3505
+   },
+   {
+    "id": "wellcome:d7f9wz7c",
+    "score": 0.3357
+   },
+   {
+    "id": "euro:401_item_WARW7BI3M72EQNWU2CBW4U6QR2ZCBJGV",
+    "score": 0.3301
+   },
+   {
+    "id": "wellcome:fghqtfau",
+    "score": 0.3204
+   },
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2986
+   },
+   {
+    "id": "wellcome:qtjcec4b",
+    "score": 0.294
+   },
+   {
+    "id": "wellcome:zuwmf9nc",
+    "score": 0.2924
+   },
+   {
+    "id": "rijks:RP-P-1915-1510",
+    "score": 0.291
+   },
+   {
+    "id": "wellcome:s9zggb2c",
+    "score": 0.2909
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "wellcome:gvbq6xzk",
+    "score": 0.377
+   },
+   {
+    "id": "wellcome:rdv2ynre",
+    "score": 0.3603
+   },
+   {
+    "id": "wellcome:d7f9wz7c",
+    "score": 0.3477
+   },
+   {
+    "id": "euro:401_item_WARW7BI3M72EQNWU2CBW4U6QR2ZCBJGV",
+    "score": 0.3304
+   },
+   {
+    "id": "wellcome:fghqtfau",
+    "score": 0.3211
+   },
+   {
+    "id": "wellcome:qtjcec4b",
+    "score": 0.3056
+   },
+   {
+    "id": "wellcome:zuwmf9nc",
+    "score": 0.3031
+   },
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2989
+   },
+   {
+    "id": "rijks:RP-P-1915-1510",
+    "score": 0.2989
+   },
+   {
+    "id": "loc:93515950",
+    "score": 0.2965
+   }
+  ],
+  "en": [
+   {
+    "id": "wellcome:gvbq6xzk",
+    "score": 0.3544
+   },
+   {
+    "id": "wellcome:rdv2ynre",
+    "score": 0.3456
+   },
+   {
+    "id": "wellcome:d7f9wz7c",
+    "score": 0.3424
+   },
+   {
+    "id": "euro:401_item_WARW7BI3M72EQNWU2CBW4U6QR2ZCBJGV",
+    "score": 0.3307
+   },
+   {
+    "id": "wellcome:s9zggb2c",
+    "score": 0.2989
+   },
+   {
+    "id": "wellcome:fghqtfau",
+    "score": 0.292
+   },
+   {
+    "id": "wellcome:zuwmf9nc",
+    "score": 0.2875
+   },
+   {
+    "id": "loc:93515950",
+    "score": 0.2818
+   },
+   {
+    "id": "commons:172285920",
+    "score": 0.2759
+   },
+   {
+    "id": "wellcome:y39awg6z",
+    "score": 0.2751
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.818,
+   "zh_tw__en": 0.538
+  }
+ },
+ "q11_theatre": {
+  "zh_tw": [
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.3633
+   },
+   {
+    "id": "loc:98517503",
+    "score": 0.3552
+   },
+   {
+    "id": "pm:76275",
+    "score": 0.3524
+   },
+   {
+    "id": "pm:169920",
+    "score": 0.3463
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.344
+   },
+   {
+    "id": "commons:192295652",
+    "score": 0.3417
+   },
+   {
+    "id": "rijks:RP-P-OB-18.146",
+    "score": 0.3402
+   },
+   {
+    "id": "rijks:RP-P-RMA5362",
+    "score": 0.3355
+   },
+   {
+    "id": "wellcome:h3aew45u",
+    "score": 0.3354
+   },
+   {
+    "id": "pm:91907",
+    "score": 0.3339
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.355
+   },
+   {
+    "id": "loc:98517503",
+    "score": 0.3546
+   },
+   {
+    "id": "pm:169920",
+    "score": 0.3411
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3402
+   },
+   {
+    "id": "pm:76275",
+    "score": 0.3358
+   },
+   {
+    "id": "rijks:RP-P-RMA2966",
+    "score": 0.3325
+   },
+   {
+    "id": "pm:91907",
+    "score": 0.3321
+   },
+   {
+    "id": "wellcome:bn4nhn2c",
+    "score": 0.3294
+   },
+   {
+    "id": "wellcome:ur8b3w4x",
+    "score": 0.3285
+   },
+   {
+    "id": "commons:192295652",
+    "score": 0.3272
+   }
+  ],
+  "en": [
+   {
+    "id": "loc:98517503",
+    "score": 0.356
+   },
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.3427
+   },
+   {
+    "id": "commons:134587243",
+    "score": 0.3371
+   },
+   {
+    "id": "rijks:RP-P-RMA0818",
+    "score": 0.3328
+   },
+   {
+    "id": "wellcome:ts5xvvcz",
+    "score": 0.3315
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3308
+   },
+   {
+    "id": "wellcome:tc5vgymk",
+    "score": 0.3291
+   },
+   {
+    "id": "pm:815987",
+    "score": 0.3275
+   },
+   {
+    "id": "wellcome:ct7d53s2",
+    "score": 0.3275
+   },
+   {
+    "id": "wellcome:bn4nhn2c",
+    "score": 0.3272
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.538,
+   "zh_tw__en": 0.176
+  }
+ },
+ "q12_geometric": {
+  "zh_tw": [
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3443
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3305
+   },
+   {
+    "id": "loc:92517367",
+    "score": 0.3267
+   },
+   {
+    "id": "loc:2002708888",
+    "score": 0.3184
+   },
+   {
+    "id": "rijks:RP-P-RMA0877",
+    "score": 0.3172
+   },
+   {
+    "id": "rijks:RP-P-RMA4899",
+    "score": 0.3072
+   },
+   {
+    "id": "rijks:RP-P-RMA4817",
+    "score": 0.3035
+   },
+   {
+    "id": "rijks:RP-P-1986-442N",
+    "score": 0.3016
+   },
+   {
+    "id": "rijks:RP-P-RMA2029",
+    "score": 0.2993
+   },
+   {
+    "id": "rijks:RP-P-RMA0272",
+    "score": 0.299
+   }
+  ],
+  "zh_cn": [
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3393
+   },
+   {
+    "id": "loc:92517367",
+    "score": 0.3236
+   },
+   {
+    "id": "loc:2002708888",
+    "score": 0.3225
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3221
+   },
+   {
+    "id": "rijks:RP-P-RMA0877",
+    "score": 0.3171
+   },
+   {
+    "id": "rijks:RP-P-RMA4817",
+    "score": 0.3083
+   },
+   {
+    "id": "rijks:RP-P-1986-442N",
+    "score": 0.3015
+   },
+   {
+    "id": "rijks:RP-P-OB-100.903",
+    "score": 0.3014
+   },
+   {
+    "id": "rijks:RP-P-RMA4899",
+    "score": 0.2988
+   },
+   {
+    "id": "rijks:RP-P-OB-20.425",
+    "score": 0.2918
+   }
+  ],
+  "en": [
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3715
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3566
+   },
+   {
+    "id": "rijks:RP-P-RMA0877",
+    "score": 0.3395
+   },
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3339
+   },
+   {
+    "id": "rijks:RP-P-OB-100.903",
+    "score": 0.3323
+   },
+   {
+    "id": "wellcome:zuezv8bt",
+    "score": 0.3319
+   },
+   {
+    "id": "rijks:RP-P-RMA4817",
+    "score": 0.3263
+   },
+   {
+    "id": "rijks:RP-P-RMA5308",
+    "score": 0.3259
+   },
+   {
+    "id": "loc:92517367",
+    "score": 0.3254
+   },
+   {
+    "id": "rijks:RP-P-OB-20.425",
+    "score": 0.3215
+   }
+  ],
+  "overlap": {
+   "zh_tw__zh_cn": 0.667,
+   "zh_tw__en": 0.333
+  }
+ }
+}

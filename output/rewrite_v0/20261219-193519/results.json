@@ -1,0 +1,1682 @@
+{
+ "q01_lecture": {
+  "zh_tw": "有質感但不要太嚴肅的講座海報",
+  "rewrite": {
+   "text": "Poster with warm muted palette, textured paper grain, elegant serif typography, playful hand-drawn illustration accents, generous whitespace, balanced asymmetric layout, for a lecture event",
+   "seconds": 1.34,
+   "usage": {
+    "input_tokens": 502,
+    "output_tokens": 66
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.2695
+   },
+   {
+    "id": "commons:106372704",
+    "score": 0.2611
+   },
+   {
+    "id": "si:ld1-1790673087787-1790673098031-0",
+    "score": 0.257
+   },
+   {
+    "id": "rijks:RP-P-OB-101.316",
+    "score": 0.255
+   },
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.2516
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.2495
+   },
+   {
+    "id": "rijks:RP-P-RMA4900",
+    "score": 0.2493
+   },
+   {
+    "id": "rijks:RP-P-RMA5785",
+    "score": 0.248
+   },
+   {
+    "id": "jps:hdm-3997",
+    "score": 0.2472
+   },
+   {
+    "id": "euro:401_item_QRKHPRXMN3O4S45M2JZPZC27CUEDHZSF",
+    "score": 0.2469
+   }
+  ],
+  "改寫": [
+   {
+    "id": "rijks:RP-P-RMA1353",
+    "score": 0.3274
+   },
+   {
+    "id": "rijks:RP-P-OB-20.494",
+    "score": 0.3184
+   },
+   {
+    "id": "pm:93868",
+    "score": 0.312
+   },
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3111
+   },
+   {
+    "id": "euro:91608_SMVK_VKM_objekt_2819653",
+    "score": 0.3047
+   },
+   {
+    "id": "rijks:RP-P-OB-101.418",
+    "score": 0.3046
+   },
+   {
+    "id": "rijks:RP-P-OB-100.739",
+    "score": 0.3046
+   },
+   {
+    "id": "rijks:RP-P-RMA5465",
+    "score": 0.3016
+   },
+   {
+    "id": "rijks:RP-P-RMA5463",
+    "score": 0.3012
+   },
+   {
+    "id": "rijks:RP-P-RMA1981",
+    "score": 0.3006
+   }
+  ],
+  "合併": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3148
+   },
+   {
+    "id": "si:ld1-1790673087787-1790673098031-0",
+    "score": 0.2986
+   },
+   {
+    "id": "rijks:RP-P-RMA4900",
+    "score": 0.2975
+   },
+   {
+    "id": "rijks:RP-P-OB-100.739",
+    "score": 0.2929
+   },
+   {
+    "id": "rijks:RP-P-OB-101.316",
+    "score": 0.2886
+   },
+   {
+    "id": "rijks:RP-P-OB-20.494",
+    "score": 0.2845
+   },
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.2838
+   },
+   {
+    "id": "rijks:RP-P-OB-101.418",
+    "score": 0.2831
+   },
+   {
+    "id": "rijks:RP-P-RMA1353",
+    "score": 0.2829
+   },
+   {
+    "id": "si:ld1-1658220228681-1658220241688-0",
+    "score": 0.2825
+   }
+  ],
+  "overlap_orig_rewrite": 0.053
+ },
+ "q02_bauhaus": {
+  "zh_tw": "包浩斯風格的音樂會海報",
+  "rewrite": {
+   "text": "Bauhaus style poster with bold geometric shapes, primary colors red yellow blue, sans-serif typography, asymmetric grid layout, concert poster",
+   "seconds": 0.9,
+   "usage": {
+    "input_tokens": 499,
+    "output_tokens": 54
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3253
+   },
+   {
+    "id": "pm:91907",
+    "score": 0.3252
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743533-1",
+    "score": 0.3152
+   },
+   {
+    "id": "rijks:RP-P-RMA5493",
+    "score": 0.3054
+   },
+   {
+    "id": "commons:175640036",
+    "score": 0.2979
+   },
+   {
+    "id": "commons:201996662",
+    "score": 0.2958
+   },
+   {
+    "id": "rijks:RP-P-RMA2029",
+    "score": 0.2949
+   },
+   {
+    "id": "pm:76153",
+    "score": 0.2945
+   },
+   {
+    "id": "rijks:RP-P-OB-100.330",
+    "score": 0.2937
+   },
+   {
+    "id": "rijks:RP-P-OB-18.240",
+    "score": 0.2927
+   }
+  ],
+  "改寫": [
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3843
+   },
+   {
+    "id": "rijks:RP-P-RMA5303",
+    "score": 0.3792
+   },
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3723
+   },
+   {
+    "id": "rijks:RP-P-RMA1353",
+    "score": 0.3596
+   },
+   {
+    "id": "rijks:RP-P-RMA1905",
+    "score": 0.3561
+   },
+   {
+    "id": "rijks:RP-P-RMA1398",
+    "score": 0.3486
+   },
+   {
+    "id": "commons:145159590",
+    "score": 0.3468
+   },
+   {
+    "id": "rijks:RP-P-RMA0356",
+    "score": 0.3463
+   },
+   {
+    "id": "rijks:RP-P-OB-18.063",
+    "score": 0.3458
+   },
+   {
+    "id": "rijks:RP-P-RMA0800",
+    "score": 0.3455
+   }
+  ],
+  "合併": [
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3554
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3518
+   },
+   {
+    "id": "rijks:RP-P-RMA5303",
+    "score": 0.3463
+   },
+   {
+    "id": "rijks:RP-P-RMA1905",
+    "score": 0.3449
+   },
+   {
+    "id": "rijks:RP-P-RMA2029",
+    "score": 0.3419
+   },
+   {
+    "id": "commons:175640036",
+    "score": 0.3345
+   },
+   {
+    "id": "rijks:RP-P-RMA0356",
+    "score": 0.3326
+   },
+   {
+    "id": "rijks:RP-P-RMA0800",
+    "score": 0.3312
+   },
+   {
+    "id": "pm:91907",
+    "score": 0.3308
+   },
+   {
+    "id": "rijks:RP-P-RMA1353",
+    "score": 0.329
+   }
+  ],
+  "overlap_orig_rewrite": 0.0
+ },
+ "q03_swiss": {
+  "zh_tw": "格線整齊、無襯線字、大量留白的展覽海報",
+  "rewrite": {
+   "text": "Swiss Style exhibition poster with strict grid layout, sans-serif typography, generous white space, asymmetric clean composition",
+   "seconds": 0.91,
+   "usage": {
+    "input_tokens": 507,
+    "output_tokens": 44
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "rijks:RP-P-OB-100.275",
+    "score": 0.342
+   },
+   {
+    "id": "commons:193431759",
+    "score": 0.3318
+   },
+   {
+    "id": "commons:193431753",
+    "score": 0.3257
+   },
+   {
+    "id": "rijks:RP-P-RMA4972",
+    "score": 0.3232
+   },
+   {
+    "id": "rijks:RP-P-OB-101.418",
+    "score": 0.322
+   },
+   {
+    "id": "rijks:RP-P-RMA0869B",
+    "score": 0.3215
+   },
+   {
+    "id": "rijks:RP-P-RMA4899",
+    "score": 0.321
+   },
+   {
+    "id": "euro:901_nbm_objekt_810792",
+    "score": 0.3194
+   },
+   {
+    "id": "rijks:RP-P-2014-47",
+    "score": 0.3192
+   },
+   {
+    "id": "rijks:RP-P-OB-101.398",
+    "score": 0.3176
+   }
+  ],
+  "改寫": [
+   {
+    "id": "commons:99385658",
+    "score": 0.3663
+   },
+   {
+    "id": "wellcome:vjgvks97",
+    "score": 0.3571
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3571
+   },
+   {
+    "id": "rijks:RP-P-OB-101.418",
+    "score": 0.3376
+   },
+   {
+    "id": "rijks:RP-P-RMA0867",
+    "score": 0.3358
+   },
+   {
+    "id": "rijks:RP-P-RMA1698",
+    "score": 0.3357
+   },
+   {
+    "id": "commons:152025139",
+    "score": 0.3319
+   },
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3318
+   },
+   {
+    "id": "commons:121714109",
+    "score": 0.3312
+   },
+   {
+    "id": "rijks:RP-P-RMA4899",
+    "score": 0.3275
+   }
+  ],
+  "合併": [
+   {
+    "id": "commons:99385658",
+    "score": 0.3626
+   },
+   {
+    "id": "rijks:RP-P-OB-100.275",
+    "score": 0.3612
+   },
+   {
+    "id": "rijks:RP-P-OB-101.418",
+    "score": 0.358
+   },
+   {
+    "id": "rijks:RP-P-RMA4899",
+    "score": 0.352
+   },
+   {
+    "id": "rijks:RP-P-RMA0867",
+    "score": 0.3498
+   },
+   {
+    "id": "si:ld1-1790673087787-1790673098031-0",
+    "score": 0.345
+   },
+   {
+    "id": "rijks:RP-P-RMA0869B",
+    "score": 0.3445
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3428
+   },
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3403
+   },
+   {
+    "id": "rijks:RP-P-RMA5257",
+    "score": 0.34
+   }
+  ],
+  "overlap_orig_rewrite": 0.111
+ },
+ "q04_artnouveau": {
+  "zh_tw": "新藝術風格、有花卉裝飾和曲線的海報",
+  "rewrite": {
+   "text": "Art Nouveau poster with ornate floral ornamentation, flowing sinuous curves, whiplash lines, decorative borders, stylized botanical illustration, elegant hand-lettered typography, muted earthy colors",
+   "seconds": 1.83,
+   "usage": {
+    "input_tokens": 507,
+    "output_tokens": 126
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "met:339108",
+    "score": 0.3513
+   },
+   {
+    "id": "commons:121714109",
+    "score": 0.3512
+   },
+   {
+    "id": "rijks:RP-P-RMA2933",
+    "score": 0.3432
+   },
+   {
+    "id": "met:339587",
+    "score": 0.3428
+   },
+   {
+    "id": "commons:6347814",
+    "score": 0.3413
+   },
+   {
+    "id": "rijks:RP-P-1913-538",
+    "score": 0.3398
+   },
+   {
+    "id": "wellcome:s4m7sfr9",
+    "score": 0.3356
+   },
+   {
+    "id": "commons:38748185",
+    "score": 0.3332
+   },
+   {
+    "id": "rijks:RP-P-RMA2020",
+    "score": 0.3308
+   },
+   {
+    "id": "wellcome:w3tfzzau",
+    "score": 0.3307
+   }
+  ],
+  "改寫": [
+   {
+    "id": "commons:58880574",
+    "score": 0.3787
+   },
+   {
+    "id": "commons:32419249",
+    "score": 0.3745
+   },
+   {
+    "id": "rijks:RP-P-RMA2933",
+    "score": 0.3723
+   },
+   {
+    "id": "commons:120127985",
+    "score": 0.3673
+   },
+   {
+    "id": "commons:6347814",
+    "score": 0.3658
+   },
+   {
+    "id": "met:339587",
+    "score": 0.3567
+   },
+   {
+    "id": "commons:164283713",
+    "score": 0.3521
+   },
+   {
+    "id": "commons:38748185",
+    "score": 0.352
+   },
+   {
+    "id": "met:339460",
+    "score": 0.3476
+   },
+   {
+    "id": "wellcome:w3tfzzau",
+    "score": 0.3472
+   }
+  ],
+  "合併": [
+   {
+    "id": "rijks:RP-P-RMA2933",
+    "score": 0.379
+   },
+   {
+    "id": "commons:6347814",
+    "score": 0.3745
+   },
+   {
+    "id": "met:339587",
+    "score": 0.3704
+   },
+   {
+    "id": "commons:32419249",
+    "score": 0.3681
+   },
+   {
+    "id": "commons:58880574",
+    "score": 0.3677
+   },
+   {
+    "id": "met:339108",
+    "score": 0.3643
+   },
+   {
+    "id": "commons:38748185",
+    "score": 0.3629
+   },
+   {
+    "id": "rijks:RP-P-1913-538",
+    "score": 0.3595
+   },
+   {
+    "id": "wellcome:w3tfzzau",
+    "score": 0.359
+   },
+   {
+    "id": "commons:164283713",
+    "score": 0.3565
+   }
+  ],
+  "overlap_orig_rewrite": 0.333
+ },
+ "q05_travel": {
+  "zh_tw": "復古暖色調的旅遊海報，有風景",
+  "rewrite": {
+   "text": "Vintage travel poster with warm orange and ochre tones, illustrated scenic landscape, flat color areas, bold retro lettering, faded printed texture",
+   "seconds": 1.21,
+   "usage": {
+    "input_tokens": 502,
+    "output_tokens": 53
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "loc:2001696163",
+    "score": 0.3609
+   },
+   {
+    "id": "loc:98518608",
+    "score": 0.3483
+   },
+   {
+    "id": "loc:94504463",
+    "score": 0.3457
+   },
+   {
+    "id": "loc:2007676134",
+    "score": 0.3354
+   },
+   {
+    "id": "loc:2007676130",
+    "score": 0.3329
+   },
+   {
+    "id": "loc:98518516",
+    "score": 0.3322
+   },
+   {
+    "id": "loc:96503125",
+    "score": 0.3296
+   },
+   {
+    "id": "rijks:RP-P-OB-100.437",
+    "score": 0.3286
+   },
+   {
+    "id": "loc:98518589",
+    "score": 0.328
+   },
+   {
+    "id": "loc:2007676132",
+    "score": 0.3274
+   }
+  ],
+  "改寫": [
+   {
+    "id": "loc:2001696163",
+    "score": 0.3811
+   },
+   {
+    "id": "loc:94504463",
+    "score": 0.3595
+   },
+   {
+    "id": "loc:2007676132",
+    "score": 0.3493
+   },
+   {
+    "id": "loc:95503085",
+    "score": 0.3485
+   },
+   {
+    "id": "loc:2007676134",
+    "score": 0.3478
+   },
+   {
+    "id": "loc:96525136",
+    "score": 0.3473
+   },
+   {
+    "id": "loc:98516742",
+    "score": 0.3414
+   },
+   {
+    "id": "loc:98518516",
+    "score": 0.34
+   },
+   {
+    "id": "loc:98518608",
+    "score": 0.3396
+   },
+   {
+    "id": "rijks:RP-P-RMA5096",
+    "score": 0.3383
+   }
+  ],
+  "合併": [
+   {
+    "id": "loc:2001696163",
+    "score": 0.3852
+   },
+   {
+    "id": "loc:94504463",
+    "score": 0.3661
+   },
+   {
+    "id": "loc:98518608",
+    "score": 0.3571
+   },
+   {
+    "id": "loc:2007676134",
+    "score": 0.3547
+   },
+   {
+    "id": "loc:2007676132",
+    "score": 0.3513
+   },
+   {
+    "id": "loc:95503085",
+    "score": 0.3491
+   },
+   {
+    "id": "loc:98518516",
+    "score": 0.349
+   },
+   {
+    "id": "loc:2007676130",
+    "score": 0.3445
+   },
+   {
+    "id": "loc:96525136",
+    "score": 0.3433
+   },
+   {
+    "id": "rijks:RP-P-OB-100.437",
+    "score": 0.3431
+   }
+  ],
+  "overlap_orig_rewrite": 0.429
+ },
+ "q06_bigtype": {
+  "zh_tw": "字很大、顏色很少的宣傳海報",
+  "rewrite": {
+   "text": "Bold typographic poster with oversized sans-serif lettering dominating the layout, limited two-color palette, flat solid colors, minimal graphic elements, promotional design",
+   "seconds": 1.02,
+   "usage": {
+    "input_tokens": 501,
+    "output_tokens": 57
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3424
+   },
+   {
+    "id": "wellcome:rg85z2bm",
+    "score": 0.3229
+   },
+   {
+    "id": "wellcome:gwnsyq8v",
+    "score": 0.3201
+   },
+   {
+    "id": "wellcome:qgqhtntm",
+    "score": 0.3178
+   },
+   {
+    "id": "commons:74627772",
+    "score": 0.3169
+   },
+   {
+    "id": "loc:2002708879",
+    "score": 0.3142
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3142
+   },
+   {
+    "id": "wellcome:pnrghph6",
+    "score": 0.3126
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398745222-1",
+    "score": 0.3122
+   },
+   {
+    "id": "wellcome:d755awrx",
+    "score": 0.312
+   }
+  ],
+  "改寫": [
+   {
+    "id": "si:ld1-1643398738600-1643398745222-1",
+    "score": 0.3465
+   },
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3394
+   },
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3288
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3259
+   },
+   {
+    "id": "wellcome:b24kdrhp",
+    "score": 0.3187
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743533-1",
+    "score": 0.3157
+   },
+   {
+    "id": "pm:170041",
+    "score": 0.3152
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743164-0",
+    "score": 0.3144
+   },
+   {
+    "id": "rijks:RP-P-OB-20.494",
+    "score": 0.314
+   },
+   {
+    "id": "wellcome:fhegbqnc",
+    "score": 0.3134
+   }
+  ],
+  "合併": [
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3605
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398745222-1",
+    "score": 0.3483
+   },
+   {
+    "id": "si:ld1-1752234252019-1752234266759-0",
+    "score": 0.3318
+   },
+   {
+    "id": "wellcome:rg85z2bm",
+    "score": 0.3285
+   },
+   {
+    "id": "pm:170041",
+    "score": 0.3273
+   },
+   {
+    "id": "wellcome:qgqhtntm",
+    "score": 0.3255
+   },
+   {
+    "id": "wellcome:b24kdrhp",
+    "score": 0.3236
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3218
+   },
+   {
+    "id": "commons:74627772",
+    "score": 0.3206
+   },
+   {
+    "id": "wellcome:veztqmru",
+    "score": 0.3201
+   }
+  ],
+  "overlap_orig_rewrite": 0.111
+ },
+ "q07_photo": {
+  "zh_tw": "以黑白照片為主的海報",
+  "rewrite": {
+   "text": "Poster dominated by a large black-and-white photograph, high-contrast monochrome tones, minimal typography, photographic main visual with grayscale imagery filling the layout",
+   "seconds": 1.68,
+   "usage": {
+    "input_tokens": 496,
+    "output_tokens": 99
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3224
+   },
+   {
+    "id": "si:ld1-1665132790560-1665132802002-0",
+    "score": 0.3162
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3119
+   },
+   {
+    "id": "loc:96510383",
+    "score": 0.3109
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398746490-0",
+    "score": 0.3054
+   },
+   {
+    "id": "commons:192295655",
+    "score": 0.3032
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743533-1",
+    "score": 0.3004
+   },
+   {
+    "id": "commons:175617685",
+    "score": 0.2947
+   },
+   {
+    "id": "loc:2003663190",
+    "score": 0.2906
+   },
+   {
+    "id": "euro:750_item_PWOYXRJLPDEIURSZM6UYKP7IS3V7VWRZ",
+    "score": 0.2901
+   }
+  ],
+  "改寫": [
+   {
+    "id": "commons:175622090",
+    "score": 0.3446
+   },
+   {
+    "id": "rijks:RP-P-RMA5362",
+    "score": 0.3431
+   },
+   {
+    "id": "rijks:RP-P-OB-101.882",
+    "score": 0.3399
+   },
+   {
+    "id": "commons:192295655",
+    "score": 0.335
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3333
+   },
+   {
+    "id": "loc:96510383",
+    "score": 0.3292
+   },
+   {
+    "id": "wellcome:apq843nu",
+    "score": 0.3289
+   },
+   {
+    "id": "rijks:RP-P-RMA0350",
+    "score": 0.3284
+   },
+   {
+    "id": "rijks:RP-P-OB-100.973",
+    "score": 0.3276
+   },
+   {
+    "id": "rijks:RP-P-OB-100.313",
+    "score": 0.3262
+   }
+  ],
+  "合併": [
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3384
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398752400-1",
+    "score": 0.3375
+   },
+   {
+    "id": "loc:96510383",
+    "score": 0.3357
+   },
+   {
+    "id": "commons:192295655",
+    "score": 0.3348
+   },
+   {
+    "id": "rijks:RP-P-RMA5362",
+    "score": 0.3314
+   },
+   {
+    "id": "commons:175622090",
+    "score": 0.3299
+   },
+   {
+    "id": "si:ld1-1665132790560-1665132802002-0",
+    "score": 0.3259
+   },
+   {
+    "id": "si:ld1-1790673087787-1790673098031-0",
+    "score": 0.3223
+   },
+   {
+    "id": "euro:750_item_PWOYXRJLPDEIURSZM6UYKP7IS3V7VWRZ",
+    "score": 0.322
+   },
+   {
+    "id": "si:ld1-1643398738600-1643398743533-1",
+    "score": 0.3216
+   }
+  ],
+  "overlap_orig_rewrite": 0.176
+ },
+ "q08_children": {
+  "zh_tw": "手繪插畫、活潑可愛、給小朋友的活動海報",
+  "rewrite": {
+   "text": "Poster with hand-drawn cartoon illustrations of cute round-faced characters, bright cheerful colors, bouncy rounded hand-lettering, playful scattered layout, for a children's event",
+   "seconds": 3.27,
+   "usage": {
+    "input_tokens": 509,
+    "output_tokens": 278
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2914
+   },
+   {
+    "id": "loc:2015646521",
+    "score": 0.2908
+   },
+   {
+    "id": "euro:401_item_U2PY3NYC2A26BFI3AGBI2GKQVXII3ZAQ",
+    "score": 0.2752
+   },
+   {
+    "id": "rijks:RP-P-RMA4179",
+    "score": 0.2704
+   },
+   {
+    "id": "euro:91619_SMVK_EM_objekt_1507885",
+    "score": 0.2671
+   },
+   {
+    "id": "pm:76096",
+    "score": 0.2658
+   },
+   {
+    "id": "pm:799518",
+    "score": 0.2658
+   },
+   {
+    "id": "rijks:RP-P-RMA4686",
+    "score": 0.2658
+   },
+   {
+    "id": "rijks:RP-P-RMA4997",
+    "score": 0.263
+   },
+   {
+    "id": "pm:170016",
+    "score": 0.2629
+   }
+  ],
+  "改寫": [
+   {
+    "id": "loc:2014646809",
+    "score": 0.2842
+   },
+   {
+    "id": "pm:170016",
+    "score": 0.2834
+   },
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2761
+   },
+   {
+    "id": "rijks:RP-P-1913-463",
+    "score": 0.2754
+   },
+   {
+    "id": "rijks:RP-P-RMA4686",
+    "score": 0.2743
+   },
+   {
+    "id": "pm:78398",
+    "score": 0.2727
+   },
+   {
+    "id": "loc:2014650106",
+    "score": 0.2722
+   },
+   {
+    "id": "wellcome:kdz24a6r",
+    "score": 0.269
+   },
+   {
+    "id": "pm:799536",
+    "score": 0.2689
+   },
+   {
+    "id": "euro:401_item_IAXNXM277O4MTFLBYGMDOEB6VCYZNBTF",
+    "score": 0.2685
+   }
+  ],
+  "合併": [
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.3
+   },
+   {
+    "id": "pm:170016",
+    "score": 0.2888
+   },
+   {
+    "id": "loc:2014646809",
+    "score": 0.2886
+   },
+   {
+    "id": "loc:2015646521",
+    "score": 0.2871
+   },
+   {
+    "id": "rijks:RP-P-RMA4686",
+    "score": 0.2855
+   },
+   {
+    "id": "euro:401_item_U2PY3NYC2A26BFI3AGBI2GKQVXII3ZAQ",
+    "score": 0.2846
+   },
+   {
+    "id": "loc:2014650106",
+    "score": 0.282
+   },
+   {
+    "id": "pm:799518",
+    "score": 0.2803
+   },
+   {
+    "id": "rijks:RP-P-RMA4179",
+    "score": 0.2775
+   },
+   {
+    "id": "euro:401_item_IAXNXM277O4MTFLBYGMDOEB6VCYZNBTF",
+    "score": 0.27
+   }
+  ],
+  "overlap_orig_rewrite": 0.176
+ },
+ "q09_japan": {
+  "zh_tw": "日本風格的海報，有漢字直書",
+  "rewrite": {
+   "text": "Japanese-style poster with vertical kanji typography arranged in columns, traditional Japanese graphic design layout, bold calligraphic characters, asymmetrical composition with generous negative space",
+   "seconds": 1.34,
+   "usage": {
+    "input_tokens": 499,
+    "output_tokens": 64
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "euro:2021648_resource_document_collectiegelderland_LCSI5YOKAJHI43RVI4GGF6CDB2SLFM7TJCIKAUKKGSUUO56IZC5A",
+    "score": 0.3477
+   },
+   {
+    "id": "jps:bunka-233288",
+    "score": 0.3427
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.3408
+   },
+   {
+    "id": "jps:hdm-3997",
+    "score": 0.3401
+   },
+   {
+    "id": "jps:bunka-455019",
+    "score": 0.3385
+   },
+   {
+    "id": "jps:bunka-380444",
+    "score": 0.3339
+   },
+   {
+    "id": "jps:Koubun_das-35000591",
+    "score": 0.3335
+   },
+   {
+    "id": "jps:Koubun_das-35000590",
+    "score": 0.3296
+   },
+   {
+    "id": "commons:175828830",
+    "score": 0.3244
+   },
+   {
+    "id": "jps:ocm_osaka-138",
+    "score": 0.3169
+   }
+  ],
+  "改寫": [
+   {
+    "id": "jps:Koubun_das-35000591",
+    "score": 0.3603
+   },
+   {
+    "id": "jps:bunka-447473",
+    "score": 0.3505
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.3368
+   },
+   {
+    "id": "jps:bunka-380444",
+    "score": 0.335
+   },
+   {
+    "id": "jps:bunka-596112",
+    "score": 0.3327
+   },
+   {
+    "id": "jps:ocm_osaka-138",
+    "score": 0.3326
+   },
+   {
+    "id": "jps:bunka-615530",
+    "score": 0.3286
+   },
+   {
+    "id": "jps:Koubun_das-35000590",
+    "score": 0.3275
+   },
+   {
+    "id": "jps:bunka-455009",
+    "score": 0.3265
+   },
+   {
+    "id": "commons:132405398",
+    "score": 0.3244
+   }
+  ],
+  "合併": [
+   {
+    "id": "jps:Koubun_das-35000591",
+    "score": 0.3645
+   },
+   {
+    "id": "jps:ojiya_dna-07_011_00453",
+    "score": 0.356
+   },
+   {
+    "id": "jps:bunka-380444",
+    "score": 0.3515
+   },
+   {
+    "id": "jps:bunka-455019",
+    "score": 0.3472
+   },
+   {
+    "id": "jps:hdm-3997",
+    "score": 0.3468
+   },
+   {
+    "id": "jps:bunka-447473",
+    "score": 0.3457
+   },
+   {
+    "id": "jps:Koubun_das-35000590",
+    "score": 0.3452
+   },
+   {
+    "id": "euro:2021648_resource_document_collectiegelderland_LCSI5YOKAJHI43RVI4GGF6CDB2SLFM7TJCIKAUKKGSUUO56IZC5A",
+    "score": 0.3435
+   },
+   {
+    "id": "jps:bunka-233288",
+    "score": 0.3416
+   },
+   {
+    "id": "jps:ocm_osaka-138",
+    "score": 0.3413
+   }
+  ],
+  "overlap_orig_rewrite": 0.333
+ },
+ "q10_health": {
+  "zh_tw": "衛生宣導海報，提醒大家洗手",
+  "rewrite": {
+   "text": "Public health poster with flat friendly illustration of hands washing under running water with soap bubbles, bright clean blue and white colors, bold simple text, hygiene awareness campaign",
+   "seconds": 1.31,
+   "usage": {
+    "input_tokens": 502,
+    "output_tokens": 59
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "wellcome:gvbq6xzk",
+    "score": 0.3657
+   },
+   {
+    "id": "wellcome:rdv2ynre",
+    "score": 0.3505
+   },
+   {
+    "id": "wellcome:d7f9wz7c",
+    "score": 0.3357
+   },
+   {
+    "id": "euro:401_item_WARW7BI3M72EQNWU2CBW4U6QR2ZCBJGV",
+    "score": 0.3301
+   },
+   {
+    "id": "wellcome:fghqtfau",
+    "score": 0.3204
+   },
+   {
+    "id": "wellcome:k5vu2uxe",
+    "score": 0.2986
+   },
+   {
+    "id": "wellcome:qtjcec4b",
+    "score": 0.294
+   },
+   {
+    "id": "wellcome:zuwmf9nc",
+    "score": 0.2924
+   },
+   {
+    "id": "rijks:RP-P-1915-1510",
+    "score": 0.291
+   },
+   {
+    "id": "wellcome:s9zggb2c",
+    "score": 0.2909
+   }
+  ],
+  "改寫": [
+   {
+    "id": "wellcome:rdv2ynre",
+    "score": 0.3674
+   },
+   {
+    "id": "wellcome:gvbq6xzk",
+    "score": 0.3436
+   },
+   {
+    "id": "euro:401_item_WARW7BI3M72EQNWU2CBW4U6QR2ZCBJGV",
+    "score": 0.3338
+   },
+   {
+    "id": "wellcome:fghqtfau",
+    "score": 0.322
+   },
+   {
+    "id": "wellcome:d7f9wz7c",
+    "score": 0.2907
+   },
+   {
+    "id": "wellcome:s9zggb2c",
+    "score": 0.2803
+   },
+   {
+    "id": "wellcome:vjgvks97",
+    "score": 0.2687
+   },
+   {
+    "id": "rijks:RP-P-RMA4947",
+    "score": 0.2639
+   },
+   {
+    "id": "wellcome:sumqcqqf",
+    "score": 0.2613
+   },
+   {
+    "id": "commons:172285920",
+    "score": 0.2577
+   }
+  ],
+  "合併": [
+   {
+    "id": "wellcome:rdv2ynre",
+    "score": 0.3841
+   },
+   {
+    "id": "wellcome:gvbq6xzk",
+    "score": 0.3795
+   },
+   {
+    "id": "euro:401_item_WARW7BI3M72EQNWU2CBW4U6QR2ZCBJGV",
+    "score": 0.3552
+   },
+   {
+    "id": "wellcome:fghqtfau",
+    "score": 0.3437
+   },
+   {
+    "id": "wellcome:d7f9wz7c",
+    "score": 0.3351
+   },
+   {
+    "id": "wellcome:s9zggb2c",
+    "score": 0.3056
+   },
+   {
+    "id": "wellcome:sumqcqqf",
+    "score": 0.2941
+   },
+   {
+    "id": "commons:172285920",
+    "score": 0.2883
+   },
+   {
+    "id": "wellcome:x3eueqc7",
+    "score": 0.2856
+   },
+   {
+    "id": "rijks:RP-P-1915-1510",
+    "score": 0.2852
+   }
+  ],
+  "overlap_orig_rewrite": 0.429
+ },
+ "q11_theatre": {
+  "zh_tw": "劇場演出海報，一個人物的大頭像",
+  "rewrite": {
+   "text": "Poster with a large close-up portrait of a single person's face filling most of the frame, bold title text overlaid, theater performance poster",
+   "seconds": 2.06,
+   "usage": {
+    "input_tokens": 502,
+    "output_tokens": 147
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.3633
+   },
+   {
+    "id": "loc:98517503",
+    "score": 0.3552
+   },
+   {
+    "id": "pm:76275",
+    "score": 0.3524
+   },
+   {
+    "id": "pm:169920",
+    "score": 0.3463
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.344
+   },
+   {
+    "id": "commons:192295652",
+    "score": 0.3417
+   },
+   {
+    "id": "rijks:RP-P-OB-18.146",
+    "score": 0.3402
+   },
+   {
+    "id": "rijks:RP-P-RMA5362",
+    "score": 0.3355
+   },
+   {
+    "id": "wellcome:h3aew45u",
+    "score": 0.3354
+   },
+   {
+    "id": "pm:91907",
+    "score": 0.3339
+   }
+  ],
+  "改寫": [
+   {
+    "id": "rijks:RP-P-RMA5362",
+    "score": 0.3691
+   },
+   {
+    "id": "rijks:RP-P-RMA0818",
+    "score": 0.3676
+   },
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.3653
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3507
+   },
+   {
+    "id": "rijks:RP-P-RMA0346",
+    "score": 0.3437
+   },
+   {
+    "id": "commons:192295652",
+    "score": 0.3427
+   },
+   {
+    "id": "loc:98517503",
+    "score": 0.3417
+   },
+   {
+    "id": "euro:401_item_QRKHPRXMN3O4S45M2JZPZC27CUEDHZSF",
+    "score": 0.3405
+   },
+   {
+    "id": "rijks:RP-P-OB-100.339",
+    "score": 0.3381
+   },
+   {
+    "id": "rijks:RP-P-RMA5258",
+    "score": 0.3371
+   }
+  ],
+  "合併": [
+   {
+    "id": "euro:401_item_FP4EDPQWVE5T6QQ6NQ5MAA6BW776QROL",
+    "score": 0.3798
+   },
+   {
+    "id": "rijks:RP-P-RMA5362",
+    "score": 0.3674
+   },
+   {
+    "id": "loc:98517503",
+    "score": 0.3634
+   },
+   {
+    "id": "si:ld1-1662193806992-1662193824753-0",
+    "score": 0.3622
+   },
+   {
+    "id": "rijks:RP-P-RMA0818",
+    "score": 0.3593
+   },
+   {
+    "id": "commons:192295652",
+    "score": 0.3568
+   },
+   {
+    "id": "rijks:RP-P-RMA0346",
+    "score": 0.3492
+   },
+   {
+    "id": "pm:169920",
+    "score": 0.3481
+   },
+   {
+    "id": "rijks:RP-P-RMA5465",
+    "score": 0.346
+   },
+   {
+    "id": "pm:76275",
+    "score": 0.3459
+   }
+  ],
+  "overlap_orig_rewrite": 0.333
+ },
+ "q12_geometric": {
+  "zh_tw": "幾何圖形構成、紅黑兩色的海報",
+  "rewrite": {
+   "text": "Poster composed of bold geometric shapes, circles, triangles and diagonal bars in red and black on a plain background, with flat graphic composition and strong sans-serif typography",
+   "seconds": 2.14,
+   "usage": {
+    "input_tokens": 504,
+    "output_tokens": 163
+   },
+   "served_model": "claude-opus-5-5",
+   "error": null
+  },
+  "原句": [
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3443
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3305
+   },
+   {
+    "id": "loc:92517367",
+    "score": 0.3267
+   },
+   {
+    "id": "loc:2002708888",
+    "score": 0.3184
+   },
+   {
+    "id": "rijks:RP-P-RMA0877",
+    "score": 0.3172
+   },
+   {
+    "id": "rijks:RP-P-RMA4899",
+    "score": 0.3072
+   },
+   {
+    "id": "rijks:RP-P-RMA4817",
+    "score": 0.3035
+   },
+   {
+    "id": "rijks:RP-P-1986-442N",
+    "score": 0.3016
+   },
+   {
+    "id": "rijks:RP-P-RMA2029",
+    "score": 0.2993
+   },
+   {
+    "id": "rijks:RP-P-RMA0272",
+    "score": 0.299
+   }
+  ],
+  "改寫": [
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3819
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3784
+   },
+   {
+    "id": "wellcome:zuezv8bt",
+    "score": 0.335
+   },
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3323
+   },
+   {
+    "id": "rijks:RP-P-RMA0877",
+    "score": 0.3322
+   },
+   {
+    "id": "rijks:RP-P-RMA5308",
+    "score": 0.3315
+   },
+   {
+    "id": "commons:132817741",
+    "score": 0.3283
+   },
+   {
+    "id": "rijks:RP-P-RMA4817",
+    "score": 0.3268
+   },
+   {
+    "id": "rijks:RP-P-1986-442N",
+    "score": 0.3241
+   },
+   {
+    "id": "loc:92517367",
+    "score": 0.3236
+   }
+  ],
+  "合併": [
+   {
+    "id": "euro:401_item_JNN7U43UHDTNRTY4DC2VFULLAKILKAK2",
+    "score": 0.3859
+   },
+   {
+    "id": "rijks:RP-P-OB-20.407",
+    "score": 0.3767
+   },
+   {
+    "id": "loc:92517367",
+    "score": 0.3455
+   },
+   {
+    "id": "rijks:RP-P-RMA0877",
+    "score": 0.3451
+   },
+   {
+    "id": "wellcome:uxtp25je",
+    "score": 0.3354
+   },
+   {
+    "id": "rijks:RP-P-RMA4817",
+    "score": 0.3349
+   },
+   {
+    "id": "wellcome:zuezv8bt",
+    "score": 0.3344
+   },
+   {
+    "id": "rijks:RP-P-1986-442N",
+    "score": 0.3325
+   },
+   {
+    "id": "rijks:RP-P-RMA5308",
+    "score": 0.3254
+   },
+   {
+    "id": "rijks:RP-P-RMA4373",
+    "score": 0.323
+   }
+  ],
+  "overlap_orig_rewrite": 0.429
+ }
+}

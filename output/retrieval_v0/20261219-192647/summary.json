@@ -1,0 +1,70 @@
+{
+  "model": "jinaai/jina-clip-v2",
+  "model_revision": "e10d47f5691d0454a0fb5d13f46f2199b74cb436",
+  "code_revision": "39e6a55ae971b59bea6e44675d237c99762e7ee2",
+  "index_count": 2124,
+  "index_built_at_taipei": "2026-12-19 19:25:53",
+  "queries_version": "queries_v0",
+  "device": "mps",
+  "top_k": 10,
+  "run_at_taipei": "2026-12-19 19:26:47",
+  "query_encode_seconds": {
+    "median": 0.242,
+    "max": 0.363,
+    "n": 36
+  },
+  "overlap_median": {
+    "zh_tw__zh_cn": 0.667,
+    "zh_tw__en": 0.291
+  },
+  "overlap_by_query": {
+    "q01_lecture": {
+      "zh_tw__zh_cn": 0.429,
+      "zh_tw__en": 0.25
+    },
+    "q02_bauhaus": {
+      "zh_tw__zh_cn": 0.667,
+      "zh_tw__en": 0.111
+    },
+    "q03_swiss": {
+      "zh_tw__zh_cn": 0.667,
+      "zh_tw__en": 0.111
+    },
+    "q04_artnouveau": {
+      "zh_tw__zh_cn": 1.0,
+      "zh_tw__en": 0.25
+    },
+    "q05_travel": {
+      "zh_tw__zh_cn": 1.0,
+      "zh_tw__en": 0.538
+    },
+    "q06_bigtype": {
+      "zh_tw__zh_cn": 0.538,
+      "zh_tw__en": 0.111
+    },
+    "q07_photo": {
+      "zh_tw__zh_cn": 0.818,
+      "zh_tw__en": 0.333
+    },
+    "q08_children": {
+      "zh_tw__zh_cn": 0.667,
+      "zh_tw__en": 0.429
+    },
+    "q09_japan": {
+      "zh_tw__zh_cn": 0.818,
+      "zh_tw__en": 0.667
+    },
+    "q10_health": {
+      "zh_tw__zh_cn": 0.818,
+      "zh_tw__en": 0.538
+    },
+    "q11_theatre": {
+      "zh_tw__zh_cn": 0.538,
+      "zh_tw__en": 0.176
+    },
+    "q12_geometric": {
+      "zh_tw__zh_cn": 0.667,
+      "zh_tw__en": 0.333
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# 嵌入與檢索用的套件（src/embedding.py、src/build_embeddings.py、src/search_trial.py）。
+# 和 requirements.txt 分開：只抓資料或只做標註時不用裝這些（PyTorch 很大）。
+# 2026-12-19 在 macOS arm64、Python 3.12 實測可用的版本。
+# transformers 要用 4.x：jina-clip-v2 的模型程式在 transformers 5.27.1 載入失敗（找不到 clip_loss）。
+torch==2.16.0
+torchvision==0.29.2
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors==0.8.0
+einops==0.8.2
+timm==1.0.32
+numpy==2.5.5
+requests
+pillow>=10

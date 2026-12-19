@@ -1,0 +1,17 @@
+{
+  "_note": "嵌入檢索的試找題（第 0 版）。每題有繁體、簡體、英文三種寫法，用來看同一個意思換語言後結果差多少。題目取自 docs/service-design.md 的情境與語彙面向；沒有標準答案，結果要人眼看。",
+  "queries": [
+    {"id": "q01_lecture", "zh_tw": "有質感但不要太嚴肅的講座海報", "zh_cn": "有质感但不要太严肃的讲座海报", "en": "a refined but not too serious poster for a lecture"},
+    {"id": "q02_bauhaus", "zh_tw": "包浩斯風格的音樂會海報", "zh_cn": "包豪斯风格的音乐会海报", "en": "Bauhaus style concert poster"},
+    {"id": "q03_swiss", "zh_tw": "格線整齊、無襯線字、大量留白的展覽海報", "zh_cn": "网格整齐、无衬线字、大量留白的展览海报", "en": "exhibition poster with a strict grid, sans-serif type and lots of white space"},
+    {"id": "q04_artnouveau", "zh_tw": "新藝術風格、有花卉裝飾和曲線的海報", "zh_cn": "新艺术风格、有花卉装饰和曲线的海报", "en": "Art Nouveau poster with floral ornament and flowing curves"},
+    {"id": "q05_travel", "zh_tw": "復古暖色調的旅遊海報，有風景", "zh_cn": "复古暖色调的旅游海报，有风景", "en": "vintage travel poster in warm colours with a landscape"},
+    {"id": "q06_bigtype", "zh_tw": "字很大、顏色很少的宣傳海報", "zh_cn": "字很大、颜色很少的宣传海报", "en": "propaganda poster with very large type and few colours"},
+    {"id": "q07_photo", "zh_tw": "以黑白照片為主的海報", "zh_cn": "以黑白照片为主的海报", "en": "poster dominated by a black and white photograph"},
+    {"id": "q08_children", "zh_tw": "手繪插畫、活潑可愛、給小朋友的活動海報", "zh_cn": "手绘插画、活泼可爱、给小朋友的活动海报", "en": "playful hand-drawn illustrated poster for a children's event"},
+    {"id": "q09_japan", "zh_tw": "日本風格的海報，有漢字直書", "zh_cn": "日本风格的海报，有汉字竖排", "en": "Japanese style poster with vertical kanji text"},
+    {"id": "q10_health", "zh_tw": "衛生宣導海報，提醒大家洗手", "zh_cn": "卫生宣传海报，提醒大家洗手", "en": "public health poster reminding people to wash their hands"},
+    {"id": "q11_theatre", "zh_tw": "劇場演出海報，一個人物的大頭像", "zh_cn": "剧场演出海报，一个人物的大头像", "en": "theatre poster with a large portrait of a single figure"},
+    {"id": "q12_geometric", "zh_tw": "幾何圖形構成、紅黑兩色的海報", "zh_cn": "几何图形构成、红黑两色的海报", "en": "poster composed of geometric shapes in red and black"}
+  ]
+}
