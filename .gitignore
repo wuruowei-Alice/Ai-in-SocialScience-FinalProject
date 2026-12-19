@@ -50,3 +50,7 @@ node_modules/
 knowledge/
 docs/annotation-references.md
 docs/literature/
+
+# 試驗輸出裡的縮圖總表（含海報縮圖；圖片不進 git）與空跑的輸出
+output/**/sheets/
+output/*_dryrun/

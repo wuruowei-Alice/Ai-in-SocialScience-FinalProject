@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢索助理**（conversational visual reference retrieval assistant）。使用者用自然語言（可附參考圖）描述想找的視覺素材，chatbot 透過多輪追問、比較、修正，逐步找到合適的圖片或參考。
 
 - 期末報告：2026-12-21（W16）。簡報 5 張、少於 3 分鐘；demo 少於 2 分鐘。完整要求見 `docs/AISS115-期末chatbot-交接文件.md` 第 2 節。
-- 已決定：服務對象（不熟設計語彙的視覺製作者）、範圍（只做海報）、服務設計（見 `docs/service-design.md`）、demo 方式（Cloudflare Containers 為主、Quick Tunnel 備案，見 `docs/deployment-cloudflare.md`）。圖庫來源、API 組合、嵌入模型還沒決定；決定後記進 `docs/DECISIONS.md`，並更新本節。
+- 已決定：服務對象（不熟設計語彙的視覺製作者）、範圍（只做海報）、服務設計（見 `docs/service-design.md`）、demo 方式（Cloudflare Containers 為主、Quick Tunnel 備案，見 `docs/deployment-cloudflare.md`）、公開網址用密碼閘門保護（Worker 入口檢查通行密碼，2026-12-19 本機測試通過、**還沒部署到線上**，見同一份文件第 11 節）。圖庫來源（9 個開放來源，`docs/DECISIONS.md` 第 14–17 筆）與嵌入模型（jina-clip-v2，第 20 筆）已決定。對話與標註各用哪個 Claude 模型還沒決定；決定後記進 `docs/DECISIONS.md`，並更新本節。
 - **服務設計的主文件是 `docs/service-design.md`**（參考卡、三級設計語彙、追問順序、情境、demo 腳本、邊界）。
 - 服務要素、各參考網站能否當資料、開放圖庫、技術選擇與服務對象候選見 `docs/scoping-feasibility.md`（2026-12-14 查證）。
 - 相關研究與案例見 `docs/related-work.md`；課綱全文見 `docs/course/syllabus.md`（很長，用 grep 找需要的段落，不要整份讀進來；只在本機，不進 git）。
@@ -17,17 +17,19 @@ AISS115「AI 的社會科學應用」期末專案：**對話式視覺參考檢�
 | 路徑 | 用途 |
 |---|---|
 | `src/` | 所有程式（chatbot 後端、檢索、介面、測試腳本）。不要只在對話中跑一次性程式碼，要留在這裡 |
+| `src/deploy_test/` | 最小部署測試：Worker（`worker/index.ts`）→ Durable Object → 容器裡的 Streamlit（`app.py`、`Dockerfile`）。`worker/gate.ts` 是密碼閘門（密碼頁、給指定對象免打密碼的專屬連結 `/__gate/enter#<通行碼>`、簽章 cookie、登入次數限制），`test_gate.py` 是它的本機測試。**跑 Docker 或 wrangler 指令前先 `source src/deploy_test/docker-env.sh`**。`.dev.vars` 放本機測試用的密碼、金鑰與專屬連結通行碼，不進 git，規則同 `key.env`（不可讀出、印出或寫進別的檔案）。`wrangler deploy`、`wrangler login`、`wrangler secret put` 要使用者同意或親自執行。做法與實測紀錄見 `docs/deployment-cloudflare.md` 第 10、11 節 |
 | `prompts/` | 系統提示，每一版另存 `system_v0.md`、`system_v1.md`…（見「版本規則」） |
-| `knowledge/` | **只留在本機，不進 git**（2026-12-19 決定：含取自書籍的詞表與改寫摘要，repo 是公開的）。 手寫的知識庫。`labels_v0.json` 是標籤清單（各面向的第 1、2 級詞、依據、字型授權、標註輸出格式），是唯一的資料來源；`vocabulary_v0.md` 是給人看的語彙表，由 `src/render_vocabulary.py` 產生，**不要手改**。改內容要另存新版本（`labels_v1.json`），規則同「版本規則」。`src/annotate_trial.py` 用模型對小樣本試標（提示在 `prompts/annotate_v0.md`，結果在 `output/labels_v0_trial/<時間>/`；`--dry-run` 不呼叫 API） |
+| `knowledge/` | **只留在本機，不進 git**（2026-12-19 決定：含取自書籍的詞表與改寫摘要，repo 是公開的）。 手寫的知識庫。`labels_v0.json` 是標籤清單（各面向的第 1、2 級詞、依據、字型授權、標註輸出格式），是唯一的資料來源；`vocabulary_v0.md` 是給人看的語彙表，由 `src/render_vocabulary.py` 產生，**不要手改**。改內容要另存新版本（`labels_v1.json`），規則同「版本規則」。`src/annotate_trial.py` 用模型對小樣本試標（提示在 `prompts/annotate_v0.md` 到 `annotate_v5.md`；v0–v3 的提示和同號的清單成對使用，`annotate_v4`、`annotate_v5` 只改了圖說的寫法、搭配 `labels_v3.json`：`--labels-version v3 --prompt-version annotate_v5`。目前最新的清單是 `labels_v3.json`（2026-12-19 用 annotate_v3 試標 30 張並由使用者人工檢查；annotate_v4 也試標過 30 張，還沒人工檢查）；`annotate_v5` 還沒試標過。輸出資料夾依清單版本命名，用哪一版提示記在各次的 `meta.json`，結果在 `output/labels_<版本>_trial/<時間>/`；`--dry-run` 不呼叫 API，`--models` 比較多個模型，`--reference both` 比較清單「附文獻說明」與「只給名稱」） |
 | `tests/` | 測試題（代表性問題、失敗案例） |
 | `data/raw/` | 原始資料（圖庫、metadata）。**放進來後不可修改、不可覆寫**；整理結果一律輸出到 `data/processed/` |
-| `data/processed/` | 整理後的資料、嵌入向量、索引。`catalog.jsonl` 是跨來源統一目錄（ID 為「來源代號:館藏號」，由 `src/build_catalog.py` 產生），`viewer.html` 是本機圖庫檢視頁（由 `src/build_viewer.py` 產生） |
+| `data/processed/` | 整理後的資料、嵌入向量、索引。`catalog.jsonl` 是跨來源統一目錄（ID 為「來源代號:館藏號」，由 `src/build_catalog.py` 產生），`viewer.html` 是本機圖庫檢視頁（由 `src/build_viewer.py` 產生）；`embeddings/jina-clip-v2/` 是圖片向量（由 `src/build_embeddings.py` 產生，模型載入與查詢共用 `src/embedding.py`，套件在 `requirements-embed.txt`；`src/search_trial.py` 用 `tests/retrieval/` 的查詢題試找圖，結果在 `output/retrieval_<版本>/<時間>/`；`src/rewrite_trial.py` 比較「中文原句、Claude 改寫的英文檢索句、兩者合併」三種找法，改寫提示是 `prompts/rewrite_query_v0.md`，結果在 `output/rewrite_<提示版本>/<時間>/`；`src/retrieval.py` 是正式的檢索模組（中文原句與英文檢索句合併、「像這張，但……」、年代篩選；回傳的候選含色票，標籤與圖說等標註做完才有），chatbot 後端的檢索工具要呼叫它） |
 | `output/` | 測試結果與分析輸出。每一版另存 `output/v1/`、`output/v2/`…，舊版不覆蓋；使用者決定採用的版本放 `output/final/` |
 | `slides/` | 期末簡報素材（截圖、架構圖、demo 錄影） |
 | `docs/` | 設計文件、交接文件、相關研究 |
 | `docs/course/` | 課程資料（課綱等授課教師的教材）。**只留在本機，不進 git**，不可提交到公開 repo |
 | `docs/visual-language.md` | 專案統一視覺語彙（米白平紙、冷灰色塊、襯線＋打字機體、點線裝飾）。所有畫面引用 `src/ui/theme.css`，樣張是 `src/ui/specimen.html`（已發布為 claude.ai 頁面「設計參考館員視覺語彙」）；做任何介面、簡報、圖之前先照這份 |
 | `docs/diagrams/system-overview.html` | 系統架構、一次提問時序、離線前處理、參考圖改寫比較的圖（手寫 SVG）；設計改動時同步更新。已發布為 claude.ai 頁面「設計參考館員系統圖」 |
+| `docs/diagrams/access-journey.html` | 進入展示頁的使用經驗地圖：流程圖（開網址、專屬連結、通行紀錄）與九個情境（進得來、被擋下或要重來、網址的主人），引用 `src/ui/theme.css`。`worker/gate.ts` 的行為改動時同步更新 |
 | `docs/annotation-references.md` | **只留在本機，不進 git**（2026-12-19 決定：含取自書籍的詞表與改寫摘要，repo 是公開的）。公開版的書目清單是 `docs/REFERENCES.md`。標註用的參考文獻：風格與圖像描述理論、設計語彙教科書、海報史、受控詞彙（AAT、TGM）、海報標註資料集、AI 標註準確度研究；建標籤清單與語彙表前先看 |
 | `docs/literature/` | **整個資料夾只留在本機，不進 git**（2026-12-19 起，含筆記與核對清單）。文獻原文與核對紀錄。`checklist.md` 是原文核對清單（每筆要核對什麼、拿到原文沒、結果），`booklist.md` 是借書清單，`aat-style-terms.md` 是候選風格詞的 AAT 編號與中文偏好詞（`src/lookup_aat.py`），規則見該資料夾的 `README.md`。**`fulltext/` 放原文檔案（開放取用的可用 `src/fetch_literature.py` 重抓；`src/extract_literature_text.py` 把 PDF 轉成純文字放在 `fulltext/text/`，掃描檔用 tesseract 辨識），只留在本機，不進 git**（多數有版權，repo 是公開的）。核對後回頭改 `docs/annotation-references.md` |
 | `docs/REFERENCES.md` | 公開版參考文獻：只有書目，分「讀過原文／書目已確認、內容未讀／只見二手引述」三級。本機的文獻筆記有增減時同步更新這一份；不要把閱讀筆記、詞表或改寫摘要寫進來 |
