@@ -1,0 +1,18 @@
+# 正式部署容器（linux/amd64，只有 CPU）的套件。版本與本機 requirements-embed.txt、requirements-app.txt 對齊。
+# torch 用 CPU 版（+cpu），不然 pip 會抓帶 CUDA 的版本，映像檔會多好幾 GB。
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+torchvision==0.29.2+cpu
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors==0.8.0
+einops==0.8.2
+timm==1.0.32
+numpy==2.5.5
+requests
+pillow>=10
+streamlit==1.68.0
+anthropic>=2.20.0
+python-dotenv
+tzdata

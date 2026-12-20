@@ -394,3 +394,84 @@ npx wrangler deploy
 - demo 結束後把 Worker 停掉或刪除（第 6 節）。
 
 來源（2026-12-19 查閱）：[Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)、[本機開發的環境變數](https://developers.cloudflare.com/workers/development-testing/environment-variables/)、[Web Crypto](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/)、[防止時間差攻擊範例](https://developers.cloudflare.com/workers/examples/protect-against-timing-attacks/)、[簽章請求範例](https://developers.cloudflare.com/workers/examples/signing-requests/)、[Rate Limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+
+## 12. 正式部署的容器（2026-12-20，只在本機測過，還沒部署）
+
+**檔案**：`src/deploy/`（`Dockerfile`、`requirements.txt`、`worker/index.ts`、`worker/gate.ts`、`wrangler.jsonc`、`test_gate.py`）與 `src/build_deploy_bundle.py`。Worker 名稱是 `poster-ref`，和測試用的 `poster-ref-deploy-test` 分開。
+
+**做法**：
+- 容器的磁碟是暫時的，執行時也不連 Hugging Face，所以程式、提示、目錄、色票、圖片向量、圖片與模型快取都先由 `src/build_deploy_bundle.py` 集中到 `src/deploy/bundle/`（不進 git），`Dockerfile` 只複製這個資料夾。bundle 裡不放 `key.env`、`logs/`、`knowledge/` 與文獻。
+- bundle 也帶離線標註 `data/processed/annotations.jsonl` 的精簡版（2026-12-20 加入）：只留會被檢索到的圖，欄位只有圖說、物件類型、風格與信心、主視覺、描繪手法、印製方式與依據、字體、用途、有無圖像與版本資訊。氛圍、版面類的面向、模型回傳的完整標籤與用量都不帶。本機沒有標註檔時不帶，詳細卡的「AI 看圖標註」一段就不會出現。
+- 規格 standard-3（2 vCPU、8 GiB，決策第 34 筆）；`enableInternet: true`（要連 Claude API）；閒置 30 分鐘後關機。
+- API key 是 Worker secret，只在啟動容器時用 `start({ env })` 傳進去，不寫進映像檔。密碼閘門的三個 secret 不會傳進容器。
+- 容器裡只載入模型的文字端（`EMBED_TEXT_ONLY=1`）：線上只需要把查詢句轉成向量，館藏圖片的向量是事先算好的。算出的查詢向量和完整模型完全相同（實測最大差異 0）。代價是容器裡不能算新圖片的向量，要做「上傳參考圖」時得拿掉這個設定。
+- 套件：torch 用 CPU 版；transformers 固定 4.57.6（5.x 載不動 jina-clip-v2）。
+
+**本機實測**（Apple M3 Pro，Docker 以模擬方式跑 linux/amd64，所以時間只能當參考）：
+
+| 項目 | 結果 |
+|---|---|
+| bundle 大小 | 2.0 GB（資料 412 MB、模型 1,765 MB）；2,101 張圖 |
+| 建映像檔 | 約 3.5–4 分鐘（其中安裝套件約 2 分 50 秒）；`docker images` 顯示 2.22 GB |
+| 容器內磁碟占用 | `/app` 2.1 GB＋Python 套件 1.7 GB |
+| Streamlit 可回應 | 啟動後 1.2 秒 |
+| 第一位使用者開頁面到可用 | 約 24 秒（這時才載入模型） |
+| 記憶體 | 啟動後 70 MiB；載入模型後穩定在 3.86 GiB；cgroup 記錄的高峰 6.71 GiB（含讀模型檔的檔案快取） |
+| 沒有 API key 時送出訊息 | 頁面顯示「呼叫模型失敗」，沒有當掉 |
+| 經 Worker 與密碼閘門（`wrangler dev`） | `test_gate.py` 26／26 通過，含登入後的 WebSocket 升級（HTTP 101） |
+| 傳進容器的變數 | `ANTHROPIC_API_KEY`、`MAX_TURNS_PER_SESSION`、`MAX_TURNS_PER_DAY` 有傳到；閘門的三個 secret 沒有傳進去 |
+
+**還沒測的**：
+- 真的部署到 Cloudflare：帳號能不能用 standard-3、映像檔推送要多久、冷啟動時間、x86 上模型載入與查詢的實際速度。
+- 容器裡用真的 API key 走完一輪對話（本機測試用的是假值，所以對話那一步是失敗的）。
+- 從教室或手機網路連線的延遲。
+- 每日用量上限的計數存在容器的暫時磁碟上，容器重啟後會歸零。
+
+**部署步驟**（secret 的值都由使用者自己輸入）：
+
+```bash
+# 1. 在專案根目錄：重新打包（程式、提示或目錄有變動時都要做）
+.venv/bin/python src/build_deploy_bundle.py
+
+# 2. 到部署資料夾，設四個 secret（每個指令都會請你貼上值）
+cd src/deploy
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler secret put ACCESS_PASSWORD      # 至少 8 個字元，不然閘門不放行
+openssl rand -hex 32 | npx wrangler secret put COOKIE_SECRET   # 至少 32 個字元；用管線直接交給 wrangler，不經過複製貼上
+npx wrangler secret put INVITE_TOKEN
+
+# 3. 部署
+source ../deploy_test/docker-env.sh
+npx wrangler deploy
+```
+
+第一次執行 `wrangler secret put` 時 Worker 還不存在，wrangler 會問要不要先建立，回答要。
+
+### 12.1 第一次部署（2026-12-20）
+
+- 部署前檢查：`wrangler secret list` 列出四個必要的 secret 名稱；重新打包（含精簡版標註 2,101 筆）；本機開詳細卡確認畫面。
+- `npx wrangler deploy` 成功，共 304 秒（其中上傳約 230 秒）。網址是 `https://poster-ref.<帳號子網域>.workers.dev`。
+- 部署後沒有登入的請求（首頁、`/_stcore/health`、`/__gate/enter`、WebSocket 升級）全部回 HTTP 503 與「這個頁面還沒有設定通行密碼，暫時不開放」。這是閘門的保護：`ACCESS_PASSWORD` 少於 8 個字元，或 `COOKIE_SECRET` 少於 32 個字元時，一律不放行。哪一個太短從外面看不出來，要使用者重設。
+- 重設 secret 會立即生效，不用重新部署。
+- wrangler 提醒：設定檔沒有寫 `workers_dev` 與 `preview_urls`，兩者預設開啟。預覽網址走的是同一支 Worker，一樣會被閘門擋。
+- 容器還沒有被叫醒過（要通過閘門的請求才會啟動它），所以 standard-3 能不能用、冷啟動多久，仍然未知。
+
+### 12.2 縮短第一次開啟的等待（2026-12-20）
+
+使用者第一次登入後體感等了 30–60 秒（那是部署後的第一次，還包含 Cloudflare 把映像檔搬到機器上的時間）。做了三項改動：
+
+1. **容器一啟動就載入模型**。容器的進入點改成 `src/serve.py`：先開一條背景執行緒載入模型（`retrieval.get_shared()`），同時啟動 Streamlit。原本是第一位使用者開頁面才開始載入。本機（模擬 x86）量到容器啟動後 10.2 秒模型載入完成。
+2. **等待頁**。容器還沒好的時候，開頁面的請求不再空等，Worker 先回一頁「館員正在開館」，每 3 秒自己重新整理，容器好了就直接進到介面。其他請求（例如 WebSocket）照舊等到容器好。
+3. **閒置關機從 30 分鐘改成 2 小時**。醒著每小時約 0.08 美元（記憶體加磁碟；CPU 另依用量）。
+
+本機測試（`src/deploy/test_start.py`，經 `wrangler dev`）：登入後第一次開首頁立刻得到等待頁；15.1 秒後換成介面；之後健康檢查 200、WebSocket 升級 101；容器醒著時再開是直接進介面。`test_gate.py` 仍是 26／26。
+
+**還是會慢的情況**：重新部署後的第一次（要搬映像檔）、容器睡著後的第一次（要啟動容器並載入模型）。線上實際要幾秒還沒量到。
+
+**demo 當天**：報告前 10 分鐘先登入，並把那個分頁開著；有分頁連著容器就不會睡。
+
+### 12.3 線上確認（2026-12-20）
+
+使用者登入線上的 `poster-ref` 後點起始句，回報館員可以正常回話。這表示整條路徑是通的：密碼閘門 → Worker → 容器（standard-3）→ 檢索 → Claude API（專用的 key）→ 逐字回到瀏覽器。
+
+這是使用者的口頭回報，沒有留下線上的計時數字；冷啟動實際幾秒、給參考卡那一輪在線上要等多久，仍然沒有量。

@@ -1,0 +1,40 @@
+{
+  // 正式部署：設計參考館員（Streamlit 介面在容器裡，前面有密碼閘門）。
+  // 部署前：1) 在專案根目錄執行 .venv/bin/python src/build_deploy_bundle.py
+  //         2) 在這個資料夾用 `npx wrangler secret put <名稱>` 設好下面四個 secret
+  //         3) source ../deploy_test/docker-env.sh 後執行 `npx wrangler deploy`
+  "name": "poster-ref",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-19",
+  "containers": [
+    {
+      "class_name": "StreamlitContainer",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./Dockerfile" } }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "STREAMLIT", "class_name": "StreamlitContainer" }]
+  },
+  "exports": {
+    "StreamlitContainer": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // 四個 secret，都用 `npx wrangler secret put <名稱>` 設定，值由使用者自己輸入；沒設定時 deploy 會失敗。
+  //   ANTHROPIC_API_KEY  Claude API key（專給這個公開服務用的那一把）
+  //   ACCESS_PASSWORD    進站密碼
+  //   COOKIE_SECRET      cookie 簽章金鑰（至少 32 個字元的隨機字串）
+  //   INVITE_TOKEN       專屬連結 /__gate/enter#<通行碼> 的通行碼
+  "secrets": { "required": ["ANTHROPIC_API_KEY", "ACCESS_PASSWORD", "COOKIE_SECRET", "INVITE_TOKEN"] },
+  "vars": {
+    // 通過密碼後 cookie 的有效秒數（12 小時）
+    "SESSION_TTL_SECONDS": "43200",
+    // 用量上限：一場對話最多幾輪、全站一天最多幾輪（容器重啟後每日計數會歸零）
+    "MAX_TURNS_PER_SESSION": "12",
+    "MAX_TURNS_PER_DAY": "400"
+  },
+  // 登入嘗試次數：同一來源每 60 秒最多 10 次（對錯都算）。period 只能是 10 或 60。
+  "ratelimits": [
+    { "name": "LOGIN_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}

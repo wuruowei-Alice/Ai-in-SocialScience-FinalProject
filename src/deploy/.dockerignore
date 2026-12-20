@@ -1,0 +1,8 @@
+# 雲端同步有時會在資料夾旁邊產生「名稱 2」這種重複項；不要帶進映像檔。
+**/* 2
+**/* 3
+**/.DS_Store
+**/__pycache__
+node_modules
+.wrangler
+.dev.vars
