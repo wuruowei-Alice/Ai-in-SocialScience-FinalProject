@@ -13,11 +13,12 @@ AISS115「AI 的社會科學應用」期末專案（國立臺灣大學，2026 �
 ├── src/              程式（chatbot 後端、檢索、介面）
 │   └── deploy_test/  最小部署測試：Cloudflare Worker＋容器裡的 Streamlit，Worker 入口有密碼閘門
 ├── prompts/          系統提示，每一版另存 system_v0.md、system_v1.md…
-├── knowledge/        （只在本機，不進 git）手寫知識庫：標籤清單 labels_v0.json、語彙表 vocabulary_v0.md（由 src/render_vocabulary.py 產生）
+├── knowledge/        （只在本機，不進 git）手寫知識庫：標籤清單 labels_v0–v3.json（採用 v3）、語彙表 vocabulary_v*.md（由 src/render_vocabulary.py 產生）
 ├── tests/            測試題
 ├── data/
 │   ├── raw/          原始資料（不進 git，放進來後不修改）
 │   └── processed/    整理後資料、嵌入向量、索引（不進 git）
+├── curation/         人工整理的清單（進 git）：excluded_items.csv 是判定要排除的項目（例如不是海報），build_catalog.py 會讀
 ├── output/           測試與分析結果，每版另存 v1/、v2/…；採用版放 final/
 ├── slides/           期末簡報素材
 ├── docs/             設計文件、相關研究（docs/course/ 課程資料、docs/literature/ 文獻原文與筆記、docs/annotation-references.md 只在本機，不進 git；公開的書目清單是 docs/REFERENCES.md）
@@ -46,6 +47,24 @@ pip install -r requirements.txt
 pip install -r requirements-embed.txt
 cp key.env.example key.env   # 再填入自己的 API key；key.env 不會進 git
 ```
+
+## 在終端機試用 chatbot
+
+要先有圖庫、圖片向量（`src/build_embeddings.py`）與色票（`src/extract_palette.py`），並能呼叫 Claude API。
+
+```bash
+python src/chatbot.py                                          # 終端機對話
+python src/chatbot.py --script tests/chat/scenarios_v0.json    # 照 demo 情境跑一輪，結果存到 output/
+```
+
+## 開啟 chatbot 介面
+
+```bash
+pip install -r requirements-app.txt
+streamlit run src/app.py --server.address 127.0.0.1
+```
+
+左欄是找到的館藏海報，右欄是對話。版面原則見 `docs/service-design.md` 第 7 節。
 
 ## 重建圖庫
 
@@ -98,6 +117,8 @@ python3 src/build_viewer.py
 ```
 
 最後一步產生 `data/processed/viewer.html`，用瀏覽器直接打開就能瀏覽、篩選整個圖庫。
+
+`build_catalog.py` 會讀 `curation/excluded_items.csv`：列在裡面的項目仍留在目錄，但標上 `excluded`，檢索、標註與檢視頁預設都會跳過。要找出可能不是海報的圖，可先跑 `python3 src/find_non_posters.py`（用已算好的圖片向量猜，產生人工勾選頁），勾選後把 ID 加進清單再重建目錄。
 
 ## 部署測試與密碼閘門
 

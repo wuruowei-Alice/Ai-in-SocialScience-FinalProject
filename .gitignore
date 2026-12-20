@@ -54,3 +54,13 @@ docs/literature/
 # 試驗輸出裡的縮圖總表（含海報縮圖；圖片不進 git）與空跑的輸出
 output/**/sheets/
 output/*_dryrun/
+
+# 介面執行時的對話紀錄與每日用量（含使用者輸入）
+output/app_sessions/
+
+# 正式部署的打包資料夾（含圖片與模型權重，由 src/build_deploy_bundle.py 產生）
+src/deploy/bundle/
+
+# 標註試標的輸出：結果與比較頁裡有標籤清單的詞（含取自書籍的氛圍類別），和 knowledge/ 一樣只留本機。
+output/labels_*_trial/
+output/final/labels_*/
