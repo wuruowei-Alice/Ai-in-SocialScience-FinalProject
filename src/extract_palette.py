@@ -5,8 +5,14 @@
       只取 image_status == "downloaded" 的列；圖檔路徑在 image_path（相對專案根目錄，位於 data/raw/，只讀不寫）
 輸出：data/processed/palette.jsonl（每張圖一行；id 為「來源代號:館藏號」，和 catalog.jsonl 一致，可直接用 id 合併）
       data/processed/palette_check.html（隨機抽樣的人眼檢查頁，樣式引用 src/ui/theme.css）
+      data/processed/palette_cool_check.html（冷色對照頁：依冷色量分段各抽幾張，給人看例子決定「冷色調」的門檻）
 建立：2026-12-19 Claude（設計參考館員專案）
-異動：2026-12-19 Claude — 使用者決定暖色改用文獻公式：加入 heat_mean、heat_warm_ratio（Ou 等 2004），
+異動：2026-12-20 Claude — 使用者決定暖色占 30% 以上不算冷色調：is_cool_tone 多一個條件；方法字串改為 v8
+      2026-12-20 Claude — 冷色對照頁最上面加一段，列出算冷色調但暖色占三成以上的海報（給使用者決定要不要加條件）；色票資料不變
+      2026-12-20 Claude — 使用者看對照頁後決定冷色調門檻為 0.07：加入 is_cool_tone；檢查頁與對照頁標出門檻，
+      並跳過目錄裡 excluded 的項目；方法字串改為 v7
+      2026-12-20 Claude — 使用者要冷色的對照頁：加入 cool_amount 欄位與 build_cool_page（palette_cool_check.html）；方法字串改為 v6
+      2026-12-19 Claude — 使用者決定暖色改用文獻公式：加入 heat_mean、heat_warm_ratio（Ou 等 2004），
       原本的 warm_ratio、warm_ratio_no_ground 保留對照；方法字串改為 v5
       2026-12-19 Claude — 使用者同意建議：加入 ground_index 與 warm_ratio_no_ground（底色判斷、扣掉底色後的暖色占比），
       檢查頁把底色排到最後並標示；方法字串改為 v4
@@ -29,6 +35,12 @@
      出處：Color Research & Application 29(5), 381–389（Part III）第 385 頁式 (5)，原文說此式在 Part I 發展
      （29(3), 232–240；20 個色樣、31 位觀察者）。2026-12-19 讀的是 Part III，Part I 原文未讀。
      對應標籤時建議用這一份；warm_ratio、warm_ratio_no_ground 是本程式自訂的門檻，留著對照。
+     冷的一邊另算 cool_amount（冷色量）：無彩色在公式裡是 −0.5，所以取「比無彩色更冷的部分」依面積加權，
+     即 Σ 比例 × max(0, −0.5 − Heat)。灰、白、黑與暖色都貢獻 0；顏色越藍、越鮮豔、面積越大，數值越高。
+     文獻沒有給「多冷才算冷色調」的界線。門檻由使用者看 palette_cool_check.html 的例子決定：
+     2026-12-20 定為 cool_amount ≥ 0.07（對照頁 E 段與 F 段之間；docs/DECISIONS.md 第 27 筆），
+     而且暖色占比 heat_warm_ratio 要低於 0.30（看過冷暖並用的 26 張後決定；DECISIONS 第 30 筆），結果記在 is_cool_tone。
+     目錄裡標了 excluded 的項目（不是海報等，DECISIONS 第 23 筆）仍會算色票，但兩個檢查頁不抽它們、也不計入張數。
   6. 量縮圖最外圈（寬度為短邊的 EDGE_RING_RATIO）的主要顏色與一致度。
   7. 裁掉掃描背景（在第 2 步分群之前做）：館方掃描常帶黑色背景、色卡或襯板，不裁會被算進色票。
      外圈大致是同一種底色時，沿欄、列找「非底色像素夠多」的最長連續區段當作海報範圍（色卡和海報之間隔著底色，
@@ -48,6 +60,8 @@ palette.jsonl 每行欄位：
   mean_chroma     平均彩度：Σ 比例 × C*ab（0 為無彩色；純紅約 104）
   heat_mean       平均 Heat：Σ 比例 × Heat（Ou 等 2004 的公式；純紅約 +2.3、中灰 −0.5、純藍約 −1.4）
   heat_warm_ratio 暖色占比（文獻公式）：Heat > HEAT_WARM_MIN 的顏色的比例總和
+  is_cool_tone    是否算冷色調：cool_amount ≥ COOL_TONE_AMOUNT_MIN 而且 heat_warm_ratio < COOL_TONE_WARM_RATIO_MAX（兩個門檻都是使用者決定的）
+  cool_amount     冷色量：Σ 比例 × max(0, −0.5 − Heat)。0 表示沒有比無彩色更冷的顏色；目前最大值約 0.71（整張藍）
   warm_ratio      暖色占比（自訂門檻）：彩度 ≥ NEUTRAL_CHROMA_MAX 且色相落在暖色範圍的比例總和
   neutral_ratio   無彩色占比：彩度 < NEUTRAL_CHROMA_MAX 的比例總和（冷色占比 = 1 − warm_ratio − neutral_ratio）
   ground_index    底色在 colors 裡的位置（0 起算）；沒有符合條件的底色是 null。
@@ -66,7 +80,7 @@ palette.jsonl 每行欄位：
 用法：
   .venv/bin/python src/extract_palette.py                # 只算還沒有結果的圖，然後產生檢查頁
   .venv/bin/python src/extract_palette.py --force        # 全部重算
-  .venv/bin/python src/extract_palette.py --check-only   # 不算色票，只重新產生檢查頁
+  .venv/bin/python src/extract_palette.py --check-only   # 不算色票，只重新產生檢查頁與冷色對照頁
   .venv/bin/python src/extract_palette.py --limit 50 --output /tmp/p.jsonl --check-page /tmp/p.html   # 小樣本試跑
 """
 from __future__ import annotations
@@ -91,6 +105,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT / "data" / "processed" / "catalog.jsonl"
 DEFAULT_PALETTE_PATH = ROOT / "data" / "processed" / "palette.jsonl"
 DEFAULT_CHECK_PAGE_PATH = ROOT / "data" / "processed" / "palette_check.html"
+DEFAULT_COOL_PAGE_PATH = ROOT / "data" / "processed" / "palette_cool_check.html"
 THEME_CSS_PATH = ROOT / "src" / "ui" / "theme.css"
 
 # ── 常數與門檻（只在這裡改） ─────────────────────────────
@@ -138,6 +153,12 @@ TRIM_REMAINING_BACKGROUND_MAX = 0.35    # 裁完後新外圈仍有這麼多底�
 TRIM_INSET_PIXELS = 1               # 裁切線再往內縮幾個縮圖像素，避開海報邊緣的陰影與歪斜露出的底色
 PROPORTION_SUM_TOLERANCE = 0.001    # 品質查核：比例總和離 1 的容許誤差
 CHECK_SAMPLE_SIZE = 40              # 檢查頁抽幾張
+COOL_TONE_AMOUNT_MIN = 0.07         # ★ cool_amount 達此值算冷色調。使用者 2026-12-20 看 palette_cool_check.html 決定
+                                    #   （E 段 0.07–0.10 仍算、F 段 0.05–0.07 開始不算；docs/DECISIONS.md 第 27 筆），不是文獻數值
+COOL_PAGE_BAND_EDGES = [0.30, 0.20, 0.15, 0.10, 0.07, 0.05, 0.03, 0.01]   # 冷色對照頁的分段下限（由高到低）；只影響頁面怎麼分段，不是門檻
+COOL_TONE_WARM_RATIO_MAX = 0.30     # ★ 暖色占比 heat_warm_ratio 達此值就不算冷色調（冷暖並用）。使用者 2026-12-20 看對照頁
+                                    #   「冷暖並用」那 26 張後決定（docs/DECISIONS.md 第 30 筆），不是文獻數值
+COOL_PAGE_SAMPLES_PER_BAND = 8      # 冷色對照頁每一段抽幾張
 CHECK_SAMPLE_SEED = 115             # 檢查頁抽樣種子（固定才能重現同一頁）
 ERROR_MESSAGE_MAX_LENGTH = 200
 
@@ -149,11 +170,12 @@ FLAG_LABELS = {
     "transparency": "有透明區（當白底算）",
 }
 TRIMMED_LABEL = "已裁掉外圈底色"
+COOL_TONE_LABEL = "冷色調"
 GROUND_LABEL = "底色"
 
 
 def method_string(initial_cluster_count: int) -> str:
-    return (f"lab_kmeans_v5;heat=ou2004/{HEAT_WARM_MIN};ground={GROUND_LIGHTNESS_MIN:.0f}/{GROUND_CHROMA_MAX:.0f}/{GROUND_SHARE_MIN}/{GROUND_AXIS_DELTA_E_MAX:.0f};"
+    return (f"lab_kmeans_v7;heat=ou2004/{HEAT_WARM_MIN};cool={COOL_TONE_AMOUNT_MIN}/{COOL_TONE_WARM_RATIO_MAX};ground={GROUND_LIGHTNESS_MIN:.0f}/{GROUND_CHROMA_MAX:.0f}/{GROUND_SHARE_MIN}/{GROUND_AXIS_DELTA_E_MAX:.0f};"
             f"edge={SAMPLE_LONG_EDGE};bits={BIN_BITS};"
             f"k0={initial_cluster_count};k={PALETTE_COLOR_COUNT};trim={TRIM_EDGE_UNIFORM_MIN}/{TRIM_BACKGROUND_LIGHTNESS_MAX:.0f}/{TRIM_BACKGROUND_CHROMA_MAX:.0f}/{TRIM_LOST_CONTENT_MAX}/{TRIM_LOST_CONTENT_MAX_DARK}/{TRIM_KEPT_AREA_MIN}")
 
@@ -473,7 +495,7 @@ def summarize_palette(colors: list[str], proportions: list[float]) -> dict:
     colors_lab = [hex_to_lab(color_hex) for color_hex in colors]
     ground_index = find_ground_index(colors_lab, proportions)
     mean_lightness = mean_chroma = warm_ratio = neutral_ratio = warm_share_no_ground = 0.0
-    heat_mean = heat_warm_ratio = 0.0
+    heat_mean = heat_warm_ratio = cool_amount = 0.0
     for index, ((lightness, a, b), proportion) in enumerate(zip(colors_lab, proportions)):
         chroma = chroma_of(a, b)
         mean_lightness += proportion * lightness
@@ -482,6 +504,7 @@ def summarize_palette(colors: list[str], proportions: list[float]) -> dict:
         heat_mean += proportion * heat
         if heat > HEAT_WARM_MIN:
             heat_warm_ratio += proportion
+        cool_amount += proportion * max(0.0, OU_HEAT_INTERCEPT - heat)      # 比無彩色（Heat = 截距）更冷的部分
         if chroma < NEUTRAL_CHROMA_MAX:
             neutral_ratio += proportion
         elif is_warm_hue(hue_of(a, b)):
@@ -497,6 +520,9 @@ def summarize_palette(colors: list[str], proportions: list[float]) -> dict:
         "mean_chroma": round(mean_chroma, 1),
         "heat_mean": round(heat_mean, 3),
         "heat_warm_ratio": round(min(heat_warm_ratio, 1.0), 4),
+        "is_cool_tone": (round(cool_amount, 3) >= COOL_TONE_AMOUNT_MIN
+                         and round(min(heat_warm_ratio, 1.0), 4) < COOL_TONE_WARM_RATIO_MAX),
+        "cool_amount": round(cool_amount, 3),
         "warm_ratio": round(min(warm_ratio, 1.0), 4),
         "neutral_ratio": round(min(neutral_ratio, 1.0), 4),
         "ground_index": ground_index,
@@ -614,6 +640,7 @@ CHECK_PAGE_STYLE = """
 /* 裁切範圍：框外蓋一層半透明紙色（表示沒算進色票），框線用藍黑墨水虛線 */
 .entry .trim-outline { position: absolute; outline: 1.5px dashed var(--blue-ink); pointer-events: none;
   box-shadow: 0 0 0 1.5px var(--paper-light), 0 0 0 999px rgba(250, 248, 243, .72); }
+.entry .no { overflow-wrap: anywhere; }
 .entry .heading { margin: 0 0 .5em; font-size: 16px; line-height: 1.4; }
 .ratio-bar { display: flex; height: 14px; outline: .75px solid var(--ink-soft); margin-bottom: 12px; }
 .swatches { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
@@ -660,6 +687,7 @@ def build_check_page(page_path: pathlib.Path, palette_rows: list[dict], catalog_
                 ("平均彩度 C*", row["mean_chroma"]),
                 ("平均 Heat（Ou 2004）", f'{row["heat_mean"]:+.2f}'),
                 ("暖色占比（Heat > 0）", f'{row["heat_warm_ratio"] * 100:.0f}%'),
+                ("冷色量", f'{row["cool_amount"]:.2f}'),
                 ("暖色占比（自訂門檻）", f'{row["warm_ratio"] * 100:.0f}%'),
                 ("　扣掉底色後", f'{row["warm_ratio_no_ground"] * 100:.0f}%'),
                 ("無彩色占比", f'{row["neutral_ratio"] * 100:.0f}%'),
@@ -672,6 +700,8 @@ def build_check_page(page_path: pathlib.Path, palette_rows: list[dict], catalog_
             trim_outline = (f'<div class="trim-outline" style="left:{box_left * 100:.1f}%;top:{box_top * 100:.1f}%;'
                             f'width:{(box_right - box_left) * 100:.1f}%;height:{(box_bottom - box_top) * 100:.1f}%"></div>')
             flags += f'<span class="tag blue">{TRIMMED_LABEL}</span>'
+        if row.get("is_cool_tone"):
+            flags += f'<span class="tag">{COOL_TONE_LABEL}</span>'
         cards.append(f"""<article class="card entry">
   <figure class="mount"><div class="picture"><img loading="lazy" src="{relative_url(ROOT / entry['image_path'], page_directory)}" alt="">{trim_outline}</div></figure>
   <div>
@@ -717,6 +747,117 @@ def build_check_page(page_path: pathlib.Path, palette_rows: list[dict], catalog_
     return len(rows_sampled)
 
 
+COOL_PAGE_STYLE = """
+.band-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4em 1.2em; margin: 1.8em 0 .8em; }
+.band-heading h2 { margin: 0; }
+.cool-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: var(--gap); align-items: start; }
+.threshold { margin: 2.2em 0 .6em; background: var(--gray); }
+.cool-sheet figure { margin: 0; }
+.cool-sheet figcaption { overflow-wrap: anywhere; }   /* 有些館藏號很長又沒有可斷行的地方，不加會把頁面撐寬 */
+.cool-sheet .ratio-bar { height: 16px; margin: 6px 0 0; }
+"""
+
+
+def build_cool_page(page_path: pathlib.Path, palette_rows: list[dict], catalog_by_id: dict[str, dict],
+                    sample_seed: int, palette_path: pathlib.Path) -> int:
+    """冷色對照頁：把海報依 cool_amount 由高到低分段，每段隨機抽幾張，讓人看例子決定門檻。回傳抽出的張數。"""
+    rows_ok = sorted((row for row in palette_rows if row["status"] == "ok" and row["id"] in catalog_by_id),
+                     key=lambda row: row["id"])
+    page_directory = page_path.resolve().parent
+    random_generator = random.Random(sample_seed)
+    band_lower_edges = COOL_PAGE_BAND_EDGES + [0.0]
+
+    def figure_html(row: dict, caption: str) -> str:
+        ratio_bar = "".join(f'<span style="flex:{proportion} 0 0;background:{color}"></span>'
+                            for color, proportion in zip(row["colors"], row["proportions"]))
+        image_url = relative_url(ROOT / catalog_by_id[row["id"]]["image_path"], page_directory)
+        return (f'<figure class="mount"><img loading="lazy" src="{image_url}" alt="">'
+                f'<div class="ratio-bar" title="五色占畫面的比例">{ratio_bar}</div>'
+                f'<figcaption>{html.escape(row["id"])}<br>{caption}</figcaption></figure>')
+
+    # 最上面一段：冷色量達標、但暖色太多所以不算冷色調的海報，全部列出（依暖色占比由高到低）
+    rows_mixed = sorted((row for row in rows_ok if row["cool_amount"] >= COOL_TONE_AMOUNT_MIN
+                         and row["heat_warm_ratio"] >= COOL_TONE_WARM_RATIO_MAX),
+                        key=lambda row: (-row["heat_warm_ratio"], row["id"]))
+    figures_mixed = [figure_html(row, f'<strong>暖色 {row["heat_warm_ratio"] * 100:.0f}%</strong> · 冷色量 {row["cool_amount"]:.2f}'
+                                      f' · 平均 Heat {row["heat_mean"]:+.2f}') for row in rows_mixed]
+    section_mixed = f"""<section id="mixed">
+  <div class="band-heading"><h2>冷暖並用：冷色量達標，但暖色占 {COOL_TONE_WARM_RATIO_MAX * 100:.0f}% 以上，不算冷色調</h2>
+  <span class="type">共 {len(rows_mixed)} 張，全部列出，依暖色占比由高到低</span></div>
+  <p>這些海報的冷色量都在門檻以上，但畫面裡同時有不少暖色（Heat 大於 0 的顏色），所以不算冷色調
+  （使用者 2026-12-20 看這一段決定：暖色占 {COOL_TONE_WARM_RATIO_MAX * 100:.0f}% 以上不算）。</p>
+  <div class="cool-sheet">
+{chr(10).join(figures_mixed)}
+  </div>
+</section>
+<hr>"""
+    sections, count_sampled, count_cumulative, upper_edge = [], 0, 0, None
+    for band_index, lower_edge in enumerate(band_lower_edges):
+        rows_in_band = [row for row in rows_ok if row["cool_amount"] >= lower_edge
+                        and (upper_edge is None or row["cool_amount"] < upper_edge)]
+        count_cumulative += len(rows_in_band)
+        rows_sampled = sorted(random_generator.sample(rows_in_band, min(COOL_PAGE_SAMPLES_PER_BAND, len(rows_in_band))),
+                              key=lambda row: -row["cool_amount"])
+        count_sampled += len(rows_sampled)
+        band_letter = chr(ord("A") + band_index)
+        range_text = (f"{lower_edge:.2f} 以上" if upper_edge is None
+                      else f"{lower_edge:.2f}–{upper_edge:.2f}" if lower_edge > 0 else f"{upper_edge:.2f} 以下")
+        cumulative_text = (f"冷色量 {lower_edge:.2f} 以上共 {count_cumulative} 張" if lower_edge > 0
+                           else "其餘全部（含冷色量為 0 的）")
+        figures = [figure_html(row, f'冷色量 {row["cool_amount"]:.2f} · 平均 Heat {row["heat_mean"]:+.2f}'
+                                    f' · 彩度 {row["mean_chroma"]:.0f}') for row in rows_sampled]
+        sections.append(f"""<section>
+  <div class="band-heading"><h2>{band_letter} 段　冷色量 {range_text}</h2>
+  <span class="type">這一段 {len(rows_in_band)} 張，下面抽 {len(rows_sampled)} 張</span>
+  <span class="tag">{cumulative_text}</span></div>
+  <div class="cool-sheet">
+{chr(10).join(figures)}
+  </div>
+</section>""")
+        next_lower_edge = band_lower_edges[band_index + 1] if band_index + 1 < len(band_lower_edges) else None
+        if lower_edge >= COOL_TONE_AMOUNT_MIN and next_lower_edge is not None and next_lower_edge < COOL_TONE_AMOUNT_MIN:
+            count_cool_tone = sum(1 for row in rows_ok if row["is_cool_tone"])
+            sections.append(
+                f'<div class="ticks threshold"><strong>門檻在這裡：冷色量 {COOL_TONE_AMOUNT_MIN:.2f} 以上，'
+                f'而且暖色占比低於 {COOL_TONE_WARM_RATIO_MAX * 100:.0f}%，才算冷色調。</strong>'
+                f'這條線以上有 {count_cumulative} 張，扣掉冷暖並用的 {len(rows_mixed)} 張，共 {count_cool_tone} 張算冷色調。'
+                f'<span class="small">（使用者 2026-12-20 看這一頁決定）</span></div>')
+        upper_edge = lower_edge
+    # 品質查核：每張海報都要落在某一段
+    if count_cumulative != len(rows_ok):
+        print(f"警告：冷色對照頁的分段只涵蓋 {count_cumulative} 張，應為 {len(rows_ok)} 張", file=sys.stderr)
+
+    generated_at = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
+    page = f"""<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冷色對照頁｜設計參考館員</title>
+<link rel="stylesheet" href="{relative_url(THEME_CSS_PATH, page_directory)}">
+<style>{CHECK_PAGE_STYLE}{COOL_PAGE_STYLE}</style>
+</head>
+<body>
+<header class="band block"><div class="wrap">
+  <h1>冷色對照頁</h1>
+  <p>這一頁用來決定：一張海報的「冷色量」要多高，才說它是冷色調。下面把 {len(rows_ok)} 張海報依冷色量由高到低分成
+  {len(band_lower_edges)} 段，每段隨機抽 {COOL_PAGE_SAMPLES_PER_BAND} 張。目前的門檻是冷色量 {COOL_TONE_AMOUNT_MIN:.2f} 以上（灰底那一列標出位置），
+  而且暖色占比低於 {COOL_TONE_WARM_RATIO_MAX * 100:.0f}%。分段裡抽到的海報沒有套用暖色條件，所以門檻以上的幾段仍可能出現冷暖並用的海報。</p>
+  <p>冷色量的算法：用 Ou 等人 2004 年的公式算每個顏色的 Heat（灰、白、黑是 −0.5），只取比灰更冷的部分，依面積加權加總。
+  灰、白、黑與暖色都是 0；顏色越藍、越鮮豔、面積越大，數值越高。圖下的橫條是 5 色占畫面的比例。</p>
+  <p class="small type">由 src/extract_palette.py 產生 · {html.escape(generated_at)} · 資料 {html.escape(palette_path.name)} · 抽樣種子 {sample_seed}</p>
+</div></header>
+<main class="band"><div class="wrap">
+{section_mixed}
+{chr(10).join(sections)}
+</div></main>
+</body>
+</html>
+"""
+    page_path.write_text(page, encoding="utf-8")
+    return count_sampled + len(rows_mixed)
+
+
 # ── 主流程 ───────────────────────────────────────────
 def main() -> int:
     parser = argparse.ArgumentParser(description="為已下載的海報算 5 個主色，輸出 palette.jsonl 與檢查頁")
@@ -729,8 +870,9 @@ def main() -> int:
     parser.add_argument("--check-page", type=pathlib.Path, default=DEFAULT_CHECK_PAGE_PATH, help="檢查頁輸出檔")
     parser.add_argument("--check-sample", type=int, default=CHECK_SAMPLE_SIZE, help=f"檢查頁抽幾張（預設 {CHECK_SAMPLE_SIZE}）")
     parser.add_argument("--check-seed", type=int, default=CHECK_SAMPLE_SEED, help=f"檢查頁抽樣種子（預設 {CHECK_SAMPLE_SEED}）")
-    parser.add_argument("--check-only", action="store_true", help="不算色票，只重新產生檢查頁")
-    parser.add_argument("--no-check", action="store_true", help="不產生檢查頁")
+    parser.add_argument("--cool-page", type=pathlib.Path, default=DEFAULT_COOL_PAGE_PATH, help="冷色對照頁輸出檔")
+    parser.add_argument("--check-only", action="store_true", help="不算色票，只重新產生檢查頁與冷色對照頁")
+    parser.add_argument("--no-check", action="store_true", help="不產生檢查頁與冷色對照頁")
     arguments = parser.parse_args()
     if arguments.initial_clusters < PALETTE_COLOR_COUNT:
         parser.error(f"--initial-clusters 不能小於 {PALETTE_COLOR_COUNT}")
@@ -797,6 +939,7 @@ def main() -> int:
     print(f"  文獻公式（Ou 等 2004）：heat_mean > 0 的 {sum(1 for row in rows_ok if row.get('heat_mean', -1) > 0)} 張；"
           f"heat_warm_ratio ≥ 0.8 的 {sum(1 for row in rows_ok if row.get('heat_warm_ratio', 0) >= 0.8)} 張、"
           f"≥ 0.5 的 {sum(1 for row in rows_ok if row.get('heat_warm_ratio', 0) >= 0.5)} 張")
+    print(f"  冷色調（cool_amount ≥ {COOL_TONE_AMOUNT_MIN} 且 heat_warm_ratio < {COOL_TONE_WARM_RATIO_MAX}）：{sum(1 for row in rows_ok if row.get('is_cool_tone'))} 張")
     print(f"  有底色（ground_index 不是 null）：{sum(1 for row in rows_ok if row.get('ground_index') is not None)} 張；"
           f"warm_ratio ≥ 0.8：{sum(1 for row in rows_ok if row['warm_ratio'] >= 0.8)} 張，"
           f"warm_ratio_no_ground ≥ 0.8：{sum(1 for row in rows_ok if row.get('warm_ratio_no_ground', 0) >= 0.8)} 張")
@@ -810,9 +953,17 @@ def main() -> int:
         print(f"警告：還有 {count_missing} 張已下載的圖沒有結果（用了 --limit 或 --check-only？）", file=sys.stderr)
 
     if not arguments.no_check:
-        count_sampled = build_check_page(arguments.check_page, palette_rows, catalog_by_id,
+        # 目錄裡標了 excluded 的項目（不是海報等）不放進檢查頁；色票仍然有算
+        catalog_for_pages = {catalog_id: entry for catalog_id, entry in catalog_by_id.items() if not entry.get("excluded")}
+        print(f"  檢查頁跳過目錄裡 excluded 的 {len(catalog_by_id) - len(catalog_for_pages)} 張")
+        count_sampled = build_check_page(arguments.check_page, palette_rows, catalog_for_pages,
                                          arguments.check_sample, arguments.check_seed, arguments.output)
         print(f"檢查頁 {arguments.check_page}：抽 {count_sampled} 張")
+        if rows_ok and all("cool_amount" in row for row in rows_ok):
+            count_cool_sampled = build_cool_page(arguments.cool_page, palette_rows, catalog_for_pages, arguments.check_seed, arguments.output)
+            print(f"冷色對照頁 {arguments.cool_page}：共 {count_cool_sampled} 張圖（分段抽樣加上冷暖並用的那一段）")
+        else:
+            print("冷色對照頁沒有產生：有些列是舊參數的結果，沒有 cool_amount（先不加 --check-only 重跑一次）", file=sys.stderr)
     return 0
 
 
