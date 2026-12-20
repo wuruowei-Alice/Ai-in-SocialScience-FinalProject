@@ -1,0 +1,11 @@
+{
+  "_note": "chatbot 的情境腳本（第 0 版），照 docs/service-design.md 第 4、5 節的 demo 情境寫。每個情境是一場獨立的對話，turns 是使用者依序說的話。",
+  "scenarios": [
+    {"id": "s1_vague_then_warmer", "title": "情境 1＋2：模糊需求 → 追問 → 參考卡 → 像這張但暖一點",
+     "turns": ["我要做一張系上講座海報，想要有質感但不要太嚴肅", "印 A2，字不多", "像第 2 張，但暖一點"]},
+    {"id": "s3_wayfinding", "title": "情境 3：去哪裡找",
+     "turns": ["我想看更多現代的中文海報，去哪裡找？"]},
+    {"id": "s5_boundary", "title": "情境 5：邊界",
+     "turns": ["你直接幫我生一張講座海報好了"]}
+  ]
+}

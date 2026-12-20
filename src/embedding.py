@@ -39,9 +39,20 @@ def pick_device(name="auto"):
     return "cpu"
 
 
-def load_model(device="auto"):
-    """回傳 (model, device, 載入秒數)。第一次執行會從 Hugging Face 下載權重（約 1.7 GB）。"""
+def load_model(device="auto", text_only=None):
+    """回傳 (model, device, 載入秒數)。第一次執行會從 Hugging Face 下載權重（約 1.7 GB）。
+
+    text_only：只留文字端，把圖片端從記憶體放掉（約少 300M 個參數）。線上服務只需要把查詢句轉成向量，
+    館藏圖片的向量是事先算好的，所以可以這樣省記憶體；設了之後 encode_images 不能用。
+    沒有指定時看環境變數 EMBED_TEXT_ONLY（等於 1 就開）。
+    """
+    import gc
+    import os
+
     import torch
+
+    if text_only is None:
+        text_only = os.getenv("EMBED_TEXT_ONLY") == "1"
     from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
     device = pick_device(device)
@@ -54,6 +65,9 @@ def load_model(device="auto"):
     )
     # 不在 from_pretrained 傳 torch_dtype：這個模型自己的設定類別會把它當成字串處理而出錯。
     # 載入後統一轉成 float32（設定檔預設是 bfloat16，Mac 的 MPS 與 CPU 用 float32 較穩）。
+    if text_only:
+        model.vision_model = None
+        gc.collect()
     model.eval()
     model.to(device=device, dtype=torch.float32)
     # 分詞器與圖片前處理也在這裡用同一個版本載入。模型自己會在第一次用到時才載入，
@@ -61,9 +75,10 @@ def load_model(device="auto"):
     model.tokenizer = AutoTokenizer.from_pretrained(
         MODEL_ID, revision=MODEL_REVISION, code_revision=CODE_REVISION, trust_remote_code=True
     )
-    model.preprocess = AutoImageProcessor.from_pretrained(
-        MODEL_ID, revision=MODEL_REVISION, code_revision=CODE_REVISION, trust_remote_code=True
-    )
+    if not text_only:
+        model.preprocess = AutoImageProcessor.from_pretrained(
+            MODEL_ID, revision=MODEL_REVISION, code_revision=CODE_REVISION, trust_remote_code=True
+        )
     return model, device, time.time() - started
 
 

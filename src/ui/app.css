@@ -1,0 +1,128 @@
+/* chatbot 介面（src/app.py）專用：把 theme.css 的語彙對應到 Streamlit 的結構。
+   版面原則見 docs/service-design.md 第 7 節：左館藏、右對話、中間留白分隔。 */
+
+/* Streamlit 自己的外框 */
+[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu { display: none !important; }
+.stApp { background: var(--paper); }
+.stApp, .stApp p, .stApp li, .stMarkdown, [data-testid="stMarkdownContainer"] { font-family: var(--serif); color: var(--ink); }
+[data-testid="stMainBlockContainer"] { max-width: 1520px; padding: 28px clamp(16px, 4vw, 56px) 36px; }
+
+/* 頁首 */
+.masthead h1 { font-size: clamp(30px, 3.6vw, 44px); margin: 0 0 4px; padding: 0; }
+.masthead p { margin: 0 0 6px; color: var(--ink-soft); font-size: 14px; max-width: none; }
+
+/* 兩欄的欄名：打字機體＋雙線 */
+.colhead { border-top: 4px double var(--ink); padding-top: 6px; margin-bottom: 4px; }
+.colhead .type { font-size: 14px; color: var(--ink-soft); }
+
+/* 對話 */
+/* 兩個窗格各自捲動，整頁不用捲：左邊館藏、右邊對話 */
+/* Streamlit 把固定高度寫在外層的 stLayoutWrapper，所以外層和內層都要改 */
+/* 外層用 flex-basis 定高度，所以 flex 也要一起改 */
+[data-testid="stLayoutWrapper"]:has(> .st-key-conversation) { flex: 0 0 clamp(220px, calc(100vh - 505px), 900px) !important; height: clamp(220px, calc(100vh - 505px), 900px) !important; }
+.st-key-conversation { height: 100% !important; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-conversation_empty) { flex: 0 0 auto !important; height: auto !important; }
+.st-key-conversation_empty { height: auto !important; min-height: 56px; border: 0 !important; }
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-archive_"]) { flex: 0 0 clamp(420px, calc(100vh - 230px), 1200px) !important; height: clamp(420px, calc(100vh - 230px), 1200px) !important; }
+[class*="st-key-archive_"] { height: 100% !important; }
+.st-key-conversation { padding-right: 6px; border: 0 !important; }
+[class*="st-key-archive_"] { padding: 2px 10px 2px 2px; border: 0 !important; }
+/* 兩欄之間的中心分隔：只用留白 */
+[data-testid="stHorizontalBlock"]:has([class*="st-key-conversation"]) { column-gap: clamp(36px, 6vw, 96px); }
+/* 窄螢幕排不下兩欄時：對話在上、館藏在下 */
+@media (max-width: 760px) {
+  [data-testid="stHorizontalBlock"]:has([class*="st-key-conversation"]) { flex-direction: column-reverse; }
+  [data-testid="stLayoutWrapper"]:has(> .st-key-conversation) { flex: 0 0 46vh !important; height: 46vh !important; }
+  [data-testid="stLayoutWrapper"]:has(> [class*="st-key-archive_"]) { flex: 0 0 auto !important; height: auto !important; }
+  [class*="st-key-archive_"] { height: auto !important; overflow: visible; }
+}
+.st-key-conversation h1, .st-key-conversation h2 { font-size: 21px; margin: 1.1em 0 .3em; padding: 0; }
+.st-key-conversation h3, .st-key-conversation h4 { font-size: 18px; margin: 1em 0 .2em; padding: 0; }
+.st-key-conversation p, .st-key-conversation li { font-size: 16px; line-height: 1.7; max-width: none; }
+.st-key-conversation a { word-break: break-all; }
+.ask { background: var(--gray); padding: 10px 14px 12px; margin: 6px 0 2px; }
+.ask p { margin: 2px 0 0; font-size: 16px; max-width: none; }
+.ask .type, .who .type { font-size: 13px; color: var(--ink-soft); }
+.who { margin-top: 8px; border-bottom: 1px dotted var(--pencil); }
+.hello { font-size: 18px; margin: 10px 0 4px; }
+.refchip { padding: 10px 14px; font-size: 15px; line-height: 1.45; }
+.refchip .type { color: var(--blue-ink); }
+
+/* 輸入：一塊可以寫字的紙；Enter 換行，按鈕送出（中文輸入法選字時不會誤送） */
+[data-testid="stForm"] { border: 0; padding: 0; }
+.stTextArea textarea { font: 16px/1.6 var(--type); color: var(--ink); background: rgba(250, 248, 243, .7);
+  border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; padding: 10px 8px; min-height: 84px; }
+.stTextArea [data-baseweb="textarea"], .stTextArea [data-baseweb="base-input"] { border: 0; border-radius: 0; background: transparent; }
+.stTextArea [data-testid="InputInstructions"] { display: none; }
+.stFormSubmitButton button { font: 15px/1.3 var(--type); color: var(--paper-light); background: var(--ink); border: 1px solid var(--ink);
+  border-radius: 0; min-height: 44px; box-shadow: 2px 2px 0 var(--gray-deep); }
+.stFormSubmitButton button:hover { background: var(--ink-soft); color: var(--paper-light); border-color: var(--ink); }
+.stFormSubmitButton button p { font-family: var(--type); font-size: 15px; color: var(--paper-light) !important; }
+.hint { font-size: 12.5px; color: var(--ink-soft); margin: 0; max-width: none; }
+
+/* （舊的 st.chat_input 樣式，保留給終端以外的用途） */
+[data-testid="stChatInput"] { background: transparent; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; box-shadow: none; }
+[data-testid="stChatInput"] > div { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+[data-testid="stChatInput"] textarea { font: 16px/1.5 var(--type); border: 0; background: transparent; min-height: 44px; padding: 10px 2px; }
+[data-testid="stChatInput"] button { box-shadow: none; border: 1px solid var(--ink); border-radius: 0; min-height: 36px; padding: 0 8px; background: var(--paper-light); color: var(--ink); }
+
+/* 按鈕：墨線框、硬邊落影 */
+.stButton button { font: 15px/1.3 var(--type); color: var(--ink); background: var(--paper-light); border: 1px solid var(--ink);
+  border-radius: 0; min-height: 44px; box-shadow: 2px 2px 0 var(--ink); padding: 6px 14px; text-align: left; }
+.stButton button:hover { background: var(--paper-deep); color: var(--ink); border-color: var(--ink); }
+.stButton button:active { transform: translate(2px, 2px); box-shadow: none; }
+.stButton button p { font-family: var(--type); font-size: 15px; }
+
+/* 館藏：裱貼的圖片 */
+[class*="st-key-mount_"] { background: var(--paper-light); padding: 7px 7px 12px; gap: 6px;
+  box-shadow: 0 0 0 .75px rgba(42, 38, 34, .35), 0 8px 14px -9px rgba(60, 45, 25, .55); margin-bottom: 14px; }
+[class*="st-key-mount_"] img, [class*="st-key-small_"] img { display: block; border-radius: 0; }
+[class*="st-key-small_"] { background: var(--paper-light); padding: 4px 4px 6px; gap: 4px; box-shadow: 0 0 0 .75px rgba(42, 38, 34, .28); margin-bottom: 8px; }
+[class*="st-key-small_"] .stButton button { min-height: 36px; font-size: 13px; padding: 4px 8px; box-shadow: 1px 1px 0 var(--ink); }
+[class*="st-key-small_"] .stButton button p { font-size: 13px; }
+[data-testid="stImage"] button, [data-testid="stImageContainer"] button { box-shadow: none; min-height: 0; }
+.cap { font-family: var(--type); font-size: 12.5px; color: var(--ink-soft); line-height: 1.4; word-break: break-all; }
+.ttl { font-family: var(--serif); font-weight: 600; font-size: 16px; line-height: 1.3; margin: 3px 0 4px; }
+[class*="st-key-mount_"] .leader { font-size: 14px; line-height: 1.5; }
+.swatches { display: flex; gap: 0; margin: 8px 0 2px; }
+.swatches .sw { flex: 1 1 0; height: 22px; box-shadow: inset 0 0 0 .5px rgba(42, 38, 34, .25); }
+.swatches .sw.ground { flex: 0 0 18%; margin-left: 6px; }
+.codes { font-family: var(--type); font-size: 11.5px; color: var(--ink-soft); line-height: 1.4; }
+.src { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 2px 2px; }
+.src a { font-family: var(--type); font-size: 13px; }
+.findhead { margin: 8px 0 6px; line-height: 1.6; }
+.findhead .type { font-size: 14px; }
+.emptyshelf { aspect-ratio: 16 / 9; display: grid; place-content: center; text-align: center; padding: 24px;
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(42, 38, 34, .09) 7px 8px), var(--gray) var(--grain); }
+.emptyshelf p { margin: 0 auto 6px; }
+
+.colophon { margin-top: 22px; padding-top: 8px; border-top: .75px solid var(--pencil); font-size: 12.5px; color: var(--ink-soft); }
+
+/* 可以點開的圖：圖上疊一顆透明按鈕，整張圖都能點 */
+[class*="st-key-zoom_"] { position: relative; gap: 0; }
+[class*="st-key-zoom_"] [data-testid="stElementContainer"]:has(.stButton) { position: absolute; inset: 0; z-index: 2; height: 100%; width: 100%; }
+[class*="st-key-zoom_"] .stButton, [class*="st-key-zoom_"] .stButton button { width: 100%; height: 100%; min-height: 0; }
+[class*="st-key-zoom_"] .stButton button { opacity: 0; cursor: zoom-in; box-shadow: none; border: 0; padding: 0; }
+[class*="st-key-zoom_"] .stButton button:focus-visible { opacity: .28; outline: 2px dotted var(--blue-ink); }
+[class*="st-key-zoom_"]:hover img { filter: brightness(.96); }
+[class*="st-key-zoom_"] [data-testid="stElementToolbar"] { display: none; }
+
+/* 詳細卡：像圖庫檢視頁的館藏卡 */
+/* Streamlit 的對話框有兩層：外層決定寬度與圓角，內層（role=dialog）放內容。
+   寬度只能交給外層；內層另外設寬度的話，右邊會露出一條外層的底色。 */
+[data-testid="stDialog"] > div:has(> [role="dialog"]) { border-radius: 0; background: var(--paper-light); border-top: 4px double var(--ink); }
+[data-testid="stDialog"] [role="dialog"] { background: var(--paper-light); border-radius: 0; width: 100%; max-width: none; }
+[data-testid="stDialog"] [role="dialog"] button[aria-label="Close"] { box-shadow: none; min-height: 36px; }
+.st-key-detail_mount { background: var(--paper-light); padding: 8px 8px 10px; box-shadow: 0 0 0 .75px rgba(42, 38, 34, .35), 0 8px 14px -9px rgba(60, 45, 25, .55); }
+.st-key-detail_mount img { max-height: 74vh; width: auto; max-width: 100%; margin: 0 auto; display: block; object-fit: contain; }
+.dtitle { font-family: var(--serif) !important; font-size: 26px !important; font-weight: 600; line-height: 1.25; color: var(--ink); margin: 4px 0 6px; padding: 0; }
+[data-testid="stDialog"] .leader { font-size: 16px; line-height: 2; }
+.why { margin: 16px 0 14px; padding: 12px 16px; background: var(--gray); }
+.why .type { font-size: 13px; color: var(--blue-ink); }
+.why p { margin: 4px 0 0; font-size: 16.5px; line-height: 1.7; max-width: none; }
+.desc { font-size: 15px; line-height: 1.7; color: var(--ink-soft); margin: 14px 0 2px; max-width: none; }
+.dlink { margin: 14px 0 10px; }
+.dlink a { font-size: 17px; }
+.longrow { margin: 6px 0 8px; }
+.longrow .type { font-size: .82em; color: var(--ink-soft); }
+.longrow p { margin: 0; font-size: 15.5px; line-height: 1.55; max-width: none; }

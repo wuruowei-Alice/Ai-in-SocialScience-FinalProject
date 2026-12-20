@@ -55,7 +55,7 @@ def search(query_vecs, vectors, ids, catalog, k):
         hits = []
         for j in order:
             item = catalog.get(ids[j], {})
-            if item.get("duplicate_of"):
+            if item.get("duplicate_of") or item.get("excluded"):
                 continue
             hits.append((ids[j], float(row[j])))
             if len(hits) >= k:

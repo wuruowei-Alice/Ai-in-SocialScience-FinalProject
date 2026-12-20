@@ -1,0 +1,17 @@
+# Streamlit 設定：底色與文字色照 docs/visual-language.md；細部樣式在 src/ui/theme.css 與 src/ui/app.css。
+[theme]
+base = "light"
+backgroundColor = "#f2efe8"
+secondaryBackgroundColor = "#e6e2d9"
+textColor = "#2a2622"
+primaryColor = "#2d4767"
+font = "serif"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true

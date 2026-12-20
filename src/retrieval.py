@@ -9,7 +9,8 @@
     結果不含參考圖本身。
 
 回傳的每一筆候選只放目錄與色票裡真的有的資料；作者、授權、連結一律照目錄原樣，不做任何推測。
-標籤與圖說要等離線標註做完才有，目前是空的。
+標籤與圖說來自離線標註（data/processed/annotations.jsonl，由 src/annotate_catalog.py 產生），是模型看圖標的、
+可能有誤：放在 labels_l1、labels_l2、caption 與 annotation。還沒標註的項目，或沒有這個檔時，這幾欄是空的。
 
 用法（終端機試找）：
     .venv/bin/python src/retrieval.py --zh "包浩斯風格的音樂會海報" --en "Bauhaus style concert poster with geometric shapes"
@@ -27,6 +28,10 @@ import embedding as emb  # noqa: E402
 ROOT = emb.ROOT
 CATALOG = ROOT / "data" / "processed" / "catalog.jsonl"
 PALETTE = ROOT / "data" / "processed" / "palette.jsonl"
+ANNOTATIONS = ROOT / "data" / "processed" / "annotations.jsonl"
+# annotation 裡放哪些面向（名稱是標註檔 facets 的鍵）。版面、欄數、密度不放：同一份清單重跑，
+# 版面選到的組合常常不一樣，不適合當資料顯示（docs/DECISIONS.md 第 28 筆）。
+ANNOTATION_FACETS = ["object_type", "style", "image_type", "drawing", "print_process", "type_class", "mood", "purpose"]
 
 METHOD = "merge_zh_en_v1"  # 寫進每次檢索的紀錄，之後換找法時改這個名字
 DEFAULT_K = 12
@@ -49,6 +54,8 @@ class Retriever:
         self.pos = {i: n for n, i in enumerate(self.ids)}
         self.catalog = {r["id"]: r for r in _read_jsonl(CATALOG)}
         self.palette = {r["id"]: r for r in _read_jsonl(PALETTE)} if PALETTE.exists() else {}
+        self.annotations = ({r["id"]: r for r in _read_jsonl(ANNOTATIONS) if r.get("status") == "ok"}
+                            if ANNOTATIONS.exists() else {})
         self._device = device
         self._model = None
 
@@ -102,7 +109,7 @@ class Retriever:
         for j in np.argsort(-scores):
             item_id = self.ids[j]
             item = self.catalog.get(item_id)
-            if item is None or item_id == reference_id or item.get("duplicate_of"):
+            if item is None or item_id == reference_id or item.get("duplicate_of") or item.get("excluded"):
                 continue
             year = item.get("year")
             if (year_from or year_to) and year is None:
@@ -120,7 +127,9 @@ class Retriever:
         pal = self.palette.get(item["id"], {})
         colors = list(pal.get("colors") or [])
         ground = pal.get("ground_index")
+        ground_color = None
         if colors and ground is not None and 0 <= ground < len(colors):
+            ground_color = colors[ground]
             colors.append(colors.pop(ground))  # 底色（多半是紙）排最後，其餘照面積
         year = item.get("year")
         return {
@@ -133,12 +142,51 @@ class Retriever:
             "license_url": item.get("license_url"),
             "url": item.get("page_url"),
             "colors": colors,
-            "labels_l1": [],  # 等離線標註
-            "labels_l2": [],
-            "caption": None,
+            "ground_color": ground_color,  # 有的話也是 colors 的最後一個
+            **self._annotation_fields(item["id"]),
             "image_path": item.get("image_path"),
             "score": round(score, 4),
         }
+
+    def _annotation_fields(self, item_id):
+        """離線標註的欄位。都是模型看圖標的，可能有誤；沒有標註時回傳空值。"""
+        ann = self.annotations.get(item_id)
+        if not ann:
+            return {"labels_l1": [], "labels_l2": [], "caption": None, "annotation": None}
+        facets = ann.get("facets") or {}
+        info = {k: facets.get(k) or [] for k in ANNOTATION_FACETS}
+        style = (ann.get("labels") or {}).get("style") or {}
+        info["style_confidence"] = style.get("confidence")       # high／medium／low
+        # 印製方式只有依據是館方寫明或從圖片看出來時才有值（標註檔已經濾過）；依據一併附上
+        info["print_process_basis"] = ann.get("print_process_basis") if info["print_process"] else None
+        info["has_image"] = (ann.get("labels") or {}).get("has_image")
+        info["label_version"] = ann.get("label_version")
+        info["model"] = ann.get("model")
+        return {"labels_l1": ann.get("labels_l1") or [], "labels_l2": ann.get("labels_l2") or [],
+                "caption": ann.get("caption"), "annotation": info}
+
+
+_shared = None
+_shared_lock = None
+
+
+def get_shared(device="auto"):
+    """整個程序共用的 Retriever（含已載入並暖機的模型）。第一次呼叫時建立，之後直接回傳同一個。
+
+    線上的容器在啟動時就由 src/serve.py 在背景呼叫它，所以第一位使用者進來時模型多半已經載好；
+    還沒載好的話，這裡會等到載完（不會載兩次）。
+    """
+    import threading
+
+    global _shared, _shared_lock
+    if _shared_lock is None:
+        _shared_lock = threading.Lock()
+    with _shared_lock:
+        if _shared is None:
+            r = Retriever(device)
+            r.warm_up()
+            _shared = r
+        return _shared
 
 
 def main():

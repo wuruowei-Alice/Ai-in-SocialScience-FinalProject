@@ -1,0 +1,4 @@
+# chatbot 介面（src/app.py）要用的全部套件：基本套件＋嵌入與檢索＋Streamlit。
+-r requirements.txt
+-r requirements-embed.txt
+streamlit==1.68.0
