@@ -8,7 +8,12 @@
 [data-testid="stMainBlockContainer"] { max-width: 1520px; padding: 28px clamp(16px, 4vw, 56px) 36px; }
 
 /* 頁首 */
-.masthead h1 { font-size: clamp(30px, 3.6vw, 44px); margin: 0 0 4px; padding: 0; }
+.masthead .brand { display: flex; align-items: center; gap: 5px; margin: 0 0 4px; }
+/* 標誌 ※：和 src/ui/logo.svg 同一個圖形，改圖時兩邊一起改。
+   這個檔會被注入 Streamlit，內容不能出現角括號：圖形裡的角括號寫成 %3C、%3E，色碼的 # 寫成 %23 */
+.masthead .logo { flex: none; width: clamp(34px, 3.4vw, 46px); height: clamp(34px, 3.4vw, 46px); display: block;
+  background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg stroke='%232a2622' stroke-width='15' stroke-linecap='round'%3E%3Cline x1='48' y1='48' x2='152' y2='152'/%3E%3Cline x1='152' y1='48' x2='48' y2='152'/%3E%3C/g%3E%3Cg fill='%232a2622'%3E%3Ccircle cx='100' cy='36' r='14.5'/%3E%3Ccircle cx='164' cy='100' r='14.5'/%3E%3Ccircle cx='100' cy='164' r='14.5'/%3E%3Ccircle cx='36' cy='100' r='14.5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+.masthead h1 { font-size: clamp(30px, 3.6vw, 44px); margin: 0; padding: 0; }
 .masthead p { margin: 0 0 6px; color: var(--ink-soft); font-size: 14px; max-width: none; }
 
 /* 兩欄的欄名：打字機體＋雙線 */
@@ -19,11 +24,15 @@
 /* 兩個窗格各自捲動，整頁不用捲：左邊館藏、右邊對話 */
 /* Streamlit 把固定高度寫在外層的 stLayoutWrapper，所以外層和內層都要改 */
 /* 外層用 flex-basis 定高度，所以 flex 也要一起改 */
-[data-testid="stLayoutWrapper"]:has(> .st-key-conversation) { flex: 0 0 clamp(220px, calc(100vh - 505px), 900px) !important; height: clamp(220px, calc(100vh - 505px), 900px) !important; }
+/* 對話欄不寫死高度：右欄會被拉到和左欄（館藏）一樣高，對話欄吃掉輸入區以外剩下的全部空間。
+   先前用「視窗高度減一個固定數字」估輸入區的高度，估得太大，輸入區下面就空了一塊、對話欄卻很矮。 */
+[data-testid="stLayoutWrapper"]:has(> .st-key-conversation) { flex: 1 1 0 !important; height: auto !important; min-height: 220px; }
 .st-key-conversation { height: 100% !important; }
 [data-testid="stLayoutWrapper"]:has(> .st-key-conversation_empty) { flex: 0 0 auto !important; height: auto !important; }
 .st-key-conversation_empty { height: auto !important; min-height: 56px; border: 0 !important; }
-[data-testid="stLayoutWrapper"]:has(> [class*="st-key-archive_"]) { flex: 0 0 clamp(420px, calc(100vh - 230px), 1200px) !important; height: clamp(420px, calc(100vh - 230px), 1200px) !important; }
+/* 館藏欄的高度決定兩欄的高度。268px ＝ 頁首、切換鈕、欄名加起來的高度再留一點邊：
+   頁面不用往下捲，右欄最下面的輸入欄與送出鈕就看得到（只有最底下那行系統資訊要捲一下才看到）。 */
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-archive_"]) { flex: 0 0 clamp(420px, calc(100vh - 268px), 1200px) !important; height: clamp(420px, calc(100vh - 268px), 1200px) !important; }
 [class*="st-key-archive_"] { height: 100% !important; }
 .st-key-conversation { padding-right: 6px; border: 0 !important; }
 [class*="st-key-archive_"] { padding: 2px 10px 2px 2px; border: 0 !important; }
@@ -126,3 +135,49 @@
 .longrow { margin: 6px 0 8px; }
 .longrow .type { font-size: .82em; color: var(--ink-soft); }
 .longrow p { margin: 0; font-size: 15.5px; line-height: 1.55; max-width: none; }
+
+/* 館員／館藏 的切換：像檔案櫃的索引標籤 */
+.st-key-viewtabs { gap: 10px; margin: 2px 0 10px; }
+.st-key-viewtabs .stButton button { min-height: 40px; padding: 4px 16px; box-shadow: none; }
+.st-key-viewtabs [data-testid="stBaseButton-primary"] { background: var(--ink); color: var(--paper-light); border-color: var(--ink); }
+.st-key-viewtabs [data-testid="stBaseButton-primary"] p { color: var(--paper-light) !important; }
+.st-key-viewtabs [data-testid="stBaseButton-primary"]:hover { background: var(--ink-soft); color: var(--paper-light); }
+.st-key-viewtabs .stButton button:disabled { opacity: .45; cursor: default; }
+
+/* 館藏頁的篩選：下拉選單改成書寫線 */
+.stSelectbox label p { font-family: var(--type); font-size: 13px; color: var(--ink-soft); }
+.stSelectbox [data-baseweb="select"] > div { background: transparent; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0;
+  font-family: var(--type); font-size: 14.5px; min-height: 40px; }
+.stSelectbox [data-baseweb="select"] input { min-height: 0; border: 0; padding: 0; }
+[class*="st-key-small_c"] .cap { margin-top: 2px; word-break: normal; overflow-wrap: anywhere; }
+.stButton button:disabled { opacity: .4; box-shadow: none; cursor: default; }
+
+/* 授權名稱很長時（例如 LoC 的整句說明）：戳記可以換行，連結不要被擠成直排 */
+.src .stamp { max-width: 72%; font-size: 12px; line-height: 1.35; transform: rotate(-1deg); }
+.src a { white-space: nowrap; flex: none; }
+/* 下拉選單展開的清單：比欄位寬一點，長的選項才看得完 */
+[data-baseweb="popover"] [role="listbox"] { min-width: 300px; }
+[data-baseweb="popover"] [role="option"] { font-family: var(--type); font-size: 14px; }
+
+/* 館藏頁底部的「再看更多」 */
+.st-key-morebar { margin: 18px 0 6px; }
+.st-key-morebar .stButton button { min-width: 280px; text-align: center; }
+
+/* 告知文字與回饋 */
+.hint.notice { font-size: 12px; margin-top: 2px; line-height: 1.45; }
+/* 輸入表單裡各列靠近一點；視窗矮的時候輸入欄也矮一點，把高度讓給對話 */
+[data-testid="stForm"] [data-testid="stVerticalBlock"] { gap: 10px; }
+@media (max-height: 760px) and (min-width: 761px) {
+  .st-key-input_text textarea, [data-testid="stForm"] .stTextArea textarea { height: 60px !important; min-height: 60px; }
+}
+[class*="st-key-fb_"] { border-top: 1px dotted var(--pencil); margin: 10px 0 6px; padding-top: 8px; gap: 6px; }
+[class*="st-key-fb_"] .stButton button { min-height: 36px; padding: 4px 10px; font-size: 14px; box-shadow: 1px 1px 0 var(--ink); text-align: center; }
+[class*="st-key-fb_"] .stButton button p { font-size: 14px; }
+[class*="st-key-fb_"] .stTextArea textarea { min-height: 60px; font-size: 15px; }
+[class*="st-key-fb_"] .stFormSubmitButton button { min-height: 36px; }
+
+/* 起始句：三句一律靠左。Streamlit 的按鈕預設把內容置中，單行的句子會置中、換行的句子卻靠左，看起來歪掉。 */
+.st-key-starters { gap: 10px; }
+.st-key-starters .stButton button { justify-content: flex-start; text-align: left; padding: 10px 16px; min-height: 48px; }
+.st-key-starters .stButton button > div, .st-key-starters .stButton button [data-testid="stMarkdownContainer"] { width: 100%; text-align: left; justify-content: flex-start; }
+.st-key-starters .stButton button p { text-align: left; line-height: 1.5; }

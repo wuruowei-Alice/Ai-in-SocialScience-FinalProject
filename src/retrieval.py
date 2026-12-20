@@ -148,6 +148,15 @@ class Retriever:
             "score": round(score, 4),
         }
 
+    def get_candidate(self, item_id):
+        """一件作品的資料（和 search 回傳的候選同一個格式，沒有分數）。不在圖庫、重複或被排除時回傳 None。"""
+        item = self.catalog.get(item_id)
+        if item is None or item_id not in self.pos or item.get("duplicate_of") or item.get("excluded"):
+            return None
+        c = self._candidate(item, 0.0)
+        c["score"] = None
+        return c
+
     def _annotation_fields(self, item_id):
         """離線標註的欄位。都是模型看圖標的，可能有誤；沒有標註時回傳空值。"""
         ann = self.annotations.get(item_id)

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="設計參考館員">
+  <!-- 設計參考館員的標誌：參考記號 ※（2026-12-20 定案，docs/visual-language.md 第 7 節）。用和標題一樣的碳墨 #2a2622。 -->
+  <g stroke="#2a2622" stroke-width="15" stroke-linecap="round">
+    <line x1="48" y1="48" x2="152" y2="152"/>
+    <line x1="152" y1="48" x2="48" y2="152"/>
+  </g>
+  <g fill="#2a2622">
+    <circle cx="100" cy="36" r="14.5"/>
+    <circle cx="164" cy="100" r="14.5"/>
+    <circle cx="100" cy="164" r="14.5"/>
+    <circle cx="36" cy="100" r="14.5"/>
+  </g>
+</svg>

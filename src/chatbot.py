@@ -159,9 +159,13 @@ class ChatSession:
         self.turns = 0
         self.shown = {}  # 這場對話裡出現過的候選：id → 候選資料（介面顯示圖片、檢查回答用）
 
-    def send(self, user_text):
+    def send(self, user_text, attachments=None):
+        """attachments：要跟著這則訊息一起給模型的內容區塊（例如使用者從館藏頁選的那張圖與它的資料）。"""
         self.turns += 1
-        self.messages.append({"role": "user", "content": user_text})
+        if attachments:
+            self.messages.append({"role": "user", "content": [{"type": "text", "text": user_text}, *attachments]})
+        else:
+            self.messages.append({"role": "user", "content": user_text})
         usage = {"input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
         texts, searches, served, error, stop_reason = [], [], [], None, None
         t0 = time.perf_counter()
@@ -241,6 +245,7 @@ class ChatSession:
             "effort": self.effort,
             "with_images": self.with_images,
             "user": user_text,
+            "attachments": len(attachments or []),
             "assistant": "\n\n".join(texts),
             "searches": searches,
             "stop_reason": stop_reason,

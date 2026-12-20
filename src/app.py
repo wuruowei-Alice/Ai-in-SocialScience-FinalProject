@@ -3,6 +3,8 @@
 版面原則（docs/service-design.md 第 7 節）：
     左欄是館藏：這次找到的海報圖片與資料。右欄是對話：使用者的輸入與館員的回答。
     兩欄之間用留白分開。回答裡提到的作品，只要圖庫裡有圖，左欄就要放出來。
+上方可以切換「館員」（對話）與「館藏」（自己逛圖庫）。館藏頁不呼叫模型；
+點圖開詳細卡，按「拿這張問館員」會帶著那張圖回到對話。
 外觀照 docs/visual-language.md，樣式來自 src/ui/theme.css 加上本檔最後的 Streamlit 對應規則。
 
 執行（在專案根目錄）：
@@ -29,6 +31,8 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chatbot  # noqa: E402
+import eventlog  # noqa: E402
+from icon import draw_icon  # noqa: E402
 import retrieval  # noqa: E402
 
 ROOT = chatbot.ROOT
@@ -38,16 +42,20 @@ PROMPT_VERSION = os.getenv("PROMPT_VERSION", chatbot.DEFAULT_PROMPT_VERSION)
 MAX_TURNS_PER_SESSION = int(os.getenv("MAX_TURNS_PER_SESSION", "12"))
 MAX_TURNS_PER_DAY = int(os.getenv("MAX_TURNS_PER_DAY", "400"))
 MAX_INPUT_CHARS = 300
-LOG_DIR = ROOT / "output" / "app_sessions"  # 含使用者輸入，不進 git
+LOG_DIR = eventlog.LOG_DIR  # 含使用者輸入，不進 git；線上另外送到資料庫（見 src/eventlog.py）
+NOTICE = "這是課程專案的測試版，對話內容會被記錄下來用於改進，請不要輸入個人資料。"
 
 ID_PATTERN = r"(?:rijks|met|si|euro|jps|commons|loc|wellcome|pm):[^\s)）,，、]+"
+# 三句各代表一種入口，而且都落在館藏夠多的地方（2026-12-20 實測，tests/chat/starters_v1.json）：
+#   1 說不清楚的需求 → 館員先追問；2 說得出樣子、叫不出名字 → 館員說出風格名稱；3 帶著媒介與氛圍 → 直接給結果。
 STARTERS = [
     "我要做一張系上講座海報，想要有質感但不要太嚴肅",
-    "我想看更多現代的中文海報，去哪裡找？",
-    "包浩斯風格的音樂會海報，放在電子看板上",
+    "想要那種花草曲線很多、像老巴黎咖啡館海報的感覺，但不知道叫什麼。要做社團迎新海報，印 A3",
+    "畢業旅行說明會要放 IG 限動，想要復古、暖暖的旅行海報感",
 ]
 
-st.set_page_config(page_title="設計參考館員", layout="wide", initial_sidebar_state="collapsed")
+# 分頁圖示：標誌 ※。線上另外由 Worker 直接提供同一張圖（src/build_favicon.py 說明原因）。
+st.set_page_config(page_title="設計參考館員", page_icon=draw_icon(64), layout="wide", initial_sidebar_state="collapsed")
 
 
 # ── 資源 ────────────────────────────────────────────────────────────────
@@ -56,7 +64,7 @@ def get_retriever():
     return retrieval.get_shared()  # 容器裡已由 src/serve.py 在啟動時先載入；本機則是這裡第一次呼叫時才載入
 
 
-@st.cache_data(show_spinner=False, max_entries=600)
+@st.cache_data(show_spinner=False, max_entries=3000)
 def thumb(image_path, side):
     from PIL import Image
 
@@ -68,6 +76,19 @@ def thumb(image_path, side):
     buf = io.BytesIO()
     im.save(buf, format="JPEG", quality=82)
     return buf.getvalue()
+
+
+@st.cache_data(show_spinner=False, max_entries=3000)
+def aspect(image_path):
+    """圖片的高除以寬（館藏頁排瀑布流用）。讀不到時當成 4:3 的直式。"""
+    from PIL import Image
+
+    try:
+        with Image.open(ROOT / image_path) as im:
+            w, h = im.size
+        return h / w if w else 1.33
+    except Exception:
+        return 1.33
 
 
 def theme_css():
@@ -105,10 +126,8 @@ def daily_count(add=0):
 
 
 def save_record(record):
-    folder = LOG_DIR / today()
-    folder.mkdir(parents=True, exist_ok=True)
-    with (folder / f"{st.session_state.sid}.jsonl").open("a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    """記下一輪對話（本機檔案；線上另外送到資料庫）。"""
+    eventlog.send("turn", st.session_state.sid, record, turn=record.get("turn"))
 
 
 # ── 狀態 ────────────────────────────────────────────────────────────────
@@ -120,7 +139,11 @@ if "chat" not in ss:
     ss.history = []  # 畫面上的對話：{"role", "text"}；館員的回答另有 "finds"（這一輪的檢索結果）
     ss.ref = None  # 使用者選的參考作品 id（像這張，但……）
     ss.pending = None  # 由按鈕送出的輸入
-    ss.job = None  # 等著送給館員的一輪：(給模型的文字, 畫面上顯示的文字)
+    ss.job = None  # 等著送給館員的一輪：(給模型的文字, 畫面上顯示的文字, 要附給模型看的館藏 id 或 None)
+    ss.view = "館員"  # 目前看的是「館員」（對話）還是「館藏」（圖庫）
+    ss.count = 24  # 館藏頁目前顯示幾張；按「再看更多」會增加
+    ss.filter_sig = None  # 上一次的篩選條件；變了就從頭顯示
+    ss.feedback = {}  # 使用者對每一輪回答的回饋：{輪次: {"rating": "有幫助"／"沒幫助", "commented": bool}}
 
 
 def pick_reference(item_id):
@@ -133,6 +156,38 @@ def clear_reference():
 
 def queue_input(text):
     ss.pending = text
+
+
+def set_view(name):
+    ss.view = name
+
+
+def rate(turn, rating):
+    """使用者按了「有幫助」或「沒幫助」。可以改按另一個，每次都記一筆。"""
+    ss.feedback[turn] = {"rating": rating, "commented": False}
+    eventlog.send("feedback", ss.sid, {"rating": rating}, turn=turn)
+
+
+def show_more():
+    ss.count += PAGE_SIZE
+
+
+def seen_by_model():
+    """館員已經在檢索結果裡看過的作品 id。沒看過的（從館藏頁選的）要另外把圖附給它。"""
+    return {c["id"] for m in ss.history for f in m.get("finds", []) for c in f["candidates"]}
+
+
+def reference_attachments(item_id):
+    """把使用者選的那件館藏的資料與縮圖包成要附給模型的內容區塊。"""
+    c = ss.chat.shown.get(item_id)
+    if not c:
+        return None
+    data = {k: c.get(k) for k in chatbot.CANDIDATE_FIELDS}
+    blocks = [{"type": "text", "text": "使用者從館藏頁選的作品（資料照寫，不要改）：" + json.dumps(data, ensure_ascii=False)}]
+    image = chatbot.thumbnail_block(c["image_path"]) if c.get("image_path") else None
+    if image:
+        blocks += [{"type": "text", "text": f"這件作品的縮圖（{item_id}）："}, image]
+    return blocks
 
 
 def e(text):
@@ -311,7 +366,7 @@ def annotation_rows(c):
 @st.dialog("館藏卡", width="large")
 def show_detail(item_id, reason=None, number=None):
     """像圖庫檢視頁的詳細卡：左邊大圖，右邊資料；館員選這張的理由放在右邊。"""
-    c = ss.chat.shown.get(item_id)
+    c = ss.chat.shown.get(item_id) or retriever.get_candidate(item_id)
     item = retriever.catalog.get(item_id, {})
     if not c:
         st.html('<p class="small">找不到這件作品的資料。</p>')
@@ -348,15 +403,41 @@ def show_detail(item_id, reason=None, number=None):
             f'<p class="dlink"><a href="{e(c["url"])}" target="_blank" rel="noopener">在原站查看作品頁</a></p>'
         )
         x, y = st.columns(2)
-        if x.button("像這張，但……", key="detail_ref", width="stretch"):
+        from_collection = ss.view == "館藏"
+        if x.button("拿這張問館員" if from_collection else "像這張，但……", key="detail_ref", width="stretch"):
+            ss.chat.shown.setdefault(item_id, c)  # 讓對話那邊認得這張
             ss.ref = item_id
+            ss.view = "館員"
             st.rerun()
         if y.button("關閉", key="detail_close", width="stretch"):
             st.rerun()
 
 
 # ── 右欄：對話 ──────────────────────────────────────────────────────────
-def render_message(m):
+def render_feedback(turn):
+    """一張參考卡下面的回饋：兩顆按鈕，按了之後可以再補一句話（可不填）。"""
+    given = ss.feedback.get(turn)
+    with st.container(key=f"fb_{turn}"):
+        if not given:
+            a, b, c = st.columns([3, 2, 2], vertical_alignment="center")
+            a.html('<p class="hint type">這個回答有幫助嗎？</p>')
+            b.button("有幫助", key=f"fb_up_{turn}", on_click=rate, args=(turn, "有幫助"), width="stretch")
+            c.button("沒幫助", key=f"fb_down_{turn}", on_click=rate, args=(turn, "沒幫助"), width="stretch")
+        elif not given["commented"]:
+            st.html(f'<p class="hint type">已記下：{e(given["rating"])}。想補充什麼嗎？例如哪裡不對、少了什麼（可不填）。</p>')
+            with st.form(f"fb_form_{turn}", clear_on_submit=True, border=False):
+                comment = st.text_area("補充", key=f"fb_text_{turn}", max_chars=500, height=68, label_visibility="collapsed")
+                if st.form_submit_button("送出補充"):
+                    comment = (comment or "").strip()
+                    if comment:
+                        eventlog.send("feedback_comment", ss.sid, {"rating": given["rating"], "comment": comment}, turn=turn)
+                    given["commented"] = True
+                    st.rerun()
+        else:
+            st.html(f'<p class="hint type">已記下：{e(given["rating"])}。謝謝你的回饋。</p>')
+
+
+def render_message(m, interactive=False):
     if m["role"] == "user":
         st.html(f'<div class="ask"><span class="type">你</span><p>{e(m["text"])}</p></div>')
     else:
@@ -364,9 +445,11 @@ def render_message(m):
         st.markdown(strip_ids(m["text"]) or "（沒有回答）")
         if m.get("error"):
             st.html(f'<p class="small">出了點問題：{e(m["error"])}</p>')
+        elif interactive and m.get("finds"):  # 有找圖、給了參考卡的回答才問回饋
+            render_feedback(m["turn"])
 
 
-def run_turn(api_text, display_text, left_slot, right_box):
+def run_turn(api_text, display_text, left_slot, right_box, attach_id=None):
     """送出一輪：右欄逐字顯示回答，左欄在找到圖的當下先放出來。"""
     turn = ss.chat.turns + 1
     ss.history.append({"role": "user", "text": display_text, "turn": turn})
@@ -377,7 +460,7 @@ def run_turn(api_text, display_text, left_slot, right_box):
         body = st.empty()
     status.html('<p class="small">館員正在想……</p>')
     text, finds, error, record = "", [], None, None
-    for ev in ss.chat.send(api_text):
+    for ev in ss.chat.send(api_text, reference_attachments(attach_id) if attach_id else None):
         if ev["type"] == "text":
             text += ev["text"]
             status.empty()
@@ -405,13 +488,149 @@ def run_turn(api_text, display_text, left_slot, right_box):
     daily_count(add=1)
 
 
+# ── 館藏頁：自己逛圖庫 ──────────────────────────────────────────────────
+PAGE_SIZE = 24  # 一次多顯示幾張
+GRID_COLUMNS = 6
+PERIODS = [("1800 以前", None, 1799), ("1800–1849", 1800, 1849), ("1850–1899", 1850, 1899), ("1900–1919", 1900, 1919),
+           ("1920–1939", 1920, 1939), ("1940–1959", 1940, 1959), ("1960–1979", 1960, 1979), ("1980–1999", 1980, 1999),
+           ("2000 以後", 2000, None)]
+TONES = {"暖色為主": lambda p: (p.get("heat_warm_ratio") or 0) >= 0.5,
+         "冷色調": lambda p: bool(p.get("is_cool_tone")),
+         "黑白灰為主": lambda p: (p.get("neutral_ratio") or 0) >= 0.8}
+ALL = "全部"
+
+
+@st.cache_resource(show_spinner=False)
+def collection_index():
+    """館藏頁用的清單：每件可檢索的作品一筆，順序固定打散（同一來源不會擠在一起）。"""
+    import random
+
+    rows = []
+    for item_id in retriever.ids:
+        item = retriever.catalog.get(item_id, {})
+        if item.get("duplicate_of") or item.get("excluded") or not item.get("image_path"):
+            continue
+        facets = (retriever.annotations.get(item_id) or {}).get("facets") or {}
+        pal = retriever.palette.get(item_id) or {}
+        rows.append({"id": item_id, "title": item.get("title") or "（無題名）", "year": item.get("year"),
+                     "source": item.get("source"), "image_path": item["image_path"],
+                     "style": facets.get("style") or [], "image_type": facets.get("image_type") or [],
+                     "tones": [name for name, test in TONES.items() if test(pal)]})
+    random.Random(20261220).shuffle(rows)
+    return rows
+
+
+def option_counts(rows, key):
+    """一個面向的選項，依張數由多到少：[(名稱, 張數)]。"""
+    from collections import Counter
+
+    values = Counter()
+    for r in rows:
+        v = r[key]
+        values.update(v if isinstance(v, list) else [v])
+    return [(k, n) for k, n in values.most_common() if k]
+
+
+def in_period(year, name):
+    if name == "年代不明":
+        return year is None
+    for label, lo, hi in PERIODS:
+        if label == name:
+            return year is not None and (lo is None or year >= lo) and (hi is None or year <= hi)
+    return True
+
+
+def render_collection():
+    rows = collection_index()
+    st.html('<div class="colhead"><span class="type">館藏</span></div>')
+
+    def select(col, label, key, options):
+        """下拉選單；options 是 [(名稱, 張數)]，顯示成「名稱（張數）」。"""
+        counts = dict(options)
+        return col.selectbox(label, [ALL] + [k for k, _ in options], key=key,
+                             format_func=lambda k: k if k == ALL else f"{k}（{counts[k]}）")
+
+    cols = st.columns(6, gap="small")
+    source = select(cols[0], "來源", "f_source", option_counts(rows, "source"))
+    periods = [(label, sum(1 for r in rows if in_period(r["year"], label))) for label, _, _ in PERIODS]
+    periods.append(("年代不明", sum(1 for r in rows if r["year"] is None)))
+    period = select(cols[1], "年代", "f_period", [x for x in periods if x[1]])
+    style = select(cols[2], "風格", "f_style", option_counts(rows, "style"))
+    image_type = select(cols[3], "主視覺", "f_image_type", option_counts(rows, "image_type"))
+    tone = select(cols[4], "色調", "f_tone", option_counts(rows, "tones"))
+    order = cols[5].selectbox("排序", ["混合", "年代由舊到新", "年代由新到舊"], key="f_order")
+
+    found = [r for r in rows
+             if (source == ALL or r["source"] == source)
+             and (period == ALL or in_period(r["year"], period))
+             and (style == ALL or style in r["style"])
+             and (image_type == ALL or image_type in r["image_type"])
+             and (tone == ALL or tone in r["tones"])]
+    if order != "混合":
+        dated = sorted((r for r in found if r["year"] is not None), key=lambda r: r["year"], reverse=order == "年代由新到舊")
+        found = dated + [r for r in found if r["year"] is None]
+
+    sig = (source, period, style, image_type, tone, order)
+    if sig != ss.filter_sig:
+        ss.filter_sig, ss.count = sig, PAGE_SIZE
+    shown = found[: ss.count]
+
+    st.html(f'<p class="small">共 {len(found):,} 張，目前顯示 {len(shown):,} 張。點圖看詳細資料；風格與主視覺是 AI 看圖標註的，可能有誤。'
+            "逛館藏不會用到館員，可以慢慢看。</p>")
+    if not found:
+        st.html('<div class="emptyshelf"><p>沒有符合這些條件的館藏。</p><p class="small">把其中一個條件改回「全部」試試。</p></div>')
+        return
+    # 瀑布流：固定幾欄，每張接在「目前最短的那一欄」的下面，所以上下緊接、不會被同一列最高的圖撐出空白。
+    # 欄的高度用圖片的長寬比估（欄寬當成 1），圖說算固定的一小段。
+    columns = [[] for _ in range(GRID_COLUMNS)]
+    heights = [0.0] * GRID_COLUMNS
+    for r in shown:
+        n = heights.index(min(heights))
+        columns[n].append(r)
+        heights[n] += aspect(r["image_path"]) + 0.42
+    for col, items in zip(st.columns(GRID_COLUMNS, gap="small"), columns):
+        with col:
+            for r in items:
+                with st.container(key=f"small_c_{r['id']}"):
+                    zoomable(r, f"c_{r['id']}", 300, True)
+                    year = r["year"] if r["year"] is not None else "年代不明"
+                    st.html(f'<div class="cap">{e(r["title"][:34])}<br>{e(year)} · {e(r["source"])}</div>')
+    # 不分頁：往下接著長。每張都是接在最短的那一欄，所以已經顯示的圖不會換位置。
+    if len(shown) < len(found):
+        more = min(PAGE_SIZE, len(found) - len(shown))
+        with st.container(key="morebar", horizontal=True, horizontal_alignment="center"):
+            st.button(f"再看 {more} 張（還有 {len(found) - len(shown):,} 張）", key="show_more", on_click=show_more)
+    else:
+        st.html('<p class="small" style="text-align:center">這些條件下的館藏都在這裡了。</p>')
+
+
 # ── 版面 ────────────────────────────────────────────────────────────────
 st.html(f"<style>{theme_css()}</style>")
 
 st.html(
-    '<header class="masthead"><h1>設計參考館員</h1>'
+    '<header class="masthead"><div class="brand">'
+    # 標誌：參考記號 ※。Streamlit 會把直接寫在頁面裡的 <svg> 濾掉，所以圖形放在 app.css 的背景圖裡，這裡只留一個位置
+    '<span class="logo" role="img" aria-label="設計參考館員的標誌"></span>'
+    '<h1>設計參考館員</h1></div>'
     '<p class="type">說出你想做的海報，館員會追問、找館藏、整理成一張參考卡。</p></header>'
 )
+
+if ss.job:
+    ss.view = "館員"  # 館員回答中一律留在對話頁
+with st.container(key="viewtabs", horizontal=True):
+    for name, hint in (("館員", "問館員，請他找"), ("館藏", "自己逛圖庫")):
+        st.button(f"{name}｜{hint}", key=f"view_{name}", on_click=set_view, args=(name,),
+                  type="primary" if ss.view == name else "secondary", disabled=bool(ss.job))
+
+if ss.view == "館藏":
+    render_collection()
+    if _to_open:
+        show_detail(*_to_open[-1])
+    st.html(
+        f'<div class="colophon type">館藏 {archive_size():,} 張，來自 9 個開放授權的來源'
+        "　｜　授權請以各作品的原始頁面為準。</div>"
+    )
+    st.stop()
 
 left, right = st.columns([11, 9], gap="large")
 with left:
@@ -430,7 +649,7 @@ with right_box:
     if not ss.history:
         st.html('<p class="hello">想做什麼樣的海報？可以直接描述，或從下面選一句開始。</p>')
     for m in ss.history:
-        render_message(m)
+        render_message(m, interactive=not ss.job)  # 館員回答中不放可以按的東西，免得打斷
 
 user_text = None
 with controls:
@@ -441,15 +660,19 @@ with controls:
     elif over_session:
         st.html(f'<p class="small">這場對話已經到 {MAX_TURNS_PER_SESSION} 輪的上限。重新整理頁面可以開始新的對話。</p>')
     else:
-        if not ss.history and not ss.pending:
-            for n, s in enumerate(STARTERS):
-                st.button(s, key=f"starter_{n}", on_click=queue_input, args=(s,), width="stretch")
+        if not ss.history and not ss.pending and not ss.ref:  # 已經選了一張館藏時不顯示起始句
+            with st.container(key="starters"):  # 包一層，樣式才能只對這三句生效（一律靠左，長短句才對得齊）
+                for n, s in enumerate(STARTERS):
+                    st.button(s, key=f"starter_{n}", on_click=queue_input, args=(s,), width="stretch")
         if ss.ref and ss.ref in ss.chat.shown:
             c = ss.chat.shown[ss.ref]
-            a, b = st.columns([5, 1], vertical_alignment="center")
-            a.html(f'<div class="refchip ticks"><span class="type">像這張</span> {e(c["title"][:40])}<br><span class="cap">{e(c["id"])}</span></div>')
+            picked = ss.ref not in seen_by_model()  # 從館藏頁選的：館員還沒看過這張
+            t, a, b = st.columns([1, 5, 1.6], vertical_alignment="center")
+            t.image(thumb(c["image_path"], 160), width="stretch")
+            a.html(f'<div class="refchip ticks"><span class="type">{"參考這張館藏" if picked else "像這張"}</span> {e(c["title"][:40])}<br><span class="cap">{e(c["id"])}</span></div>')
             b.button("取消", key="clear_ref", on_click=clear_reference)
-            placeholder = "想怎麼改？例如：暖一點、字再大一點"
+            placeholder = ("想拿這張做什麼？例如：我要做類似風格的講座海報" if picked
+                           else "想怎麼改？例如：暖一點、字再大一點")
         else:
             placeholder = "描述你想做的海報……"
         # 不用 st.chat_input：它按 Enter 就送出，用中文輸入法選字時會誤送。
@@ -458,7 +681,8 @@ with controls:
             typed = st.text_area("輸入", placeholder=placeholder, key="input_text", max_chars=MAX_INPUT_CHARS,
                                  height=84, label_visibility="collapsed")
             a, b = st.columns([3, 1], vertical_alignment="center")
-            a.html('<p class="hint type">Enter 換行；按「送出」或 ⌘／Ctrl＋Enter 送出</p>')
+            # 操作提示與告知文字收在送出鈕左邊同一格，不另外佔一行（告知文字一定要留在輸入欄旁邊）
+            a.html(f'<p class="hint type">Enter 換行；按「送出」或 ⌘／Ctrl＋Enter 送出</p><p class="hint notice type">{e(NOTICE)}</p>')
             sent = b.form_submit_button("送出", width="stretch")
         user_text = typed if sent else None
         if ss.pending and not user_text:
@@ -466,10 +690,10 @@ with controls:
 
 if ss.job:
     # 這一次執行專門用來回答：輸入欄已經換成「回答中」，左欄先畫不能按的版本
-    api_text, display_text = ss.job
+    api_text, display_text, attach_id = ss.job
     with left_slot.container():
         render_archive(interactive=False)
-    run_turn(api_text, display_text, left_slot, right_box)
+    run_turn(api_text, display_text, left_slot, right_box, attach_id)
     ss.job = None
     st.rerun()
 elif user_text:
@@ -477,10 +701,14 @@ elif user_text:
     if user_text:
         if ss.ref and ss.ref in ss.chat.shown:
             title = ss.chat.shown[ss.ref]["title"][:30]
-            ss.job = (f"像這張（id：{ss.ref}），但{user_text}", f"像〈{title}〉，但{user_text}")
+            if ss.ref in seen_by_model():
+                ss.job = (f"像這張（id：{ss.ref}），但{user_text}", f"像〈{title}〉，但{user_text}", None)
+            else:  # 從館藏頁選的：把那張圖和資料一起附給館員
+                ss.job = (f"參考這張館藏（id：{ss.ref}，資料與縮圖附在後面）。{user_text}",
+                          f"參考〈{title}〉：{user_text}", ss.ref)
             ss.ref = None
         else:
-            ss.job = (user_text, user_text)
+            ss.job = (user_text, user_text, None)
         st.rerun()
     with left_slot.container():
         render_archive()
