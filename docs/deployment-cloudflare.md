@@ -225,7 +225,7 @@ Docker 權限：預設的 Docker CLI 設定會在拉映像檔時執行 `docker-c
 拿到專屬連結的人（不用打密碼）：
 
 1. 點連結，看到一張卡片「按一下就能進入」。
-2. 按「進入」就到 chatbot。之後同上面第 4 到 6 點。
+2. 按「進入」就到 chatbot。之後同上面第 4 到 6 點，只是被記住的時間是 7 天，不是 12 小時（2026-12-21 起）。專屬連結本身沒有期限：7 天到了，再點一次同一個連結就能進去。
 3. 連結已經失效（你換過通行碼）時，會到密碼頁，上面寫「這個專屬連結已經失效。請向給你連結的人要新的，或改用通行密碼。」
 
 你（網址的主人）：
@@ -257,7 +257,7 @@ Docker 權限：預設的 Docker CLI 設定會在拉映像檔時執行 `docker-c
 
 細節：
 
-- **cookie**：名稱 `__Host-gate`，內容是「`v1`.到期時間（秒）.HMAC-SHA256 簽章」，屬性 `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=…`。伺服器端不存任何東西，驗證時用 `crypto.subtle.verify` 檢查簽章（固定時間），再看有沒有過期。有效時間預設 12 小時，由 `SESSION_TTL_SECONDS` 決定（60 秒到 7 天）。
+- **cookie**：名稱 `__Host-gate`，內容是「`v1`.到期時間（秒）.HMAC-SHA256 簽章」，屬性 `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=…`。伺服器端不存任何東西，驗證時用 `crypto.subtle.verify` 檢查簽章（固定時間），再看有沒有過期。打密碼進來的有效時間預設 12 小時，由 `SESSION_TTL_SECONDS` 決定；從專屬連結進來的預設 7 天，由 `INVITE_TTL_SECONDS` 決定（兩者都是 60 秒到 7 天；2026-12-21 起分開設定）。到期時間簽在 cookie 裡，改設定只影響之後發出的 cookie，已經發出去的不會跟著變長。
 - **密碼比對**：送來的值與正確密碼各做一次 SHA-256，再用 `crypto.subtle.timingSafeEqual` 比較（Workers 的非標準擴充；兩邊長度一定相同，也不洩漏密碼長度）。
 - **密碼與金鑰**：只從環境變數 `ACCESS_PASSWORD`、`COOKIE_SECRET` 讀。密碼少於 8 個字元、金鑰少於 32 個字元或沒設定時，所有請求一律回 503，不會變成「沒有密碼」。`wrangler.jsonc` 的 `secrets.required` 列了這兩個名稱：依官方文件，線上沒設定時 `wrangler deploy` 會失敗。
 - **WebSocket 來源檢查**：Streamlit 自己的來源檢查在 Dockerfile 裡關掉了，所以閘門補一道：WebSocket 升級請求的 `Origin` 若不是本站就回 403。加上 `SameSite=Lax`，別的網站不能借已登入者的 cookie 連進來。
@@ -390,7 +390,7 @@ npx wrangler deploy
 - 正式版若用新的 Worker 名稱：文件沒有寫「Worker 還不存在時能不能先 `secret put`」，沒有驗證。
 - 換密碼：再執行一次 `npx wrangler secret put ACCESS_PASSWORD`。**已經發出去的 cookie 不會因此失效**；要讓所有人重新輸入密碼，要連 `COOKIE_SECRET` 一起換。已經開著的 WebSocket 連線在斷線前仍然有效。
 - 整個教室的人要在同一分鐘內用同一個 Wi‑Fi 登入時，把 `wrangler.jsonc` 裡 `ratelimits` 的 `limit` 從 10 調高（例如 60）再部署。
-- demo 當天：暖機時順便登入；cookie 12 小時有效。
+- demo 當天：暖機時順便登入；打密碼拿到的 cookie 12 小時有效，從專屬連結進來的 7 天有效。
 - demo 結束後把 Worker 停掉或刪除（第 6 節）。
 
 來源（2026-12-19 查閱）：[Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)、[本機開發的環境變數](https://developers.cloudflare.com/workers/development-testing/environment-variables/)、[Web Crypto](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/)、[防止時間差攻擊範例](https://developers.cloudflare.com/workers/examples/protect-against-timing-attacks/)、[簽章請求範例](https://developers.cloudflare.com/workers/examples/signing-requests/)、[Rate Limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
@@ -520,3 +520,35 @@ npx wrangler deploy
 **12.7 已部署（2026-12-20 17:46）**：重新打包後用 `deploy_code_only.sh` 部署，9 層已存在、2 層新推，43 秒。部署後從外面（未登入）檢查：`/favicon.ico`、`/favicon.png`、`/apple-touch-icon.png` 回 200、`image/png`、內容和產生的檔案相同；`/`、`/_stcore/health`、`/favicon.svg`、`/event` 仍回 401，對 `/favicon.png` 用 POST 也回 401；密碼頁的原始碼有圖示連結；專屬連結頁回 200。分頁上實際有沒有換成標誌，要由使用者在瀏覽器裡看。
 
 **2026-12-20 19:20 部署（版面調整）**：對話欄改成自動填滿輸入區以外的空間、館藏欄高度改為「視窗減 268 像素」、操作提示與告知文字收進送出鈕左邊同一格（`src/ui/app.css`、`src/app.py`）。部署前查資料庫，最後一筆紀錄是 81 分鐘前。`deploy_code_only.sh` 推了 2 層，29 秒。部署後從外面檢查：首頁與健康檢查回 401、圖示回 200、專屬連結頁回 200。登入後的畫面由使用者確認。
+
+**2026-12-21 01:17 部署（專屬連結記 7 天）**：閘門把兩條路的期限分開，打密碼進來的維持 12 小時，從專屬連結進來的 7 天（`INVITE_TTL_SECONDS`）。本機 `test_gate.py` 28／28。部署前查資料庫，最後一筆紀錄是 100 分鐘前。沒有重新打包，用 `deploy_code_only.sh` 部署：各層都是快取、映像檔已在遠端（沒有推任何一層），只上傳 Worker，約 6 秒。部署後從外面（未登入）檢查：首頁與健康檢查回 401、圖示回 200、專屬連結頁回 200 且寫著「7 天內不必再點連結」、密碼頁仍寫 12 小時。線上實際發出的 cookie 期限沒有驗（我沒有通行碼）；映像檔沒變，照設計容器不會被換掉，但沒有登入確認。
+
+### 12.8 同時使用實測（2026-12-20 23:32）
+
+使用者登入線上版後開多個分頁，幾乎同時各點一句起始句；之後用 `src/export_logs.py` 抓回紀錄來算。基準是當天稍早的 13 輪（最多只有 2 輪同時進行）。
+
+| 項目 | 基準（13 輪） | 同時送出（9 輪） |
+|---|---|---|
+| 送出的節奏 | 零散 | 17 秒內 9 輪；同一時刻最多 8 輪在進行 |
+| 出錯 | 0 | 0（沒有「呼叫模型失敗」，也沒有被 Claude API 限速的跡象） |
+| 有檢索的第一輪，整輪等待 | 平均 26.3 秒（5 輪） | 平均 27.3 秒（8 輪），最長 31.3 秒 |
+| 第一個字出現 | 中位 18.1 秒 | 中位約 20 秒 |
+| 每次檢索 | 中位 2.7 秒 | 中位 4.1 秒，最長 5.5 秒 |
+| 這 17 秒送出的量 | — | 輸入合計約 10.3 萬 token、輸出約 1.5 萬 token、約 17 次 API 請求 |
+
+- 9 輪裡有 1 輪模型沒有檢索、直接回問（2.8 秒），所以有檢索的是 8 輪。使用者說開了 10 個分頁，資料庫裡這一波是 9 場。
+- 檢索變慢約 1.5 倍，是容器的 2 vCPU 被多人同時用到；但檢索只占整輪的一成多，整輪只多約 1 秒。
+- 同一場對話聊到第 7 輪時，一輪的輸入合計 8.3 萬 token（第 1 輪約 1.25 萬，每多一輪約多 1.3 萬到 1.4 萬）；等待時間沒有跟著變長（第 7 輪 25.8 秒）。7 輪累計約 32 萬輸入 token。
+- **沒有量到的**：超過 9 人同時送出；同樣的節奏持續好幾分鐘；容器的 CPU 與記憶體用量（要看 Cloudflare 後台 Containers 的圖表）；多人同時登入（這次是同一個瀏覽器的分頁，共用同一份通行紀錄，沒有經過登入次數限制）。
+
+**容器的用量圖（使用者 2026-12-20 23:40 左右貼的後台截圖，Containers 頁、最近 24 小時；數字是從圖上讀的，只能當大約值）**：
+
+| 項目 | 讀到的數字 | 上限 |
+|---|---|---|
+| 記憶體 | 平時約 5.3–5.9 GiB；有兩次尖峰約 7.2–7.3 GiB，時間對得上當天換容器的部署（重新載入模型）；同時送出那一波把它從約 5.4 推到約 6.4 GiB | 8 GiB |
+| CPU | 中位 0.22%，P99 17.9%；同時送出那一波的尖峰約 88% | 2 vCPU |
+| 網路 | 尖峰約 140 Kbps | — |
+| 磁碟 | 2.71 GB | 16 GB |
+
+- CPU 尖峰接近滿載，和 12.8 量到的「檢索慢 1.5 倍」一致：同時送出的人再多，檢索會排隊，等待變長，但不會出錯。
+- 記憶體是唯一「超過就整個容器被終止」的項目。圖上的數字比本機量到的程序用量（模型載入後穩定 3.86 GiB）高出 1.5–2 GiB，推測是把檔案快取也算進去了（快取在需要時會被系統收回）；這一點沒有在 Cloudflare 上驗證。同時送出時多出的約 1 GiB 裡，有多少是收得回的快取、有多少是每個連線真的占住的，從這張圖分不出來。

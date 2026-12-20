@@ -20,6 +20,8 @@ import urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+PASSWORD_TTL = 12 * 60 * 60  # 和 wrangler.jsonc 的 SESSION_TTL_SECONDS 一致
+INVITE_TTL = 7 * 24 * 60 * 60  # 和 wrangler.jsonc 的 INVITE_TTL_SECONDS 一致
 COOKIE_NAME = "__Host-gate"
 WS_HEADERS = {
     "Connection": "Upgrade",
@@ -118,6 +120,7 @@ def main() -> int:
         {"httponly", "secure", "samesite=lax", "path=/"} <= attrs and any(a.startswith("max-age=") for a in attrs),
         "；".join(sorted(attrs)),
     )
+    check("打密碼拿到的 cookie 記 12 小時", f"max-age={PASSWORD_TTL}" in attrs, "；".join(a for a in attrs if a.startswith("max-age")))
     if not issued:
         print("沒有拿到 cookie，後面的測試無法進行")
         return 1
@@ -127,7 +130,7 @@ def main() -> int:
     status, headers, body = send(base, "GET", "/__gate/enter", {"Accept": "text/html"})
     check(
         "沒有 cookie 開 /__gate/enter 回落地頁，頁面裡沒有通行碼",
-        status == 200 and "按一下就能進入" in body and invite not in body and "script-src 'nonce-" in headers.get("Content-Security-Policy", ""),
+        status == 200 and "按一下就能進入" in body and "7 天內不必再點連結" in body and invite not in body and "script-src 'nonce-" in headers.get("Content-Security-Policy", ""),
         f"HTTP {status}",
     )
     status, _, body = login(base, invite[:-1] + ("0" if invite[-1] != "0" else "1"), "invite")
@@ -135,6 +138,13 @@ def main() -> int:
     status, headers, _ = login(base, invite, "invite")
     invite_cookie = headers.get("Set-Cookie", "").split(";", 1)[0].partition("=")[2]
     check("通行碼對回 303 並發 cookie", status == 303 and bool(invite_cookie), f"HTTP {status}")
+    invite_attrs = {part.strip().lower() for part in headers.get("Set-Cookie", "").split(";")[1:]}
+    invite_expires = int(invite_cookie.split(".")[1]) if invite_cookie.count(".") == 2 else 0
+    check(
+        "專屬連結拿到的 cookie 記 7 天（Max-Age 與簽在 cookie 裡的到期時間）",
+        f"max-age={INVITE_TTL}" in invite_attrs and abs(invite_expires - (int(time.time()) + INVITE_TTL)) <= 120,
+        "；".join(a for a in invite_attrs if a.startswith("max-age")),
+    )
     status, _, _ = send(base, "GET", "/_stcore/health", cookie(invite_cookie))
     check("專屬連結拿到的 cookie 可以通過", status == 200, f"HTTP {status}")
     status, headers, _ = send(base, "GET", "/__gate/enter", {"Accept": "text/html", **cookie(invite_cookie)})

@@ -24,7 +24,8 @@ const ENTER_PATH = "/__gate/enter";
 const INVITE_PATTERN = /^[A-Za-z0-9_-]{24,200}$/; // 專屬連結的通行碼：至少 24 個可直接放進網址的字元
 const GATE_PREFIX = "/__gate/";
 const TOKEN_VERSION = "v1";
-const DEFAULT_TTL_SECONDS = 12 * 60 * 60; // 沒設 SESSION_TTL_SECONDS 時，通過後 12 小時內有效
+const DEFAULT_TTL_SECONDS = 12 * 60 * 60; // 沒設 SESSION_TTL_SECONDS 時，打密碼通過後 12 小時內有效
+const DEFAULT_INVITE_TTL_SECONDS = 7 * 24 * 60 * 60; // 沒設 INVITE_TTL_SECONDS 時，從專屬連結進來後 7 天內有效
 const MIN_TTL_SECONDS = 60;
 const MAX_TTL_SECONDS = 7 * 24 * 60 * 60;
 const MIN_SECRET_LENGTH = 32; // COOKIE_SECRET 至少 32 個字元
@@ -44,8 +45,10 @@ export interface GateEnv {
   COOKIE_SECRET?: string;
   /** 專屬連結的通行碼（至少 24 個英數字、- 或 _）。換掉它，發出去的連結全部失效。 */
   INVITE_TOKEN?: string;
-  /** cookie 有效秒數（選填，60 到 604800）。 */
+  /** 打密碼通過後 cookie 的有效秒數（選填，60 到 604800）。 */
   SESSION_TTL_SECONDS?: string;
+  /** 從專屬連結進來後 cookie 的有效秒數（選填，60 到 604800）。專屬連結本身沒有期限，換掉 INVITE_TOKEN 才失效。 */
+  INVITE_TTL_SECONDS?: string;
   /** 登入嘗試次數限制（wrangler.jsonc 的 ratelimits）。 */
   LOGIN_LIMITER?: RateLimiter;
 }
@@ -64,18 +67,19 @@ export async function gate(request: Request, env: GateEnv): Promise<Response | R
     console.error("gate: ACCESS_PASSWORD 或 COOKIE_SECRET 沒有設定或太短");
     return text("這個頁面還沒有設定通行密碼，暫時不開放。", 503);
   }
-  const ttl = ttlSeconds(env);
+  const ttl = ttlSeconds(env.SESSION_TTL_SECONDS, DEFAULT_TTL_SECONDS);
+  const inviteTtl = ttlSeconds(env.INVITE_TTL_SECONDS, DEFAULT_INVITE_TTL_SECONDS);
   const key = await hmacKey(secret);
   const url = new URL(request.url);
 
   if (url.pathname === LOGIN_PATH) {
-    if (request.method === "POST") return handleLogin(request, env, key, password, ttl);
+    if (request.method === "POST") return handleLogin(request, env, key, password, ttl, inviteTtl);
     return redirect("/");
   }
   if (url.pathname === ENTER_PATH) {
     // 已經通過的人、或沒有啟用專屬連結時，直接回首頁（沒通過的人會在那裡看到密碼頁）。
     if (!inviteToken(env) || (await hasValidCookie(request, key))) return redirect("/");
-    return page({ status: 200, ttl, mode: "invite" });
+    return page({ status: 200, ttl: inviteTtl, mode: "invite" });
   }
   if (url.pathname === LOGOUT_PATH) {
     // 只清掉這個瀏覽器的 cookie；cookie 不存在伺服器端，要讓全部 cookie 失效得換 COOKIE_SECRET。
@@ -100,6 +104,7 @@ async function handleLogin(
   key: CryptoKey,
   password: string,
   ttl: number,
+  inviteTtl: number,
 ): Promise<Response> {
   const length = Number(request.headers.get("content-length") ?? NaN);
   const type = request.headers.get("content-type") ?? "";
@@ -147,12 +152,14 @@ async function handleLogin(
     return page({ status: 401, ttl, notice: "密碼不對，請再試一次。" });
   }
 
-  const token = await issueToken(key, ttl);
+  // 專屬連結是給指定的人用的，記得比較久；打密碼進來的維持原本的時間。
+  const granted = invite !== null ? inviteTtl : ttl;
+  const token = await issueToken(key, granted);
   return new Response(null, {
     status: 303,
     headers: {
       location: "/",
-      "set-cookie": `${COOKIE_NAME}=${token}; Max-Age=${ttl}; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      "set-cookie": `${COOKIE_NAME}=${token}; Max-Age=${granted}; Path=/; HttpOnly; Secure; SameSite=Lax`,
       "cache-control": "no-store",
     },
   });
@@ -264,9 +271,9 @@ function fromHex(hex: string): Uint8Array {
   return bytes;
 }
 
-function ttlSeconds(env: GateEnv): number {
-  const value = Number(env.SESSION_TTL_SECONDS);
-  return Number.isInteger(value) && value >= MIN_TTL_SECONDS && value <= MAX_TTL_SECONDS ? value : DEFAULT_TTL_SECONDS;
+function ttlSeconds(setting: string | undefined, fallback: number): number {
+  const value = Number(setting);
+  return Number.isInteger(value) && value >= MIN_TTL_SECONDS && value <= MAX_TTL_SECONDS ? value : fallback;
 }
 
 // ── 擋下請求時的回應 ─────────────────────────────────
@@ -318,7 +325,7 @@ function page({ status, ttl, notice, mode = "password", clearCookie, headers }: 
   const nonce = crypto.randomUUID();
   // 只有專屬連結的落地頁有一小段程式（把 # 後面的通行碼放進表單），其他頁面不允許任何程式。
   const scriptSrc = mode === "invite" ? `script-src 'nonce-${nonce}'; ` : "";
-  const response = new Response(mode === "invite" ? invitePage(nonce) : loginPage(nonce, ttl, notice), {
+  const response = new Response(mode === "invite" ? invitePage(nonce, ttl) : loginPage(nonce, ttl, notice), {
     status,
     headers: {
       "content-type": "text/html; charset=utf-8",
@@ -340,6 +347,7 @@ function page({ status, ttl, notice, mode = "password", clearCookie, headers }: 
 }
 
 function durationText(seconds: number): string {
+  if (seconds >= 86400 && seconds % 86400 === 0) return `${seconds / 86400} 天`;
   if (seconds >= 3600) return `${Math.round(seconds / 3600)} 小時`;
   return `${Math.round(seconds / 60)} 分鐘`;
 }
@@ -448,7 +456,7 @@ function loginPage(nonce: string, ttl: number, notice?: string): string {
 }
 
 // 專屬連結的落地頁：通行碼在網址的 # 後面，小程式把它放進隱藏欄位，並把網址列上的通行碼清掉。
-function invitePage(nonce: string): string {
+function invitePage(nonce: string, ttl: number): string {
   return shell(
     nonce,
     "專屬連結",
@@ -461,7 +469,7 @@ function invitePage(nonce: string): string {
     <input type="hidden" name="invite">
     <button type="submit" autofocus>進入</button>
   </form>
-  <p class="small">連結失效時，可以改用<a href="/">通行密碼</a>。</p>
+  <p class="small">進入之後，這個瀏覽器在 ${durationText(ttl)}內不必再點連結；過了再點一次同一個連結就可以。連結失效時，可以改用<a href="/">通行密碼</a>。</p>
   <script nonce="${nonce}">
   (function () {
     var missing = document.getElementById("missing");

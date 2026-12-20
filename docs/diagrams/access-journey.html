@@ -86,7 +86,7 @@ footer p { max-width: 46em; color: var(--ink-soft); font-size: 15px; }
     <figure class="dia" style="margin-inline:0">
       <svg viewBox="0 0 1010 580" role="img" aria-labelledby="flow-title flow-desc">
         <title id="flow-title">進入展示頁的流程圖</title>
-        <desc id="flow-desc">開網址時，閘門先看這個瀏覽器有沒有還沒過期的通行紀錄：有就直接進 chatbot，沒有就到密碼頁。在密碼頁輸入密碼，對了進 chatbot，不對就再試一次，一分鐘內試超過十次要等一分鐘。點專屬連結會先到落地頁，按進入後閘門檢查通行碼：對了進 chatbot，不對或已失效就到密碼頁。通過後瀏覽器會被記住十二小時。</desc>
+        <desc id="flow-desc">開網址時，閘門先看這個瀏覽器有沒有還沒過期的通行紀錄：有就直接進 chatbot，沒有就到密碼頁。在密碼頁輸入密碼，對了進 chatbot，不對就再試一次，一分鐘內試超過十次要等一分鐘。點專屬連結會先到落地頁，按進入後閘門檢查通行碼：對了進 chatbot，不對或已失效就到密碼頁。通過後瀏覽器會被記住：打密碼進來的十二小時，從專屬連結進來的七天。</desc>
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#564e45"/></marker>
           <marker id="arrow-pass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#2d4767"/></marker>
@@ -145,8 +145,9 @@ footer p { max-width: 46em; color: var(--ink-soft); font-size: 15px; }
         <text x="882" y="306">開始用 chatbot</text>
         <text class="t ink" x="780" y="356">通過的那一刻：</text>
         <text class="t ink" x="780" y="377">記住這個瀏覽器 12 小時</text>
-        <text class="t ink" x="780" y="398">容器睡著的話在這時叫醒</text>
-        <text class="t ink" x="780" y="235">12 小時後或登出：</text>
+        <text class="t ink" x="780" y="398">（從連結進來 7 天）</text>
+        <text class="t ink" x="780" y="419">容器睡著的話在這時叫醒</text>
+        <text class="t ink" x="780" y="235">到期後或登出：</text>
         <text class="t ink" x="780" y="256">下次從入口重新來</text>
       </svg>
     </figure>
@@ -204,8 +205,8 @@ footer p { max-width: 46em; color: var(--ink-soft); font-size: 15px; }
 
       <article class="card case">
         <span class="no">情境 3</span>
-        <h3>12 小時內再回來</h3>
-        <p class="who">同一個瀏覽器，之前用情境 1 或 2 進來過。</p>
+        <h3>還在期限內再回來</h3>
+        <p class="who">同一個瀏覽器，之前用情境 1（專屬連結，記 7 天）或情境 2（密碼，記 12 小時）進來過。</p>
         <ol class="steps">
           <li>打開網址（或再點一次專屬連結）。</li>
           <li class="end">直接進到 chatbot，什麼都不用輸入。</li>
@@ -268,7 +269,7 @@ footer p { max-width: 46em; color: var(--ink-soft); font-size: 15px; }
 
       <article class="card case">
         <span class="no">情境 6</span>
-        <h3>超過 12 小時</h3>
+        <h3>超過期限（密碼 12 小時、專屬連結 7 天）</h3>
         <p class="who">頁面一直開著沒關，或隔天再回來。</p>
         <ol class="steps">
           <li>已經開著的頁面還能繼續用，直到連線中斷。</li>
@@ -295,7 +296,7 @@ footer p { max-width: 46em; color: var(--ink-soft); font-size: 15px; }
         </ol>
         <dl>
           <dt>可能卡住的地方</dt>
-          <dd>頁面上沒有登出按鈕，要自己打網址。不登出的話，這台電腦 12 小時內任何人都能直接進去。</dd>
+          <dd>頁面上沒有登出按鈕，要自己打網址。不登出的話，這台電腦在期限內（打密碼進來的 12 小時、點專屬連結進來的 7 天）任何人都能直接進去。</dd>
           <dt>系統在背後</dt>
           <dd>只清這一個瀏覽器；其他已經進去的人不受影響。</dd>
         </dl>

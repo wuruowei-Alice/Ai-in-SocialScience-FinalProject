@@ -33,6 +33,8 @@
   "vars": {
     // 通過密碼後 cookie 的有效秒數（12 小時）
     "SESSION_TTL_SECONDS": "43200",
+    // 從專屬連結進來後 cookie 的有效秒數（7 天）。連結本身沒有期限，換掉 INVITE_TOKEN 才失效
+    "INVITE_TTL_SECONDS": "604800",
     // 用量上限：一場對話最多幾輪、全站一天最多幾輪（容器重啟後每日計數會歸零）
     "MAX_TURNS_PER_SESSION": "12",
     "MAX_TURNS_PER_DAY": "400"
