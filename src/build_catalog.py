@@ -2,6 +2,8 @@
 
 讀：data/processed/<來源>/records.jsonl（各來源抓取程式的 parse 階段產生）
 寫：data/processed/catalog.jsonl（每件一行）與 data/processed/catalog_meta.json（統計）
+另讀 curation/excluded_items.csv（人工判定要排除的項目，進 git）：列在裡面的項目照樣留在目錄，
+但加上 "excluded" 欄位（排除原因，例如 not_poster）；檢索與標註會跳過，不刪任何資料。
 
 統一 ID 為「來源代號:館藏號」，例如 rijks:RP-P-2015-26-2137。圖片、文字描述、向量都用這個 ID 對應。
 data/processed/ 可隨時重新產生，所以這兩個檔每次重跑都會更新；data/raw/ 不會被動到。
@@ -11,6 +13,7 @@ data/processed/ 可隨時重新產生，所以這兩個檔每次重跑都會更�
 from __future__ import annotations
 
 import collections
+import csv
 import datetime
 import json
 import pathlib
@@ -21,6 +24,7 @@ import unicodedata
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
+EXCLUDED = ROOT / "curation" / "excluded_items.csv"
 
 # 來源名稱 → (ID 代號, data/raw 與 data/processed 底下的資料夾名)
 SOURCES = {
@@ -181,6 +185,14 @@ def build_entry(rec: dict, prefix: str, folder: str) -> dict:
     }
 
 
+def read_excluded() -> dict:
+    """回傳 {ID: 排除原因}。檔案不存在時回傳空的。"""
+    if not EXCLUDED.exists():
+        return {}
+    with EXCLUDED.open(encoding="utf-8", newline="") as f:
+        return {r["id"].strip(): r["reason"].strip() for r in csv.DictReader(f) if r.get("id", "").strip()}
+
+
 def main() -> int:
     entries, keys, missing = [], [], []
     for name, (prefix, folder) in SOURCES.items():
@@ -204,6 +216,14 @@ def main() -> int:
 
     dup_stats = mark_duplicates(entries, keys)
 
+    excluded = read_excluded()
+    for e in entries:
+        if e["id"] in excluded:
+            e["excluded"] = excluded[e["id"]]
+    unknown = sorted(set(excluded) - set(ids))
+    if unknown:
+        print(f"警告：排除清單有 {len(unknown)} 個 ID 不在目錄裡，例如 {unknown[:3]}", file=sys.stderr)
+
     out = PROCESSED / "catalog.jsonl"
     with out.open("w", encoding="utf-8") as f:
         for e in entries:
@@ -220,12 +240,13 @@ def main() -> int:
             key=lambda kv: (kv[0] is None, kv[0] or 0))},
         "problems": dict(collections.Counter(p for e in entries for p in e["problems"])),
         "duplicates": dup_stats,
+        "excluded": dict(collections.Counter(e["excluded"] for e in entries if e.get("excluded"))),
         "missing_sources": missing,
     }
     (PROCESSED / "catalog_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"統一目錄 {meta['total']} 件 → {out.relative_to(ROOT)}")
-    for k in ("by_source", "by_image_status", "problems", "duplicates"):
+    for k in ("by_source", "by_image_status", "problems", "duplicates", "excluded"):
         print(f"  {k}: {meta[k]}")
     if missing:
         print(f"  尚未取得的來源檔：{missing}")

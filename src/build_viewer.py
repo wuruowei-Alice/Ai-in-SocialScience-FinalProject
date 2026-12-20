@@ -92,7 +92,7 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
     <div><label for="src">來源</label><select id="src"></select></div>
     <div><label for="dec">年代</label><select id="dec"></select></div>
     <div><label>圖片</label><div class="seg" id="status"></div></div>
-    <div><label for="hidedup">重複作品</label><label class="type" style="display:flex;gap:6px;align-items:center;min-height:40px;color:var(--ink)"><input id="hidedup" type="checkbox" checked> 隱藏重複的副本</label></div>
+    <div><label for="hidedup">重複作品</label><label class="type" style="display:flex;gap:6px;align-items:center;min-height:40px;color:var(--ink)"><input id="hidedup" type="checkbox" checked> 隱藏重複的副本與已排除的項目</label></div>
     <div><label>檢視方式</label><div class="seg" id="view">
       <button type="button" data-v="grid" aria-pressed="true">圖片</button>
       <button type="button" data-v="list" aria-pressed="false">清單</button></div></div>
@@ -156,7 +156,7 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
     const q = $("q").value.trim().toLowerCase(), src = $("src").value, dec = $("dec").value;
     const hideDup = $("hidedup").checked;
     return items.filter(e =>
-      (!hideDup || !e.duplicate_of) &&
+      (!hideDup || (!e.duplicate_of && !e.excluded)) &&
       (status === "all" || e.image_status === status) &&
       (!src || e.source === src) &&
       (!dec || (dec === "none" ? e.decade == null : String(e.decade) === dec)) &&
@@ -201,7 +201,8 @@ dialog::backdrop { background: rgba(42, 38, 34, .45); }
   const dupLink = id => `<a href="#" data-open="${esc(id)}">${esc(id)}</a>`;
   function dupRows(e) {
     const r = (k, html) => `<div class="leader"><span>${esc(k)}</span><span class="dots"></span><span>${html}</span></div>`;
-    return (e.duplicate_of ? r("重複", "副本，主筆是 " + dupLink(e.duplicate_of)) : "")
+    return (e.excluded ? r("已排除", ({not_poster: "不是海報（人工判定）", no_image: "下載到的不是作品圖（預設圖示）", photo_of_object: "實物照片，不是海報本身"}[e.excluded] || esc(e.excluded))) : "")
+      + (e.duplicate_of ? r("重複", "副本，主筆是 " + dupLink(e.duplicate_of)) : "")
       + (e.duplicates ? r("重複", "另有副本 " + e.duplicates.map(dupLink).join("、")) : "")
       + (e.possible_duplicates ? r("可能重複", "標題與年代相同：" + e.possible_duplicates.map(dupLink).join("、")) : "");
   }
