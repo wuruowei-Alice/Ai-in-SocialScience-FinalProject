@@ -1,0 +1,36 @@
+# 標註試標用的固定圖片清單：一行一個目錄 ID（來源代號:館藏號），# 之後是註解。
+# 這 30 張是 2026-12-19 用 src/annotate_trial.py 分年代抽樣抽到的（seed 20261219，當時可用圖片 2,123 張），
+# labels_v0 到 labels_v3 的試標都用這一批，順序也照當時的抽樣。
+# 用法：.venv/bin/python src/annotate_trial.py --ids-file tests/annotate/sample30_20261219.txt ...
+# 已被目錄排除、重複或沒有圖檔的 ID，程式會略過並列出原因，不會補別張。
+
+pm:840667  # 01 1848
+pm:77454  # 02 1883
+commons:67628845  # 03 1917
+loc:2015646114  # 04 1927
+commons:164284771  # 05 1959
+si:ld1-1752234252019-1752234266759-0  # 06 1971
+rijks:RP-P-OB-100.984  # 07 1991
+commons:164283673  # 08 2022
+euro:401_item_P2C5A3ALZH7UUQIJSBQQGNJBC2B4B7JH  # 09 年代不明
+wellcome:w55egsz9  # 10 1722
+met:362651  # 11 1895
+rijks:RP-P-OB-18.146  # 12 1916
+loc:98508979  # 13 1939
+wellcome:sjcewh6e  # 14 1950
+rijks:RP-P-RMA5308  # 15 1979
+rijks:RP-P-RMA1413  # 16 1994
+rijks:RP-P-RMA3801  # 17 2000
+euro:901_nbm_objekt_25813  # 18 年代不明；目錄已排除（not_poster），程式會略過
+pm:840679  # 19 1848
+pm:78822  # 20 1882
+pm:155798  # 21 1915
+pm:410354  # 22 1934
+wellcome:c6buycju  # 23 1941
+commons:175621856  # 24 1979
+rijks:RP-P-RMA1233  # 25 1998
+commons:149479121  # 26 2024
+commons:121714109  # 27 年代不明
+pm:410693  # 28 1845
+pm:76096  # 29 1882
+wellcome:veztqmru  # 30 1900

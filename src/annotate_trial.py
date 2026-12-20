@@ -17,6 +17,8 @@
     .venv/bin/python src/annotate_trial.py               # 正式跑 30 張（會花 API 費用）
     .venv/bin/python src/annotate_trial.py --models claude-sonnet-5-5,claude-opus-5-5 --run-id <既有的資料夾名>
                                                          # 把其他模型加進同一次試標（已有結果的模型會跳過）
+    .venv/bin/python src/annotate_trial.py --ids-file tests/annotate/sample30_20261219.txt --labels-version v3 --prompt-version annotate_v5
+                                                         # 用固定的圖片清單，不重新抽樣；比較不同版本時用這個
 """
 import argparse
 import base64
@@ -36,8 +38,9 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 
-DEFAULT_LABEL_VERSION = "v0"
-DEFAULT_PROMPT_VERSION = "annotate_v0"
+# 2026-12-20 使用者定案的組合（docs/DECISIONS.md 第 28 筆）。重現舊的試標要明確指定版本。
+DEFAULT_LABEL_VERSION = "v3"
+DEFAULT_PROMPT_VERSION = "annotate_v5"
 # 離線標註用 Haiku：docs/service-design.md 第 2 節規則 5 的決定。
 DEFAULT_MODEL = "claude-haiku-5-5"
 DEFAULT_EFFORT = "medium"
@@ -176,7 +179,7 @@ def values_of(lab, fid):
 
 def sample(n, seed):
     rows = [json.loads(l) for l in (ROOT / "data/processed/catalog.jsonl").open(encoding="utf-8")]
-    pool = [r for r in rows if r.get("image_path") and not r.get("duplicate_of") and (ROOT / r["image_path"]).exists()]
+    pool = [r for r in rows if r.get("image_path") and not r.get("duplicate_of") and not r.get("excluded") and (ROOT / r["image_path"]).exists()]
     rnd = random.Random(seed)
     groups = []
     for a, b in BANDS:
@@ -190,6 +193,42 @@ def sample(n, seed):
             picked.append(g.pop())
         i += 1
     return picked, len(pool)
+
+
+def load_ids(path):
+    """讀固定的圖片清單：一行一個目錄 ID，# 之後是註解，空行略過。"""
+    ids = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        s = line.split("#", 1)[0].strip()
+        if s and s not in ids:
+            ids.append(s)
+    return ids
+
+
+def pick_ids(ids):
+    """照清單的順序從目錄取出紀錄。取不到的不補別張，回傳略過的 ID 與原因。
+
+    用固定清單是為了讓不同版本比的是同一批圖：分層抽樣在目錄有增減（例如排除非海報）之後，
+    同一個亂數種子也會抽到不同的圖。
+    """
+    rows = {}
+    for l in (ROOT / "data/processed/catalog.jsonl").open(encoding="utf-8"):
+        r = json.loads(l)
+        rows[r["id"]] = r
+    picked, skipped = [], []
+    for i in ids:
+        r = rows.get(i)
+        if r is None:
+            skipped.append({"id": i, "reason": "不在目錄裡"})
+        elif r.get("excluded"):
+            skipped.append({"id": i, "reason": f"目錄已排除（{r['excluded']}）"})
+        elif r.get("duplicate_of"):
+            skipped.append({"id": i, "reason": f"重複（同 {r['duplicate_of']}）"})
+        elif not r.get("image_path") or not (ROOT / r["image_path"]).exists():
+            skipped.append({"id": i, "reason": "沒有圖檔"})
+        else:
+            picked.append(r)
+    return picked, skipped
 
 
 def encode_image(path):
@@ -492,6 +531,8 @@ def main():
     ap.add_argument("--effort", default=DEFAULT_EFFORT, choices=["low", "medium", "high"])
     ap.add_argument("--n", type=int, default=DEFAULT_N)
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    ap.add_argument("--ids-file", default=None,
+                    help="固定的圖片清單（一行一個目錄 ID）。給了就不抽樣，--n 與 --seed 不使用；比較不同版本時用這個")
     ap.add_argument("--run-id", default=None, help="沿用既有的輸出資料夾，把組別加進同一次試標")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--estimate", action="store_true", help="只估輸入 token 與費用，不產生標註")
@@ -503,8 +544,23 @@ def main():
     template = (ROOT / "prompts" / f"{a.prompt_version}.md").read_text(encoding="utf-8")
     system = {r: template.replace("{LABELS}", labels_text(labels, r)) for r in refs}
     schema = build_schema(labels)
-    picked, pool_n = sample(a.n, a.seed)
-    print(f"抽樣 {len(picked)} 張（可用圖片 {pool_n} 張）；系統提示字數 " + "、".join(f"{r} {len(system[r])}" for r in refs))
+    ids_file, skipped = None, []
+    if a.ids_file:
+        p = Path(a.ids_file)
+        p = p if p.is_absolute() else ROOT / p
+        ids = load_ids(p)
+        picked, skipped = pick_ids(ids)
+        pool_n = None
+        ids_file = str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name
+        print(f"固定清單 {ids_file}：列了 {len(ids)} 張，可用 {len(picked)} 張，略過 {len(skipped)} 張")
+        for s in skipped:
+            print(f"  略過 {s['id']}：{s['reason']}")
+        if not picked:
+            sys.exit("清單裡沒有可用的圖。")
+        print("系統提示字數 " + "、".join(f"{r} {len(system[r])}" for r in refs))
+    else:
+        picked, pool_n = sample(a.n, a.seed)
+        print(f"抽樣 {len(picked)} 張（可用圖片 {pool_n} 張）；系統提示字數 " + "、".join(f"{r} {len(system[r])}" for r in refs))
 
     client = None
     if not a.dry_run:
@@ -525,9 +581,10 @@ def main():
     meta_path = out_dir / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {
         "run": run, "label_version": f"labels_{a.labels_version}", "prompt_version": a.prompt_version,
-        "effort": a.effort, "n": len(picked), "seed": a.seed, "pool": pool_n, "dry_run": a.dry_run, "models": []}
-    if a.run_id and (meta["seed"], meta["n"], meta["prompt_version"], meta["label_version"]) != (
-            a.seed, len(picked), a.prompt_version, f"labels_{a.labels_version}"):
+        "effort": a.effort, "n": len(picked), "seed": None if ids_file else a.seed, "pool": pool_n,
+        "ids_file": ids_file, "ids_skipped": skipped, "dry_run": a.dry_run, "models": []}
+    if a.run_id and (meta["seed"], meta["n"], meta["prompt_version"], meta["label_version"], meta.get("ids_file")) != (
+            None if ids_file else a.seed, len(picked), a.prompt_version, f"labels_{a.labels_version}", ids_file):
         sys.exit("這個資料夾的抽樣或版本設定和這次不同，不能混在一起比較。")
     # 完整的系統提示含有 knowledge/ 的詞表（只留本機，DECISIONS 第 19 筆），所以不寫進 output/，只留雜湊值。
     with (out_dir / "system_prompt.sha256.txt").open("a", encoding="utf-8") as fh:
