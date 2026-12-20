@@ -325,7 +325,7 @@ function page({ status, ttl, notice, mode = "password", clearCookie, headers }: 
       "cache-control": "no-store",
       "content-security-policy":
         `default-src 'none'; ${scriptSrc}style-src 'nonce-${nonce}' https://fonts.googleapis.com; ` +
-        "font-src https://fonts.gstatic.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "font-src https://fonts.gstatic.com; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
       "referrer-policy": "no-referrer",
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
@@ -354,6 +354,8 @@ function shell(nonce: string, title: string, body: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${title} · 設計參考館員</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600&amp;family=Noto+Serif+TC:wght@400;600&amp;family=Courier+Prime:wght@400;700&amp;family=LXGW+WenKai+Mono+TC&amp;display=swap">
 <style nonce="${nonce}">
 :root {

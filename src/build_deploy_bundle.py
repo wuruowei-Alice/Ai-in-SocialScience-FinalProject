@@ -37,7 +37,7 @@ MODEL_REPOS = [
     "models--jinaai--jina-embeddings-v3",
     "models--jinaai--xlm-roberta-flash-implementation",
 ]
-CODE_FILES = ["src/app.py", "src/serve.py", "src/chatbot.py", "src/retrieval.py", "src/embedding.py",
+CODE_FILES = ["src/app.py", "src/serve.py", "src/chatbot.py", "src/retrieval.py", "src/embedding.py", "src/eventlog.py", "src/icon.py",
               "src/ui/theme.css", "src/ui/app.css", ".streamlit/config.toml"]
 FORBIDDEN = ["key.env", ".env", ".dev.vars", "logs", "knowledge", "literature"]
 # 標註檔帶上去的面向：和 src/app.py 詳細卡顯示的一致。氛圍的類別名稱取自書籍、版面類不穩定，都不帶。

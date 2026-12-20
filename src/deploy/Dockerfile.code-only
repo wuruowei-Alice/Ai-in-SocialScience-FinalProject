@@ -1,0 +1,13 @@
+# 只換程式的薄層。網路慢、而且這次只改了程式（沒有動圖庫、向量、標註、模型或套件）時用。
+#
+# 一般的 Dockerfile 把整個 bundle（約 2 GB）放在同一層，任何檔案有變就要整層重傳。
+# 這個檔以「上一次已經推到 Cloudflare 的映像檔」為底，只蓋掉程式、提示與設定，要傳的只有幾百 KB。
+# 用法見同資料夾的 deploy_code_only.sh；它會先把底圖在本機標成 poster-ref-base:code-only。
+#
+# 注意：圖庫、目錄、色票、向量、標註、模型快取與 Python 套件都沿用底圖裡的。那些有變動時要用一般的 Dockerfile。
+FROM poster-ref-base:code-only
+
+COPY bundle/src/ /app/src/
+COPY bundle/prompts/ /app/prompts/
+COPY bundle/.streamlit/ /app/.streamlit/
+COPY bundle/manifest.json /app/manifest.json

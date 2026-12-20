@@ -19,6 +19,11 @@
   "exports": {
     "StreamlitContainer": { "type": "durable-object", "storage": "sqlite" }
   },
+  // 對話紀錄與回饋存在這個 D1 資料庫（worker/index.ts 的 LogSink 寫入；src/export_logs.py 讀出）。
+  // database_id 是資料庫的編號，不是金鑰；讀寫仍然要有這個 Cloudflare 帳號的權限。
+  "d1_databases": [
+    { "binding": "DB", "database_name": "poster-ref-logs", "database_id": "bed2efc8-3703-4ad5-b09f-f85db26905bd" }
+  ],
   // 四個 secret，都用 `npx wrangler secret put <名稱>` 設定，值由使用者自己輸入；沒設定時 deploy 會失敗。
   //   ANTHROPIC_API_KEY  Claude API key（專給這個公開服務用的那一把）
   //   ACCESS_PASSWORD    進站密碼
